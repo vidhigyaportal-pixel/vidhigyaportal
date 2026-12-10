@@ -1,0 +1,298 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/context/AuthContext";
+import { BookOpen, Play, ArrowRight, Sparkles, GraduationCap, Trophy, Zap, FlaskConical, Compass, Atom, Loader2 } from "lucide-react";
+import SectionHeader from "@/components/SectionHeader";
+import { toast } from "sonner";
+
+type Course = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  subject: string;
+  educator_name: string;
+  thumbnail_url: string | null;
+  rating: number;
+  total_lessons: number;
+  duration_hours: number;
+  badge: string | null;
+};
+
+type Enrollment = {
+  id: string;
+  course_id: string;
+  progress_percent: number;
+  completed_lessons: number;
+  last_lesson_title: string | null;
+  last_accessed_at: string | null;
+  course: Course;
+};
+
+const subjectIcon: Record<string, React.ElementType> = {
+  Physics: Zap,
+  Chemistry: FlaskConical,
+  Maths: Compass,
+  Biology: Atom,
+  All: GraduationCap,
+};
+
+const subjectGradient: Record<string, string> = {
+  Physics: "from-primary to-primary-dark",
+  Chemistry: "from-secondary to-secondary-dark",
+  Maths: "from-accent to-primary",
+  Biology: "from-secondary to-accent",
+  All: "from-primary to-accent",
+};
+
+const MyCoursesPage = () => {
+  const { user } = useAuth();
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const load = async () => {
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+      // Exclude expired enrollments — course access is revoked after course.end_date
+      // (copied to enrollments.expires_at at enroll time).
+      const nowIso = new Date().toISOString();
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("id, course_id, progress_percent, completed_lessons, last_lesson_title, last_accessed_at, expires_at, course:courses(*)")
+        .eq("user_id", user.id)
+        .eq("is_active", true)
+        .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
+        .order("last_accessed_at", { ascending: false, nullsFirst: false });
+
+      if (error) {
+        toast.error("Could not load your courses");
+        setLoading(false);
+        return;
+      }
+      // Drop enrollments whose course RLS-blocked the nested select (e.g. an
+      // unpublished course) — course comes back null in that case, and such
+      // courses should simply not appear here, same as before.
+      const rows = ((data ?? []) as unknown as Enrollment[]).filter((r) => r.course != null);
+      const courseIds = rows.map((r) => r.course_id);
+      if (courseIds.length) {
+        const [{ data: vids }, { data: prog }] = await Promise.all([
+          supabase.from("subtopic_videos" as any).select("id, course_id").in("course_id", courseIds),
+          supabase
+            .from("subtopic_video_progress" as any)
+            .select("video_id, course_id, is_completed")
+            .in("course_id", courseIds)
+            .eq("user_id", user.id),
+        ]);
+        const totals = new Map<string, number>();
+        for (const v of (vids ?? []) as any[]) totals.set(v.course_id, (totals.get(v.course_id) ?? 0) + 1);
+        const dones = new Map<string, number>();
+        for (const p of (prog ?? []) as any[]) if (p.is_completed) dones.set(p.course_id, (dones.get(p.course_id) ?? 0) + 1);
+        for (const r of rows) {
+          const total = totals.get(r.course_id) ?? 0;
+          const done = Math.min(dones.get(r.course_id) ?? 0, total);
+          r.course.total_lessons = total;
+          r.completed_lessons = done;
+          r.progress_percent = total > 0 ? Math.round((done / total) * 100) : r.progress_percent ?? 0;
+        }
+      }
+      setEnrollments(rows);
+      setLoading(false);
+    };
+    load();
+  }, [user]);
+
+  if (!user) {
+    return (
+      <div className="p-6 lg:p-10">
+        <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-8 text-center">
+          <GraduationCap className="mx-auto mb-3 h-10 w-10 text-primary" />
+          <h2 className="font-display text-xl font-black text-foreground">Sign in to see your courses</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Track your progress, pick up where you left off, and unlock your full learning dashboard.</p>
+          <Link to="/login" className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90">
+            Login <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="flex h-[60vh] items-center justify-center">
+        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const continueLearning = enrollments.filter((e) => e.progress_percent < 100).slice(0, 3);
+  const allEnrolled = enrollments;
+  const inProgress = enrollments.filter((e) => e.progress_percent > 0 && e.progress_percent < 100);
+  const completed = enrollments.filter((e) => e.progress_percent >= 100);
+  const avgProgress = Math.round(enrollments.reduce((s, e) => s + e.progress_percent, 0) / Math.max(enrollments.length, 1));
+  
+
+  return (
+    <div className="pb-20 lg:pb-0">
+      <div className="space-y-6 p-4 lg:p-6">
+        {/* Header */}
+        <div className="animate-fade-in-up">
+          <h1 className="font-display text-2xl font-black text-foreground lg:text-3xl">My Learning</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {enrollments.length === 0
+              ? "You haven't enrolled in any courses yet — explore the catalog to get started."
+              : `${enrollments.length} enrolled · ${inProgress.length} in progress · ${completed.length} completed`}
+          </p>
+        </div>
+
+        {/* Resume hero removed — shown in Continue Learning instead */}
+
+        {/* Stats strip */}
+        {enrollments.length > 0 && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 stagger-children">
+            <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><BookOpen className="h-5 w-5" /></div>
+              <div>
+                <p className="font-display text-xl font-black text-foreground">{enrollments.length}</p>
+                <p className="text-[11px] text-muted-foreground">Enrolled</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent"><Play className="h-5 w-5" /></div>
+              <div>
+                <p className="font-display text-xl font-black text-foreground">{inProgress.length}</p>
+                <p className="text-[11px] text-muted-foreground">In Progress</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/10 text-secondary"><Trophy className="h-5 w-5" /></div>
+              <div>
+                <p className="font-display text-xl font-black text-foreground">{completed.length}</p>
+                <p className="text-[11px] text-muted-foreground">Completed</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Sparkles className="h-5 w-5" /></div>
+              <div>
+                <p className="font-display text-xl font-black text-foreground">{avgProgress}%</p>
+                <p className="text-[11px] text-muted-foreground">Avg Progress</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Continue Learning row */}
+        {continueLearning.length > 0 && (
+          <section className="animate-fade-in-up">
+            <SectionHeader title="Continue Learning" />
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {continueLearning.map((e) => {
+                const Icon = subjectIcon[e.course.subject] ?? BookOpen;
+                const gradient = subjectGradient[e.course.subject] ?? "from-primary to-accent";
+                return (
+                  <Link
+                    key={e.id}
+                    to={`/my-courses/${e.course.slug}`}
+                    className="group overflow-hidden rounded-2xl border border-border bg-card hover-lift"
+                  >
+                    <div className={`relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br ${gradient}`}>
+                      {e.course.thumbnail_url ? (
+                        <img src={e.course.thumbnail_url} alt={e.course.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Icon className="h-12 w-12 text-white/40" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                      <div className="absolute bottom-2 left-2 right-2 flex items-end justify-between gap-2">
+                        <div className="min-w-0 text-white">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-white/80">{e.course.subject}</p>
+                          <h2 className="truncate font-display text-sm font-black">{e.course.name}</h2>
+                        </div>
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-lg transition-transform group-hover:scale-110">
+                          <Play className="h-3.5 w-3.5 fill-current" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-3">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-primary">{e.progress_percent}% complete</span>
+                        <span className="text-muted-foreground">{e.completed_lessons}/{e.course.total_lessons} lessons</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${e.progress_percent}%` }} />
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* All My Courses */}
+        <section className="animate-fade-in-up">
+          <SectionHeader title="All My Courses" />
+          {allEnrolled.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+              <BookOpen className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+              <h3 className="font-display text-lg font-bold text-foreground">No courses yet</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Browse the catalog to find your perfect batch.</p>
+              <Link to="/courses" className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90">
+                Explore Courses <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 stagger-children">
+              {allEnrolled.map((e) => {
+                const Icon = subjectIcon[e.course.subject] ?? BookOpen;
+                const gradient = subjectGradient[e.course.subject] ?? "from-primary to-accent";
+                const isDone = e.progress_percent >= 100;
+                return (
+                  <Link
+                    key={e.id}
+                    to={`/my-courses/${e.course.slug}`}
+                    className="group overflow-hidden rounded-2xl border border-border bg-card hover-lift"
+                  >
+                    <div className={`relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br ${gradient}`}>
+                      {e.course.thumbnail_url ? (
+                        <img src={e.course.thumbnail_url} alt={e.course.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Icon className="h-10 w-10 text-white/40" />
+                        </div>
+                      )}
+                      {e.course.badge && (
+                        <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-foreground">
+                          {e.course.badge}
+                        </span>
+                      )}
+                      <div className={`absolute right-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold backdrop-blur-sm ${isDone ? "bg-secondary text-secondary-foreground" : "bg-black/40 text-white"}`}>
+                        {isDone && <Trophy className="h-3 w-3" />} {e.progress_percent}%
+                      </div>
+                    </div>
+                    <div className="p-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{e.course.subject}</p>
+                      <h3 className="mt-0.5 line-clamp-1 font-display text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+                        {e.course.name}
+                      </h3>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">{e.course.educator_name}</p>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all" style={{ width: `${e.progress_percent}%` }} />
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default MyCoursesPage;

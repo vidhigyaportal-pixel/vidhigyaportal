@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ===== Bansal Classes brand tokens (HSL) ===== */
+    --bansal-blue: 221 70% 33%;          /* #1A3D8F */
+    --bansal-blue-dark: 223 73% 22%;      /* #0F2660 */
+    --bansal-blue-light: 217 64% 94%;     /* #E8EEF9 */
+    --bansal-orange: 25 100% 50%;         /* #FF6A00 */
+    --bansal-orange-dark: 23 100% 44%;    /* #E05E00 */
+    --bansal-orange-light: 22 100% 95%;   /* #FFF0E6 */
+    --bansal-black: 0 0% 7%;              /* #111111 */
+    --bansal-gray: 220 9% 46%;            /* #6B7280 */
+    --bansal-gray-light: 220 14% 96%;     /* #F3F4F6 */
+
+    /* ===== Semantic tokens (mapped to Bansal) ===== */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 7%;
+
+    --card: 174.0 41.7% 95.3%;          /* #EEF8F7 — #E0F2F1 at 55% over white */
+    --form: 232.5 44.4% 96.5%;          /* #F2F3FA — #E8EAF6 at 55% over white */
+    --card-foreground: 0 0% 7%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 7%;
+
+    --primary: 221 70% 33%;
+    --primary-foreground: 0 0% 100%;
+    --primary-dark: 223 73% 22%;
+    --primary-light: 217 64% 94%;
+
+    --secondary: 25 100% 50%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-dark: 23 100% 44%;
+    --secondary-light: 22 100% 95%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    --muted2: 220 9% 60%;
+
+    --accent: 25 100% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --navy: 221 70% 33%;
+    --navy2: 223 73% 22%;
+
+    --subject-physics: 221 83% 53%;
+    --subject-chemistry: 142 71% 38%;
+    --subject-math: 271 76% 53%;
+    --subject-bio: 24 95% 53%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 221 70% 33%;
+
+    --radius: 0.75rem;
+
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.10);
+    --shadow-blue: 0 2px 12px rgba(26,61,143,0.12);
+    --shadow-teal: 0 8px 24px rgba(255,106,0,0.20);
+
+    --sidebar-background: 221 70% 33%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 25 100% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 223 73% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 223 50% 28%;
+    --sidebar-ring: 25 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+  }
+
+  .font-accent {
+    font-family: 'Rajdhani', sans-serif;
+  }
+}
+
+/* Grid texture for hero sections */
+.grid-texture {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Live pulse animation */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.5); }
+}
+.animate-live-pulse { animation: live-pulse 1.5s ease-in-out infinite; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float { animation: float 3s ease-in-out infinite; }
+
+@keyframes float-delayed {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float-delayed { animation: float-delayed 4s ease-in-out 1s infinite; }
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
+}
+.animate-float-slow { animation: float-slow 7s ease-in-out infinite; }
+
+.section-decor { position: relative; overflow: hidden; }
+.decor-fade { mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%); -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%); }
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up { animation: fade-in-up 0.5s ease-out both; }
+.animate-fade-in-up-delay-1 { animation: fade-in-up 0.5s ease-out 0.1s both; }
+.animate-fade-in-up-delay-2 { animation: fade-in-up 0.5s ease-out 0.2s both; }
+.animate-fade-in-up-delay-3 { animation: fade-in-up 0.5s ease-out 0.3s both; }
+
+.hover-lift { @apply transition-all duration-200; }
+.hover-lift:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.10); }
+
+.stagger-children > * { animation: fade-in-up 0.4s ease-out both; }
+.stagger-children > *:nth-child(1) { animation-delay: 0s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.08s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.16s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.24s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.32s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.40s; }
+
+.gradient-text {
+  background: linear-gradient(135deg, hsl(var(--bansal-orange)), hsl(var(--bansal-orange-dark)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+/* Form containers use the form colour even when also a card */
+.form-surface { background: hsl(var(--form)) !important; }
+
+/* Bansal card with blue left accent */
+.bansal-card {
+  background: hsl(var(--card));
+  border-radius: 0.875rem;
+  box-shadow: 0 2px 12px rgba(26,61,143,0.08);
+  border-left: 4px solid hsl(var(--bansal-blue));
+}
+
+/* Horizontal marquee scroll for hero banner */
+@keyframes marquee-x {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee-x { animation: marquee-x 30s linear infinite; }
+.animate-marquee-x:hover { animation-play-state: paused; }
+
+/* MathRenderer content — keep KaTeX horizontal scroll, prevent embedded
+   chemistry/diagram images from overflowing on narrow screens. */
+.math-content { overflow-wrap: anywhere; }
+.math-content img { max-width: 100%; height: auto; display: inline-block; }
+.math-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+.math-content .katex { font-size: 1em; }
