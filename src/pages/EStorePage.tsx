@@ -36,8 +36,8 @@ const EStorePage = () => {
   return (
     <div className="bg-background">
       <Seo
-        title="E-Store | Books & Study Material | Bansal Classes"
-        description="Shop Bansal Classes study material, books and module packs for JEE and NEET preparation."
+        title="E-Store | Books & Study Material | Vidhigya"
+        description="Shop Vidhigya study material, books and module packs for JEE and NEET preparation."
         path="/e-store"
       />
       <section className="relative overflow-hidden bg-[hsl(var(--navy))] py-16 text-white">
@@ -49,11 +49,11 @@ const EStorePage = () => {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur">
-                <ShoppingBag className="h-3.5 w-3.5" /> Bansal E-Store
+                <ShoppingBag className="h-3.5 w-3.5" /> Vidhigya E-Store
               </div>
               <h1 className="mt-4 font-display text-4xl font-black md:text-5xl">Books & Module Packs</h1>
               <p className="mt-3 max-w-2xl text-white/80">
-                Printed books, workbooks and curated module bundles authored by Bansal Classes faculty for JEE, NEET and Foundation.
+                Printed books, workbooks and curated module bundles authored by Vidhigya faculty for JEE, NEET and Foundation.
               </p>
             </div>
             <button

@@ -2,7 +2,8 @@
 // need the full BulkCsvDialog (read-only datasets like enquiries).
 const csvSafe = (v: any) => {
   const s = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const text = typeof v === "string" && /^[\s\uFEFF]*[=+\-@\t\r\n]/.test(s) ? `'${s}` : s;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
 export type ExportColumn<T> = { key: string; label: string; value?: (row: T) => any };

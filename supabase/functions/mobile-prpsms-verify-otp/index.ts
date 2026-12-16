@@ -171,7 +171,7 @@ Deno.serve(async (req) => {
     );
     if (suspensionError) throw suspensionError;
     if (suspended) {
-      return json(403, { error: "This centre is currently suspended. Please contact Bansal HQ." });
+      return json(403, { error: "This centre is currently suspended. Please contact Vidhigya HQ." });
     }
 
     const { data: link, error: linkError } = await admin.auth.admin.generateLink({

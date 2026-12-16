@@ -171,7 +171,7 @@ export default function AdminAlumniSubmissionsPage() {
           Alumni Story Submissions
         </h1>
         <p className="text-sm text-bansal-gray mt-1">
-          Stories submitted by Bansalites on the public Alumni page. Approve to publish into the Toppers wall.
+          Stories submitted by Vidhigya alumni on the public Alumni page. Approve to publish into the Toppers wall.
         </p>
       </header>
 
@@ -287,7 +287,7 @@ export default function AdminAlumniSubmissionsPage() {
                 {active.phone && <Row label="Phone" value={active.phone} />}
                 {active.father_name && <Row label="Father's Name" value={active.father_name} />}
                 {active.course_program && <Row label="Course/Program" value={active.course_program} />}
-                <Row label="Bansal Batch" value={active.batch_year ? String(active.batch_year) : "—"} />
+                <Row label="Vidhigya Batch" value={active.batch_year ? String(active.batch_year) : "—"} />
                 {active.exam && <Row label="Competitive Exam" value={active.exam} />}
                 {active.selection_year && <Row label="Selection Year" value={active.selection_year} />}
                 {active.rank_label && <Row label="Rank" value={active.rank_label} />}

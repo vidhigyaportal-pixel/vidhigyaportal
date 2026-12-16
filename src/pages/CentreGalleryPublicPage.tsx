@@ -82,7 +82,7 @@ const CentreGalleryPublicPage = () => {
           <h1 className="font-display text-3xl md:text-4xl font-black text-bansal-black flex items-center gap-2">
             <ImageIcon className="h-7 w-7 text-bansal-orange" /> Gallery
           </h1>
-          {centre && <p className="text-sm text-muted-foreground mt-1">Bansal Classes · {displayName}</p>}
+          {centre && <p className="text-sm text-muted-foreground mt-1">Vidhigya · {displayName}</p>}
         </header>
 
         <div className="flex flex-wrap gap-2 mb-6">

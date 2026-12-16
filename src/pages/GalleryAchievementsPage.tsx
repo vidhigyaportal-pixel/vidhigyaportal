@@ -33,8 +33,8 @@ const GalleryAchievementsPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Achievement Posters | Bansal Classes"
-        description="Achievement posters celebrating Bansal Classes students' top ranks in JEE and NEET."
+        title="Achievement Posters | Vidhigya"
+        description="Achievement posters celebrating Vidhigya students' top ranks in JEE and NEET."
         path="/gallery/achievements"
       />
       {/* Hero */}
@@ -46,7 +46,7 @@ const GalleryAchievementsPage = () => {
             Achievement Gallery
           </h1>
           <p className="text-white/80 text-lg max-w-2xl mx-auto">
-            Celebrating the remarkable results and milestones of Bansal Classes students.
+            Celebrating the remarkable results and milestones of Vidhigya students.
           </p>
         </div>
       </section>

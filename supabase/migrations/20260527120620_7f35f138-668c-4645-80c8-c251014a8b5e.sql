@@ -3,7 +3,7 @@
 REVOKE SELECT (video_url) ON public.lessons FROM anon;
 
 -- 2. Realtime channel authorization
-ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
+-- Supabase manages RLS on realtime.messages and enables it by default.
 
 DROP POLICY IF EXISTS "Authenticated realtime topic access" ON realtime.messages;
 

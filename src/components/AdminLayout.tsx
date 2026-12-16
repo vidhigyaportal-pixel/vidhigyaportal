@@ -298,7 +298,7 @@ const AdminHeader = memo(
     <header className="sticky top-0 z-40 flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:px-6">
       <div className="flex items-center gap-3">
         <h1 className="text-sm font-bold text-foreground">
-          Bansal Classes {isCenterAdmin ? "Centre" : isSuperAdmin ? "Super Admin" : "Admin"} Dashboard
+          Vidhigya {isCenterAdmin ? "Centre" : isSuperAdmin ? "Super Admin" : "Admin"} Dashboard
         </h1>
       </div>
       <div className="flex items-center gap-3">
@@ -393,7 +393,7 @@ const AdminLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <Seo title="Admin" raw description="Bansal Classes admin panel." noindex />
+      <Seo title="Admin" raw description="Vidhigya admin panel." noindex />
       <AdminSidebar
         email={email}
         initials={initials}

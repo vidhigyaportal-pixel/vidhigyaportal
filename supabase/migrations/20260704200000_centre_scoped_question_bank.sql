@@ -27,7 +27,6 @@ USING (
   centre_id IS NULL
   AND (
     public.has_role(auth.uid(), 'teacher'::public.app_role)
-    OR public.has_role(auth.uid(), 'staff'::public.app_role)
     OR public.has_role(auth.uid(), 'admin'::public.app_role)
     OR public.has_role(auth.uid(), 'super_admin'::public.app_role)
   )
@@ -42,7 +41,6 @@ WITH CHECK (
   centre_id IS NULL
   AND created_by = auth.uid() AND (
     public.has_role(auth.uid(), 'teacher'::public.app_role)
-    OR public.has_role(auth.uid(), 'staff'::public.app_role)
     OR public.has_role(auth.uid(), 'admin'::public.app_role)
     OR public.has_role(auth.uid(), 'super_admin'::public.app_role)
   )
@@ -57,7 +55,6 @@ USING (
   centre_id IS NULL
   AND (
     created_by = auth.uid()
-    OR public.has_role(auth.uid(), 'staff'::public.app_role)
     OR public.has_role(auth.uid(), 'admin'::public.app_role)
     OR public.has_role(auth.uid(), 'super_admin'::public.app_role)
   )
@@ -66,7 +63,6 @@ WITH CHECK (
   centre_id IS NULL
   AND (
     created_by = auth.uid()
-    OR public.has_role(auth.uid(), 'staff'::public.app_role)
     OR public.has_role(auth.uid(), 'admin'::public.app_role)
     OR public.has_role(auth.uid(), 'super_admin'::public.app_role)
   )
@@ -81,7 +77,6 @@ USING (
   centre_id IS NULL
   AND (
     created_by = auth.uid()
-    OR public.has_role(auth.uid(), 'staff'::public.app_role)
     OR public.has_role(auth.uid(), 'admin'::public.app_role)
     OR public.has_role(auth.uid(), 'super_admin'::public.app_role)
   )

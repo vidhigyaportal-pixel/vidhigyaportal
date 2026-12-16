@@ -9,6 +9,7 @@ import { sendConfirmation } from "@/lib/sendConfirmation";
 
 import { CLASS_LEVELS } from "@/lib/constants";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { getEnquiryAttribution } from "@/lib/enquiryAttribution";
 
 const exams = ["JEE", "NEET", "Foundation", "Olympiad", "Not sure yet"];
 const classes = [...CLASS_LEVELS];
@@ -39,11 +40,12 @@ const LandingCTAForm = () => {
       phone: form.phone,
       email: form.email,
       message: form.message || `Wants info for ${form.exam} · ${form.classLevel}`,
-      source: "contact",
+      source: "landing_page",
       source_type: "website",
       category: form.exam.toLowerCase(),
       class_level: form.classLevel,
       priority: "high",
+      ...getEnquiryAttribution(window.location.search),
     });
     setSubmitting(false);
     if (error) {
@@ -71,7 +73,7 @@ const LandingCTAForm = () => {
             Start Your <span className="text-bansal-orange">Rank Journey</span> Today
           </h2>
           <p className="mt-4 text-white/85 max-w-lg">
-            Tell us about your goals — a senior Bansal counsellor will personally call you within 24 hours with a study
+            Tell us about your goals — a senior Vidhigya counsellor will personally call you within 24 hours with a study
             plan, scholarship eligibility and the right batch for you.
           </p>
           <ul className="mt-6 space-y-2 text-sm">
@@ -164,7 +166,7 @@ const LandingCTAForm = () => {
                 )}
               </BansalButton>
               <p className="text-[11px] text-bansal-gray text-center">
-                By submitting you agree to be contacted by Bansal Classes counsellors. We never share your data.
+                By submitting you agree to be contacted by Vidhigya counsellors. We never share your data.
               </p>
             </form>
           )}

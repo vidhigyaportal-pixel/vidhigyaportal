@@ -11,7 +11,7 @@ function BannerCard({ b }: { b: BannerItem }) {
       <div className="aspect-video w-full overflow-hidden">
         <img
           src={b.image_url}
-          alt={b.alt || b.caption || "Bansal Classes promotional banner"}
+          alt={b.alt || b.caption || "Vidhigya promotional banner"}
           loading="lazy"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />

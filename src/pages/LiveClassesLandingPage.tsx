@@ -93,8 +93,8 @@ const LiveClassesLandingPage = () => {
   return (
     <div className="bg-background">
       <Seo
-        title="Live Classes | Bansal Classes Online"
-        description="Attend live, interactive JEE and NEET classes with Bansal Classes faculty from anywhere. Real-time doubt solving and structured schedules."
+        title="Live Classes | Vidhigya Online"
+        description="Attend live, interactive JEE and NEET classes with Vidhigya faculty from anywhere. Real-time doubt solving and structured schedules."
         path="/live-classes"
       />
       {/* Hero */}

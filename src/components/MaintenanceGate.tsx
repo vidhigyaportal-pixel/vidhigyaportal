@@ -29,7 +29,7 @@ const MaintenanceGate = ({ children }: { children: React.ReactNode }) => {
           We'll be back shortly
         </h1>
         <p className="text-sm text-muted-foreground">
-          {data.site_name || "Bansal Classes"} is undergoing scheduled
+          {data.site_name || "Vidhigya"} is undergoing scheduled
           maintenance. Please check back in a little while.
         </p>
       </div>

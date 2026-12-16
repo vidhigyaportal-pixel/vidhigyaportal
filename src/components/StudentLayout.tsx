@@ -151,7 +151,7 @@ const StudentLayout = () => {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      <Seo title="Dashboard" raw description="Bansal Classes student dashboard." noindex />
+      <Seo title="Dashboard" raw description="Vidhigya student dashboard." noindex />
       <StudentSidebar
         fullName={fullName}
         avatarUrl={user?.avatar_url}

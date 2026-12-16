@@ -32,6 +32,9 @@ type Enquiry = {
   city: string | null;
   state: string | null;
   centre_id: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
   centre?: { id: string; city: string; area: string | null; slug: string } | null;
 };
 
@@ -46,6 +49,7 @@ const statusStyle: Record<string, string> = {
 };
 
 const sourceLabel: Record<string, string> = {
+  campaign: "Campaign Landing Page",
   landing_page: "Landing CTA",
   "Free Counselling": "Free Counselling",
   contact: "Contact",
@@ -56,7 +60,7 @@ const sourceLabel: Record<string, string> = {
   other: "Other",
 };
 
-const AdminEnquiriesPage = () => {
+const AdminEnquiriesPage = ({ campaignOnly = false }: { campaignOnly?: boolean }) => {
   const { isSuperAdmin } = useAuth();
   const { confirm, ConfirmDialog } = useConfirm();
   const [rows, setRows] = useState<Enquiry[]>([]);
@@ -71,27 +75,29 @@ const AdminEnquiriesPage = () => {
   const [centres, setCentres] = useState<CentreOpt[]>([]);
   const [centreFilter, setCentreFilter] = useState<string>("all");
 
-  const load = async () => {
-    setLoading(true);
-    const [{ data, error }, { data: cData }] = await Promise.all([
-      supabase
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      setLoading(true);
+      const enquiryQuery = supabase
         .from("enquiries")
         .select("*, centre:centres(id, city, area, slug)")
-        // Centre Support tickets have their own dedicated tab (AdminCenterSupportPage)
-        // — exclude them here so they never show up twice.
-        .neq("source", "center_support")
-        .order("created_at", { ascending: false }),
-      supabase.from("centres").select("id, city, area, slug").order("city"),
-    ]);
-    if (error) toast.error(error.message);
-    setRows((data as any) ?? []);
-    setCentres((cData as any) ?? []);
-    setLoading(false);
-  };
+        .order("created_at", { ascending: false });
+      const [{ data, error }, { data: cData }] = await Promise.all([
+        campaignOnly ? enquiryQuery.eq("source", "campaign") : enquiryQuery.neq("source", "center_support"),
+        supabase.from("centres").select("id, city, area, slug").order("city"),
+      ]);
+      if (cancelled) return;
+      if (error) toast.error(error.message);
+      setRows(data ?? []);
+      setCentres(cData ?? []);
+      setLoading(false);
+    };
 
-  useEffect(() => {
-    load();
-  }, []);
+    void load();
+    return () => { cancelled = true; };
+  }, [campaignOnly]);
 
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
@@ -109,6 +115,10 @@ const AdminEnquiriesPage = () => {
         (r.email ?? "").toLowerCase().includes(q) ||
         (r.phone ?? "").toLowerCase().includes(q) ||
         r.message.toLowerCase().includes(q) ||
+        (r.utm_source ?? "").toLowerCase().includes(q) ||
+        (r.utm_medium ?? "").toLowerCase().includes(q) ||
+        (r.utm_campaign ?? "").toLowerCase().includes(q) ||
+        (r.city ?? "").toLowerCase().includes(q) ||
         (r.centre?.city ?? "").toLowerCase().includes(q)
       );
     });
@@ -125,17 +135,16 @@ const AdminEnquiriesPage = () => {
     };
   }, [rows]);
 
-  const updateEnquiry = async (id: string, patch: Partial<Enquiry>) => {
+  const updateEnquiry = async (id: string, patch: Partial<Pick<Enquiry, "status" | "staff_notes">>) => {
     setSavingId(id);
-    const { centre, ...dbPatch } = patch as any;
-    const { error } = await supabase.from("enquiries").update(dbPatch).eq("id", id);
+    const { error } = await supabase.from("enquiries").update(patch).eq("id", id);
     setSavingId(null);
     if (error) {
       toast.error(error.message);
       return;
     }
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
-    if (active?.id === id) setActive({ ...active, ...patch });
+    setActive((current) => current?.id === id ? { ...current, ...patch } : current);
     toast.success("Enquiry updated");
   };
 
@@ -158,22 +167,24 @@ const AdminEnquiriesPage = () => {
       {ConfirmDialog}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black font-display text-foreground">Enquiry Management</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Live feed from the Landing CTA, Contact, Admission, Mentorship and Career forms — all in one inbox.
-          </p>
+          <h1 className="text-2xl font-black font-display text-foreground">{campaignOnly ? "Campaign Leads" : "Enquiry Management"}</h1>
         </div>
         <Button
           variant="outline"
           size="sm"
           onClick={() =>
-            exportCsv("enquiries", filtered, [
+            exportCsv(campaignOnly ? "campaign-leads" : "enquiries", filtered, [
               { key: "created_at", label: "Submitted", value: (r) => format(new Date(r.created_at), "yyyy-MM-dd HH:mm") },
               { key: "name", label: "Name" },
               { key: "email", label: "Email" },
               { key: "phone", label: "Phone" },
               { key: "source", label: "Source" },
+              { key: "utm_source", label: "UTM Source" },
+              { key: "utm_medium", label: "UTM Medium" },
+              { key: "utm_campaign", label: "UTM Campaign" },
               { key: "centre", label: "Centre", value: (r) => r.centre?.city ?? "" },
+              { key: "city", label: "City" },
+              { key: "class_level", label: "Class" },
               { key: "region", label: "Region" },
               { key: "status", label: "Status" },
               { key: "message", label: "Message" },
@@ -207,7 +218,7 @@ const AdminEnquiriesPage = () => {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search name, email, phone or message"
+              placeholder="Search name, contact details or campaign tags"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
@@ -223,18 +234,21 @@ const AdminEnquiriesPage = () => {
               <SelectItem value="closed">Closed</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={sourceFilter} onValueChange={setSourceFilter}>
-            <SelectTrigger className="w-full md:w-[160px]"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All sources</SelectItem>
-              <SelectItem value="landing_page">Landing CTA</SelectItem>
-              <SelectItem value="contact">Contact</SelectItem>
-              <SelectItem value="admission">Admission</SelectItem>
-              <SelectItem value="mentorship">Mentorship</SelectItem>
-              <SelectItem value="payout_setup">Payout Setup</SelectItem>
-              <SelectItem value="other">Other</SelectItem>
-            </SelectContent>
-          </Select>
+          {!campaignOnly && (
+            <Select value={sourceFilter} onValueChange={setSourceFilter}>
+              <SelectTrigger className="w-full md:w-[160px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All sources</SelectItem>
+                <SelectItem value="campaign">Campaign Landing Page</SelectItem>
+                <SelectItem value="landing_page">Landing CTA</SelectItem>
+                <SelectItem value="contact">Contact</SelectItem>
+                <SelectItem value="admission">Admission</SelectItem>
+                <SelectItem value="mentorship">Mentorship</SelectItem>
+                <SelectItem value="payout_setup">Payout Setup</SelectItem>
+                <SelectItem value="other">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
           <Select value={centreFilter} onValueChange={setCentreFilter}>
             <SelectTrigger className="w-full md:w-[200px]"><SelectValue placeholder="All centres" /></SelectTrigger>
             <SelectContent className="max-h-80">
@@ -300,6 +314,7 @@ const AdminEnquiriesPage = () => {
                     <td className="px-4 py-3 text-xs">{r.class_level || "—"}</td>
                     <td className="px-4 py-3 text-xs">
                       <Badge variant="outline" className="text-[10px]">{sourceLabel[r.source] ?? r.source}</Badge>
+                      {r.utm_campaign && <div className="mt-1 break-words text-muted-foreground">{r.utm_campaign}</div>}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground max-w-[280px]">
                       <div className="line-clamp-2">{r.message}</div>
@@ -345,7 +360,7 @@ const AdminEnquiriesPage = () => {
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Source</p>
-                    <p className="font-medium text-foreground capitalize">{active.source}</p>
+                    <p className="font-medium text-foreground">{sourceLabel[active.source] ?? active.source}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Region</p>
@@ -370,6 +385,20 @@ const AdminEnquiriesPage = () => {
                     <p className="font-medium text-foreground">{format(new Date(active.created_at), "dd MMM yyyy, HH:mm")}</p>
                   </div>
                 </div>
+                {(active.utm_source || active.utm_medium || active.utm_campaign) && (
+                  <dl className="grid grid-cols-2 gap-3 text-sm">
+                    {[
+                      ["UTM source", active.utm_source],
+                      ["UTM medium", active.utm_medium],
+                      ["UTM campaign", active.utm_campaign],
+                    ].map(([label, value]) => value && (
+                      <div key={label}>
+                        <dt className="text-xs text-muted-foreground">{label}</dt>
+                        <dd className="break-words font-medium text-foreground">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">Message</p>
                   <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm whitespace-pre-wrap">

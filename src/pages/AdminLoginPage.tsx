@@ -53,7 +53,7 @@ const AdminLoginPage = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4" style={{ background: "linear-gradient(135deg, hsl(222 47% 11%) 0%, hsl(222 47% 18%) 100%)" }}>
-      <Seo title="Admin Login" raw description="Bansal Classes admin login." noindex />
+      <Seo title="Admin Login" raw description="Vidhigya admin login." noindex />
       <div className="w-full max-w-md">
         <Link to="/" className="inline-flex items-center gap-1.5 mb-4 text-sm font-medium text-white/80 hover:text-white transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back to home
@@ -62,7 +62,7 @@ const AdminLoginPage = () => {
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
             <Flame className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="text-2xl font-black font-display text-white">Bansal Classes</span>
+          <span className="text-2xl font-black font-display text-white">Vidhigya</span>
         </Link>
 
         <div className="rounded-2xl border border-white/10 bg-form p-6 sm:p-8 shadow-2xl">
@@ -71,7 +71,7 @@ const AdminLoginPage = () => {
               <Lock className="h-5 w-5 text-primary" />
             </div>
             <h1 className="text-xl font-black font-display text-foreground">Staff Sign In</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Access the Bansal Classes enquiries dashboard</p>
+            <p className="mt-1 text-sm text-muted-foreground">Access the Vidhigya enquiries dashboard</p>
           </div>
 
           <form onSubmit={onSubmit} className="space-y-4">

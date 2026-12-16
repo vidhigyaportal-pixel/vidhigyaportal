@@ -30,8 +30,8 @@ export default function AchievementsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Achievements & Results | Bansal Classes"
-        description="Bansal Classes JEE and NEET results — top ranks, selections and achievements from students across our centres in India."
+        title="Achievements & Results | Vidhigya"
+        description="Vidhigya JEE and NEET results — top ranks, selections and achievements from students across our centres in India."
         path="/achievements"
       />
       {/* Hero */}
@@ -50,7 +50,7 @@ export default function AchievementsPage() {
             Our Achievements
           </BansalBadge>
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">
-            Toppers Born at <span className="text-bansal-orange">Bansal Classes</span>
+            Toppers Born at <span className="text-bansal-orange">Vidhigya</span>
           </h1>
           <p className="text-white/85 text-lg">
             Since 1981. Thousands of IIT &amp; NEET selections. Here are some of the recent stars who walked through our

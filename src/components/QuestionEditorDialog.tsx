@@ -206,7 +206,7 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
     if (isMcq && cleanOptions.some((o) => !o)) return toast.error("All 4 options required for MCQ");
     if (isMulti && correctMulti.length === 0) return toast.error("Select at least one correct option");
     if (isNumeric && !numericalAnswer.trim()) return toast.error("Numerical answer required");
-    // Integer-type questions also accept decimal answers (Bansal exam pattern).
+    // Integer-type questions also accept decimal answers (Vidhigya exam pattern).
     if (isNumeric && Number.isNaN(Number(numericalAnswer)))
       return toast.error("Answer must be a valid number");
 
@@ -476,7 +476,7 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
                   onChange={(e) => {
                     const raw = e.target.value;
                     // digits, one leading minus, one decimal point — allowed for both
-                    // numerical and integer types (Bansal exam pattern).
+                    // numerical and integer types (Vidhigya exam pattern).
                     let cleaned = raw.replace(/[^0-9.\-]/g, "");
                     const neg = cleaned.startsWith("-");
                     cleaned = cleaned.replace(/-/g, "");

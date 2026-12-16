@@ -21,7 +21,7 @@ const PricingPage = () => {
   const plans = [
     {
       name: "Explorer",
-      tagline: "Get a feel for Bansal Classes",
+      tagline: "Get a feel for Vidhigya",
       icon: Sparkles,
       monthly: 0,
       gradient: "from-muted to-muted",
@@ -98,14 +98,14 @@ const PricingPage = () => {
     { q: "Do you offer scholarships?", a: "Absolutely. We run a monthly scholarship test giving up to 100% off Elite plans for top performers and need-based students." },
     { q: "What payment methods do you accept?", a: "UPI, debit/credit cards, net banking, and EMI options on UPI/cards via Razorpay." },
     { q: "Can my parents pay for me?", a: "Yes, anyone can pay using your account. We also send GST-compliant invoices for parents and employer reimbursements." },
-    { q: "Is there a refund policy?", a: "We refund course fees only till the 7th day from the date of course commencement — applicable to every course and phase, with no exceptions.\n\nIf you join late, miss classes, or never attend a single session, the refund window still closes on the 7th day. Refunds are only possible out of the First Installment and before the dates stated in the Information Bulletin. No refund is allowed from the Second Installment, and no refund is given if you leave after the last refund date.\n\nRequests must be submitted in hard copy (fax, phone, SMS, or mobile requests are not accepted) personally or by post to: Account Manager, Bansal Classes, A-11(a), IPIA, Road No. 1, Kota, Rajasthan. Include your name, roll number, course, original receipt, ID card, and full bank details (bank name, account number, branch, and account holder name). Once the application is received and verified, refund is initiated within 10–15 working days. For any legal dispute, jurisdiction is Kota (Rajasthan) only." },
+    { q: "Is there a refund policy?", a: "We refund course fees only till the 7th day from the date of course commencement — applicable to every course and phase, with no exceptions.\n\nIf you join late, miss classes, or never attend a single session, the refund window still closes on the 7th day. Refunds are only possible out of the First Installment and before the dates stated in the Information Bulletin. No refund is allowed from the Second Installment, and no refund is given if you leave after the last refund date.\n\nRequests must be submitted in hard copy (fax, phone, SMS, or mobile requests are not accepted) personally or by post to: Account Manager, Vidhigya, A-11(a), IPIA, Road No. 1, Kota, Rajasthan. Include your name, roll number, course, original receipt, ID card, and full bank details (bank name, account number, branch, and account holder name). Once the application is received and verified, refund is initiated within 10–15 working days. For any legal dispute, jurisdiction is Kota (Rajasthan) only." },
   ];
 
   return (
     <div className="bg-background">
       <Seo
-        title="Pricing | Bansal Classes Online Courses"
-        description="Compare Bansal Classes online course plans for JEE and NEET preparation. Transparent pricing, flexible billing and no hidden fees."
+        title="Pricing | Vidhigya Online Courses"
+        description="Compare Vidhigya online course plans for JEE and NEET preparation. Transparent pricing, flexible billing and no hidden fees."
         path="/pricing"
       />
       {/* Hero */}
@@ -308,7 +308,7 @@ const PricingPage = () => {
               Ready to start your prep journey?
             </h2>
             <p className="mt-3 text-primary-foreground/80">
-              Join thousands of students already learning on Bansal Classes. Start free — upgrade whenever you're ready.
+              Join thousands of students already learning on Vidhigya. Start free — upgrade whenever you're ready.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link

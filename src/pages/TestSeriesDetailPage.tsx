@@ -73,14 +73,14 @@ const TestSeriesDetailPage = () => {
       <Seo
         title={item.title}
         raw
-        description={(shortDesc || `${item.title} — Bansal Classes All India Test Series.`).slice(0, 160)}
+        description={(shortDesc || `${item.title} — Vidhigya All India Test Series.`).slice(0, 160)}
         path={`/test-series/${item.slug}`}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "Course",
           name: item.title,
           description: (shortDesc || item.title).slice(0, 300),
-          provider: { "@type": "EducationalOrganization", name: "Bansal Classes", sameAs: SITE_URL },
+          provider: { "@type": "EducationalOrganization", name: "Vidhigya", sameAs: SITE_URL },
         }}
       />
       <section className="bg-gradient-to-br from-[hsl(var(--navy))] via-[hsl(var(--navy2))] to-[hsl(222,47%,15%)] py-12 text-white">

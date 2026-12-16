@@ -62,9 +62,9 @@ const BlogDetailPage = () => {
           "@type": "BlogPosting",
           headline: post.title,
           image: post.cover_image_url ?? undefined,
-          author: { "@type": "Organization", name: post.author_name ?? "Bansal Classes" },
+          author: { "@type": "Organization", name: post.author_name ?? "Vidhigya" },
           datePublished: post.published_at ?? undefined,
-          publisher: { "@type": "Organization", name: "Bansal Classes", logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.png` } },
+          publisher: { "@type": "Organization", name: "Vidhigya", logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.png` } },
           mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
         }}
       />
@@ -73,7 +73,7 @@ const BlogDetailPage = () => {
       </Link>
       <h1 className="text-3xl sm:text-4xl font-black leading-tight mb-3">{post.title}</h1>
       <div className="flex items-center gap-3 text-sm text-muted-foreground mb-6">
-        <span>{post.author_name ?? "Bansal Classes"}</span>
+        <span>{post.author_name ?? "Vidhigya"}</span>
         {post.published_at && <><span>•</span><span>{new Date(post.published_at).toLocaleDateString()}</span></>}
       </div>
       {post.cover_image_url && (

@@ -173,7 +173,7 @@ const AdminLeadershipPage = () => {
                     <option value="Sir">Sir</option>
                     <option value="Ma'am">Ma'am</option>
                   </select>
-                  <input className="sm:col-span-2 rounded-lg border px-3 py-2 text-sm" placeholder="Title (e.g. Founder, Bansal Classes)"
+                  <input className="sm:col-span-2 rounded-lg border px-3 py-2 text-sm" placeholder="Title (e.g. Founder, Vidhigya)"
                     value={p.title ?? ""} onChange={(e) => updateProfile(idx, { title: e.target.value })} />
                 </div>
                 <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Hero photo URL"

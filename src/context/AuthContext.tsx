@@ -21,7 +21,7 @@ interface AuthContextValue {
   isSuperAdmin: boolean;
   /** True if the user is an admin (but not super_admin). */
   isAdmin: boolean;
-  /** True if the user has the 'center_admin' role (manages a Bansal centre). */
+  /** True if the user has the 'center_admin' role (manages a Vidhigya centre). */
   isCenterAdmin: boolean;
   /** True if the user has no elevated role (default student). */
   isStudent: boolean;
@@ -154,7 +154,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (suspended) {
       await supabase.auth.signOut();
       setStoreUser(null);
-      toast.error("This centre has been suspended. Please contact Bansal HQ.");
+      toast.error("This centre has been suspended. Please contact Vidhigya HQ.");
       return true;
     }
     return false;
@@ -239,7 +239,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
       if (centreSuspended) {
         await supabase.auth.signOut();
-        return { error: "This centre is currently suspended. Please contact Bansal HQ." };
+        return { error: "This centre is currently suspended. Please contact Vidhigya HQ." };
       }
       await checkRole(data.user.id);
     }

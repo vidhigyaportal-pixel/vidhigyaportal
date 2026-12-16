@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import Seo from "@/components/Seo";
 import { Link } from "react-router-dom";
 import { Flame, Phone } from "lucide-react";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
@@ -12,39 +12,6 @@ import StickyMobileCTA from "@/components/landing/StickyMobileCTA";
 
 export default function LandingNewPage() {
   const { data: config, isLoading } = useLandingConfig();
-  const title = `${config?.hero?.title || "Bansal Campaign"} | Bansal Classes`;
-  const desc = config?.hero?.subtitle || "Enrol in the latest Bansal Classes program.";
-
-  useEffect(() => {
-    if (!config?.is_published) return;
-
-    const prevTitle = document.title;
-    document.title = title.slice(0, 60);
-    const setMeta = (name: string, content: string, attr: "name" | "property" = "name") => {
-      let el = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement | null;
-      if (!el) {
-        el = document.createElement("meta");
-        el.setAttribute(attr, name);
-        document.head.appendChild(el);
-      }
-      el.content = content;
-    };
-    setMeta("description", desc.slice(0, 160));
-    setMeta("og:title", title, "property");
-    setMeta("og:description", desc, "property");
-    if (config.hero?.banner_url) setMeta("og:image", config.hero.banner_url, "property");
-    let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "canonical";
-      document.head.appendChild(link);
-    }
-    link.href = `${window.location.origin}/new`;
-    return () => {
-      document.title = prevTitle;
-    };
-  }, [title, desc, config?.hero?.banner_url, config?.is_published]);
-
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -56,6 +23,7 @@ export default function LandingNewPage() {
   if (!config || !config.is_published) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 text-center">
+        <Seo title="Campaign unavailable" description="This campaign is unavailable." path="/new" noindex />
         <div>
           <Flame className="mx-auto h-12 w-12 text-primary" />
           <h1 className="mt-4 text-2xl font-black">Coming soon</h1>
@@ -67,6 +35,12 @@ export default function LandingNewPage() {
 
   return (
     <div className="min-h-screen bg-[#FFFBF5] pb-20 lg:pb-0">
+      <Seo
+        title={config.hero?.title || "Campaign"}
+        description={config.hero?.subtitle || "Learn more about courses and assessments on Vidhigya."}
+        path="/new"
+        image={config.hero?.banner_url}
+      />
       {/* Minimal top bar */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="container mx-auto flex h-14 items-center justify-between px-4">
@@ -102,7 +76,7 @@ export default function LandingNewPage() {
       )}
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Bansal Classes ·{" "}
+        © {new Date().getFullYear()} Vidhigya ·{" "}
         <Link to="/privacy" className="hover:underline">Privacy</Link> ·{" "}
         <Link to="/terms" className="hover:underline">Terms</Link>
       </footer>

@@ -181,7 +181,7 @@ const LoginPage = () => {
 
   return (
     <div className="flex min-h-screen">
-      <Seo title="Login" raw description="Sign in to Bansal Classes." noindex />
+      <Seo title="Login" raw description="Sign in to Vidhigya." noindex />
       {/* Left brand panel */}
       <div
         className="hidden lg:flex w-[55%] flex-col justify-between p-12 text-white relative overflow-hidden"

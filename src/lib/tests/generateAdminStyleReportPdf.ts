@@ -12,7 +12,7 @@
 // bar chart in the same visual style as the admin chart.
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import bansalLogo from "@/assets/bansal-logo.webp";
+import { createReportWordmark } from "@/lib/tests/createReportWordmark";
 import { examPatternLabel } from "@/lib/examPattern";
 
 export type AdminStyleReportInput = {
@@ -41,21 +41,6 @@ export type AdminStyleReportInput = {
     result: "Correct" | "Wrong" | "Partial" | "Unattempted" | "Bonus";
     marks_str: string;
   }>;
-};
-
-const loadLogoDataUrl = async (): Promise<string | null> => {
-  try {
-    const res = await fetch(bansalLogo);
-    const blob = await res.blob();
-    return await new Promise<string>((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onload = () => resolve(fr.result as string);
-      fr.onerror = reject;
-      fr.readAsDataURL(blob);
-    });
-  } catch {
-    return null;
-  }
 };
 
 const drawBarChart = (
@@ -112,7 +97,7 @@ export const generateAdminStyleReportPdf = async (input: AdminStyleReportInput):
   const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  const logo = await loadLogoDataUrl();
+  const logo = createReportWordmark();
 
   const drawWatermark = () => {
     if (!logo) return;
@@ -127,7 +112,7 @@ export const generateAdminStyleReportPdf = async (input: AdminStyleReportInput):
     drawWatermark();
     doc.setFont("helvetica", "bold");
     doc.setFontSize(14); doc.setTextColor(30, 41, 59);
-    doc.text("BANSAL CLASSES PVT. LTD.", pageW / 2, 32, { align: "center" });
+    doc.text("VIDHIGYA", pageW / 2, 32, { align: "center" });
     doc.setFontSize(11); doc.setTextColor(249, 115, 22);
     doc.text(`${input.test.title} — Student Report`, pageW / 2, 50, { align: "center" });
   };

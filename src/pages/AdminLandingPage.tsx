@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { publishedLandingConfigKey } from "@/hooks/useLandingConfig";
 import { Loader2, Save, Upload, Plus, Trash2, ExternalLink, Megaphone, ArrowUp, ArrowDown, Search, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
@@ -16,7 +18,7 @@ import AspectRatioHint from "@/components/admin/AspectRatioHint";
 
 const EMPTY: LandingConfig = {
   id: "default",
-  hero: {},
+  hero: { title: "Study with Vidhigya", cta_label: "Enquire now" },
   overview: "",
   highlights: [],
   outcomes: [],
@@ -29,7 +31,7 @@ const EMPTY: LandingConfig = {
   about: { enabled: true, usps: [] },
   featured: { enabled: true, items: [] },
   cta: { enabled: true },
-  is_published: true,
+  is_published: false,
 };
 
 async function uploadToStorage(file: File, folder: string): Promise<string | null> {
@@ -86,15 +88,25 @@ function MultiProductPicker({
 }
 
 export default function AdminLandingPage() {
+  const queryClient = useQueryClient();
+  const [published, setPublished] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [cfg, setCfg] = useState<LandingConfig>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
     setLoading(true);
-    const { data } = await supabase.from("landing_page_config" as any).select("*").eq("id", "default").maybeSingle();
+    setLoadFailed(false);
+    const { data, error } = await supabase.from("landing_page_config" as any).select("*").eq("id", "default").maybeSingle();
+    if (error) {
+      setLoadFailed(true);
+      setLoading(false);
+      return;
+    }
     if (data) {
-      const d = data as any;
+      const d = data as unknown as LandingConfig;
+      setPublished(d.is_published);
       setCfg({
         ...EMPTY,
         ...d,
@@ -110,6 +122,16 @@ export default function AdminLandingPage() {
   useEffect(() => { load(); }, []);
 
   const save = async () => {
+    if (cfg.is_published && !cfg.hero.title?.trim()) {
+      toast.error("Enter a headline before publishing.");
+      return;
+    }
+    const interests = (cfg.form_config.interest_options ?? []).map((option) => option.trim()).filter(Boolean);
+    if (interests.some((option) => option.length > 40)) {
+      toast.error("Keep each target exam or programme option within 40 characters.");
+      return;
+    }
+
     setSaving(true);
     const { error } = await supabase.from("landing_page_config" as any).upsert({
       id: "default",
@@ -120,7 +142,7 @@ export default function AdminLandingPage() {
       details: cfg.details,
       faqs: cfg.faqs,
       contact: cfg.contact,
-      form_config: cfg.form_config,
+      form_config: { ...cfg.form_config, interest_options: [...new Set(interests)] },
       banners: cfg.banners,
       top_banner: cfg.top_banner,
       about: cfg.about,
@@ -130,7 +152,9 @@ export default function AdminLandingPage() {
     }, { onConflict: "id" });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("Landing page saved");
+    setPublished(cfg.is_published);
+    void queryClient.invalidateQueries({ queryKey: publishedLandingConfigKey });
+    toast.success(cfg.is_published ? "Campaign published" : "Draft saved");
   };
 
   // Section setters
@@ -171,6 +195,15 @@ export default function AdminLandingPage() {
     return <div className="flex h-64 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   }
 
+  if (loadFailed) {
+    return (
+      <div className="space-y-3 p-4 lg:p-6">
+        <p role="alert">The campaign could not be loaded.</p>
+        <Button variant="outline" onClick={load}>Retry</Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 p-4 lg:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -183,12 +216,14 @@ export default function AdminLandingPage() {
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5">
-            <Switch checked={cfg.is_published} onCheckedChange={(v) => setCfg((c) => ({ ...c, is_published: v }))} />
-            <span className="text-sm font-semibold">{cfg.is_published ? "Live" : "Hidden"}</span>
+            <Switch aria-label="Publish campaign on save" checked={cfg.is_published} onCheckedChange={(v) => setCfg((c) => ({ ...c, is_published: v }))} />
+            <span className="text-sm font-semibold">{cfg.is_published ? "Publish on save" : "Save as draft"}</span>
           </div>
-          <Button variant="outline" asChild>
-            <a href="/new" target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Preview</a>
-          </Button>
+          {published && (
+            <Button variant="outline" asChild>
+              <a href="/new" target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> View live page</a>
+            </Button>
+          )}
           <Button onClick={save} disabled={saving}>
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} Save
           </Button>
@@ -270,6 +305,19 @@ export default function AdminLandingPage() {
               </div>
             </div>
             <div className="mt-3"><Label>Success message</Label><Textarea rows={2} value={cfg.form_config.success_message || ""} onChange={(e) => setForm({ success_message: e.target.value })} /></div>
+            <div className="mt-3">
+              <Label htmlFor="campaign-interests">Target exam or programme options</Label>
+              <Textarea
+                id="campaign-interests"
+                rows={3}
+                value={(cfg.form_config.interest_options ?? []).join("\n")}
+                onChange={(e) => setForm({ interest_options: e.target.value.split("\n") })}
+                aria-describedby="campaign-interests-help"
+              />
+              <p id="campaign-interests-help" className="text-xs text-muted-foreground">
+                Enter one option per line. Leave blank to offer CLAT, IPMAT, and Other.
+              </p>
+            </div>
             <div className="mt-3"><Label>Contact phone (header click-to-call)</Label><Input value={cfg.contact.phone || ""} onChange={(e) => setCfg((c) => ({ ...c, contact: { ...c.contact, phone: e.target.value } }))} /></div>
           </div>
         </TabsContent>
@@ -283,7 +331,7 @@ export default function AdminLandingPage() {
             </label>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
-            <div><Label>Eyebrow tag</Label><Input placeholder="WHY BANSAL" value={cfg.about.eyebrow || ""} onChange={(e) => setAbout({ eyebrow: e.target.value })} /></div>
+            <div><Label>Eyebrow tag</Label><Input placeholder="WHY VIDHIGYA" value={cfg.about.eyebrow || ""} onChange={(e) => setAbout({ eyebrow: e.target.value })} /></div>
             <div><Label>Title</Label><Input value={cfg.about.title || ""} onChange={(e) => setAbout({ title: e.target.value })} /></div>
           </div>
           <div><Label>Body</Label><Textarea rows={5} value={cfg.about.body || ""} onChange={(e) => setAbout({ body: e.target.value })} /></div>

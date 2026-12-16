@@ -68,8 +68,6 @@ const iconMap: Record<string, any> = {
 import toppersImage from "@/assets/bansal-toppers-v2.jpg";
 import indiaMap from "@/assets/bansal-pan-india.webp";
 import appMockup from "@/assets/bansal-app-v2.webp";
-import resultsBanner from "@/assets/bansal-results-banner.webp";
-import legacyBanner from "@/assets/bansal-legacy-banner.webp";
 import featureMentorship from "@/assets/feature-mentorship.webp";
 import featureTrackProgress from "@/assets/feature-track-progress.webp";
 import streamJee from "@/assets/stream-jee.webp";
@@ -131,12 +129,12 @@ const expertise = [
   {
     Icon: Brain,
     title: "Faculty Depth",
-    desc: "IIT & AIIMS alumni faculty trained on the Bansal pedagogy — concepts first, application always.",
+    desc: "IIT & AIIMS alumni faculty trained on the Vidhigya pedagogy — concepts first, application always.",
     bullets: ["IIT alumni mentors", "PhD subject heads", "Trained in JEE/NEET pattern shifts"],
   },
   {
     Icon: PenTool,
-    title: "Bansal Curriculum",
+    title: "Vidhigya Curriculum",
     desc: "The legendary modules that have shaped toppers since 1981 — refined every year for new exam patterns.",
     bullets: ["DPPs & sheets", "Sectional + full tests", "Detailed solution videos"],
   },
@@ -148,34 +146,15 @@ const expertise = [
   },
 ];
 
-const testimonials = [
-  {
-    name: "Aarav Sharma",
-    rank: "AIR 47 — JEE Advanced 2024",
-    quote:
-      "Bansal Classes transformed how I approach problems. The faculty guides you with a strategy, not just answers.",
-  },
-  {
-    name: "Ishita Verma",
-    rank: "AIR 112 — NEET UG 2024",
-    quote: "Personal attention from mentors and constant test practice made all the difference in my final year.",
-  },
-  {
-    name: "Rohan Mehta",
-    rank: "AIR 286 — JEE (Main) 2024",
-    quote: "From Pre-Foundation to JEE, Bansal has been my second home. Ideal for Scholars in every sense.",
-  },
-];
-
 const getClpFeatures = (centreCount: number) => [
-  `Classroom sessions at ${centreCount}+ Bansal centers`,
+  `Classroom sessions at ${centreCount}+ Vidhigya centers`,
   "Direct interaction with master mentors",
   "Daily doubt sessions & weekly tests",
   "Peer learning with India's top scholars",
   "Mentor pod for every student",
 ];
 const dlpFeatures = [
-  "Bansal's legendary printed study material",
+  "Vidhigya's legendary printed study material",
   "Sectional & full-syllabus tests",
   "Detailed solution PDFs & videos",
   "Self-paced, exam-aligned schedule",
@@ -190,15 +169,8 @@ const LandingPage = () => {
   const centreCount = useCentreCount();
   const boost = useBoostSettings();
   const { banners: dbHeroBanners } = useLandingHeroBanners();
-  const heroBanners = dbHeroBanners.length
-    ? dbHeroBanners.map((b) => ({ src: b.image_url, alt: b.alt ?? "Bansal Classes banner", link: b.link }))
-    : [
-        { src: resultsBanner, alt: "Bansal Classes — JEE (Main) Result 2026", link: null as string | null },
-        { src: legacyBanner, alt: "Bansal Classes — Trusted since 1981", link: null as string | null },
-      ];
-  const liveTestimonials = dbTestimonials.length
-    ? dbTestimonials.map((t) => ({ name: t.name, rank: t.rank_label ?? "", quote: t.quote }))
-    : testimonials;
+  const heroBanners = dbHeroBanners.map((b) => ({ src: b.image_url, alt: b.alt ?? "Vidhigya banner", link: b.link }));
+  const liveTestimonials = dbTestimonials.map((t) => ({ name: t.name, rank: t.rank_label ?? "", quote: t.quote }));
   const liveAchievements = (dbStats.length
     ? dbStats.map((s) => ({
         value: s.value + (s.suffix ?? ""),
@@ -211,23 +183,15 @@ const LandingPage = () => {
   return (
     <div className="bg-background">
       <Seo
-        title="Bansal Classes Kota | IIT-JEE & NEET Coaching"
-        description={`Bansal Classes Kota — India's most trusted IIT-JEE & NEET coaching institute since 1981. Explore classroom courses, AITS test series and results across ${centreCount}+ centres nationwide.`}
+        title="Vidhigya | Courses and Practice Tests"
+        description="Explore courses, practice tests and learning resources on Vidhigya."
         path="/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOrganization",
-          name: "Bansal Classes",
-          alternateName: "Bansal Classes Private Limited",
+          name: "Vidhigya",
           url: SITE_URL,
           logo: `${SITE_URL}/favicon.png`,
-          foundingDate: "1981",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Kota",
-            addressRegion: "Rajasthan",
-            addressCountry: "IN",
-          },
           sameAs: [],
         }}
       />
@@ -276,11 +240,13 @@ const LandingPage = () => {
             </div>
           </div>
 
-          <div className="relative animate-fade-in-up-delay-2 max-w-md mx-auto lg:max-w-none w-full">
-            <div className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-2 shadow-2xl">
-              <HeroBannerCarousel banners={heroBanners} />
+          {heroBanners.length > 0 && (
+            <div className="relative animate-fade-in-up-delay-2 max-w-md mx-auto lg:max-w-none w-full">
+              <div className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-2 shadow-2xl">
+                <HeroBannerCarousel banners={heroBanners} />
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* 2. STATS BANNER */}
@@ -394,17 +360,17 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* 4. WHY BANSAL — removed */}
+      {/* 4. WHY VIDHIGYA — removed */}
 
-      {/* 4b. BANSAL EXPERTISE */}
+      {/* 4b. VIDHIGYA EXPERTISE */}
       <section className="relative py-12 md:py-20 bg-gradient-to-br from-bansal-blue-light/50 to-bansal-orange-light/30 section-decor">
         <DotTexture tone="blue" className="opacity-30" />
         <GlowBlob color="orange" size="md" className="-right-20 -bottom-20" />
         <div className="relative container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-8 md:mb-10">
-            <BansalBadge tone="blue">Bansal Expertise</BansalBadge>
+            <BansalBadge tone="blue">Vidhigya Expertise</BansalBadge>
             <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
-              The Three Pillars of a <span className="text-bansal-orange">Bansal Topper</span>
+              The Three Pillars of a <span className="text-bansal-orange">Vidhigya Topper</span>
             </h2>
             <p className="mt-2 text-sm md:text-base text-bansal-gray">
               Decades of teaching wisdom, modern test technology and a curriculum sharpened by every JEE & NEET pattern
@@ -441,10 +407,10 @@ const LandingPage = () => {
           <div className="text-center max-w-2xl mx-auto">
             <BansalBadge tone="blue">Teaching Programs</BansalBadge>
             <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
-              Two Ways to Learn - the <span className="text-bansal-orange">Bansal Way</span>
+              Two Ways to Learn - the <span className="text-bansal-orange">Vidhigya Way</span>
             </h2>
             <p className="mt-3 text-sm md:text-base text-bansal-gray">
-              Whether you walk into a Bansal center or learn from home, the standards stay legendary.
+              Whether you walk into a Vidhigya center or learn from home, the standards stay legendary.
             </p>
           </div>
           <div className="mt-8 md:mt-10 grid md:grid-cols-2 gap-4 sm:gap-6">
@@ -454,7 +420,7 @@ const LandingPage = () => {
                 Icon: Users,
                 tone: "blue",
                 features: getClpFeatures(centreCount),
-                desc: `Live classroom sessions at ${centreCount}+ Bansal centers, daily doubt sessions and a peer environment built for toppers.`,
+                desc: `Live classroom sessions at ${centreCount}+ Vidhigya centers, daily doubt sessions and a peer environment built for toppers.`,
                 link: "/courses",
               },
               {
@@ -462,7 +428,7 @@ const LandingPage = () => {
                 Icon: BookOpen,
                 tone: "orange",
                 features: dlpFeatures,
-                desc: "Bansal's legendary study material, sectional & full tests and detailed solutions — at your own pace.",
+                desc: "Vidhigya's legendary study material, sectional & full tests and detailed solutions — at your own pace.",
                 link: "/e-store",
               },
             ].map((p) => (
@@ -573,7 +539,7 @@ const LandingPage = () => {
                 Voices of <span className="text-bansal-orange">Excellence</span>
               </h2>
               <p className="mt-3 text-sm md:text-base text-bansal-gray">
-                Real stories from real toppers who started their journey at Bansal Classes.
+                Students share their experiences with courses, tests and study support.
               </p>
               <Link
                 to="/achievements"
@@ -586,7 +552,7 @@ const LandingPage = () => {
               <div className="rounded-3xl overflow-hidden shadow-xl aspect-[16/9] bg-bansal-cream/40 flex items-center justify-center p-2 sm:p-3">
                 <img
                   src={toppersImage}
-                  alt="Bansal Classes toppers with awards"
+                  alt="Vidhigya toppers with awards"
                   className="max-h-full max-w-full object-contain"
                   loading="lazy"
                 />
@@ -627,7 +593,7 @@ const LandingPage = () => {
               {centreCount}+ Centres Across <span className="text-bansal-orange">India</span>
             </h2>
             <p className="mt-4 text-sm md:text-base text-bansal-gray">
-              From our headquarters in Kota to every major city — find a Bansal centre near you and start your journey
+              From our headquarters in Kota to every major city — find a Vidhigya centre near you and start your journey
               with India's most trusted coaching legacy.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
@@ -657,7 +623,7 @@ const LandingPage = () => {
               <DotTexture tone="blue" className="opacity-40" />
               <img
                 src={indiaMap}
-                alt="Bansal Classes centers across India"
+                alt="Vidhigya centers across India"
                 className="relative h-full w-full object-contain"
                 loading="lazy"
               />
@@ -674,7 +640,7 @@ const LandingPage = () => {
           <div>
             <BansalBadge tone="gray">Coming Soon</BansalBadge>
             <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold">
-              The Bansal Classes App
+              The Vidhigya App
             </h2>
             <p className="mt-3 text-sm md:text-base text-white/90 max-w-lg">
               Expert faculty, live classes, instant doubt solving, and India's most-loved test series — all in your
@@ -701,7 +667,7 @@ const LandingPage = () => {
           <div className="relative flex justify-center">
             <img
               src={appMockup}
-              alt="Bansal Classes mobile app preview"
+              alt="Vidhigya mobile app preview"
               className="h-56 sm:h-72 md:h-80 lg:h-96 w-auto object-contain drop-shadow-2xl"
               loading="lazy"
             />

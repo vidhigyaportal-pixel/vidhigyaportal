@@ -55,15 +55,15 @@ export default function BoostPage() {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="BOOST Exam 2026 | Bansal Scholarship Test"
-        description={`Register for BOOST, the Bansal Open Opportunity Scholarship Test. Up to ${boost.card.scholarship} for ${boost.card.classRange} students.${boost.nextExamDateLabel ? ` Next exam: ${boost.nextExamDateLabel}.` : ""} Check eligibility, exam dates and syllabus.`}
+        title="BOOST Exam 2026 | Vidhigya Scholarship Test"
+        description={`Register for BOOST, the Vidhigya Open Opportunity Scholarship Test. Up to ${boost.card.scholarship} for ${boost.card.classRange} students.${boost.nextExamDateLabel ? ` Next exam: ${boost.nextExamDateLabel}.` : ""} Check eligibility, exam dates and syllabus.`}
         path="/boost"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOccupationalCredential",
-          name: "Bansal Open Opportunity Scholarship Test (BOOST)",
-          description: "National scholarship test by Bansal Classes offering up to 90% scholarship for Class V to XII students.",
-          provider: { "@type": "EducationalOrganization", name: "Bansal Classes" },
+          name: "Vidhigya Open Opportunity Scholarship Test (BOOST)",
+          description: "National scholarship test by Vidhigya offering up to 90% scholarship for Class V to XII students.",
+          provider: { "@type": "EducationalOrganization", name: "Vidhigya" },
         }}
       />
       <BoostRegistrationModal open={regOpen} onClose={() => setRegOpen(false)} />
@@ -81,7 +81,7 @@ export default function BoostPage() {
         <div className="container mx-auto px-4 relative">
           <div className="max-w-3xl">
             <BansalBadge variant="orange" className="mb-5">
-              Bansal Flagship Scholarship Test
+              Vidhigya Flagship Scholarship Test
             </BansalBadge>
             <h1 className="font-display text-4xl md:text-6xl font-bold leading-tight mb-5">
               {banner?.headline ? (
@@ -96,7 +96,7 @@ export default function BoostPage() {
               {banner?.subheading || (
                 <>
                   Win up to <span className="text-bansal-orange font-bold">{boost.card.scholarship}</span> on India's most
-                  trusted JEE / NEET coaching at Bansal Classes, Kota. Just{" "}
+                  trusted JEE / NEET coaching at Vidhigya, Kota. Just{" "}
                   <span className="font-bold">₹{boost.priceInr}</span> to register.
                 </>
               )}
@@ -458,7 +458,7 @@ export default function BoostPage() {
             Your future called — at just ₹{boost.priceInr}.
           </h2>
           <p className="text-white/80 mb-7">
-            Register on the official Bansal Classes portal and lock in your BOOST slot today.
+            Register on the official Vidhigya portal and lock in your BOOST slot today.
           </p>
           <BansalButton variant="cta" className="text-base px-10 py-4" onClick={() => setRegOpen(true)}>
             {boost.registrationOpen ? "Fill an Application" : "Registrations Closed"}

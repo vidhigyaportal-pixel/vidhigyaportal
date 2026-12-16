@@ -60,6 +60,10 @@ export default function LeadershipDetailPage() {
   const { profile, sections, loading } = useLeader(slug);
   const extra = leaderEditorial[slug];
 
+  if (Object.prototype.hasOwnProperty.call(LEADER_PROFILE_PHOTO, slug)) {
+    return <Navigate to="/about" replace />;
+  }
+
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -77,11 +81,11 @@ export default function LeadershipDetailPage() {
   const honorific = ((profile as { honorific?: string }).honorific ?? "").trim();
   const displayFirst = honorific ? `${firstName || profile.name} ${honorific}` : (firstName || profile.name);
 
-  const seoTitle = slug === "vk-bansal" ? "V.K. Bansal — Bansal Sir | Founder of Bansal Classes" : `${profile.name}${profile.title ? ` — ${profile.title}` : ""} | Bansal Classes`;
+  const seoTitle = slug === "vk-bansal" ? "V.K. Bansal — Bansal Sir | Founder of Bansal Classes" : `${profile.name}${profile.title ? ` — ${profile.title}` : ""} | Vidhigya`;
   const seoDescription =
     slug === "vk-bansal"
       ? "Learn about V.K. Bansal, popularly known as Bansal Sir, and his pioneering contribution to organised IIT-JEE and NEET coaching in Kota since 1981."
-      : (profile.intro || profile.headline || `${profile.name} at Bansal Classes.`).slice(0, 160);
+      : (profile.intro || profile.headline || `${profile.name} at Vidhigya.`).slice(0, 160);
 
   return (
     <div className="bg-background">
@@ -97,7 +101,7 @@ export default function LeadershipDetailPage() {
           name: profile.name,
           jobTitle: profile.title ?? undefined,
           description: seoDescription,
-          worksFor: { "@type": "EducationalOrganization", name: "Bansal Classes" },
+          worksFor: { "@type": "EducationalOrganization", name: "Vidhigya" },
         }}
       />
       {/* ============= HERO (uniform across all leaders) ============= */}
@@ -559,7 +563,7 @@ export default function LeadershipDetailPage() {
       <section className="bg-gradient-to-br from-bansal-blue to-bansal-blue-dark text-white py-16 md:py-20">
         <div className={`${CONTAINER} max-w-3xl text-center`}>
           <h2 className="font-display text-2xl md:text-4xl font-extrabold mb-3">
-            Continue the Bansal Journey
+            Explore Vidhigya
           </h2>
           <p className="text-white/80 mb-8">
             Inspired by {slug === "vk-bansal" ? "Bansal Sir" : slug === "sameer-bansal" ? "Sameer Bansal Sir" : slug === "neelam-bansal" ? "Neelam Bansal Ma'am" : slug === "mahima-bansal" ? "Mahima Bansal Ma'am" : displayFirst}? Talk to our admissions team

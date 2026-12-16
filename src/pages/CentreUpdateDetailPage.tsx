@@ -127,7 +127,7 @@ const CentreUpdateDetailPage = () => {
           {centre && (
             <>
               <span className="text-bansal-orange">·</span>
-              <span>Bansal Classes · {displayName}</span>
+              <span>Vidhigya · {displayName}</span>
             </>
           )}
         </div>

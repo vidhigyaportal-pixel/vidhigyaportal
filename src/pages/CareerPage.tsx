@@ -28,7 +28,7 @@ const positions = [
   { value: "academic-senior", label: "Academic — Senior Faculty (Experienced)" },
   { value: "academic-neev", label: "Academic — NEEV (VI to X)" },
   { value: "non-academic", label: "Non-Academic Positions" },
-  { value: "bftp", label: "BFTP — Bansal Faculty Training Program" },
+  { value: "bftp", label: "BFTP — Vidhigya Faculty Training Program" },
 ];
 
 const subjects = ["Physics", "Chemistry (Organic)", "Chemistry (Inorganic)", "Chemistry (Physical)", "Mathematics", "Biology", "Other"];
@@ -96,8 +96,8 @@ const CareerPage = () => {
   return (
     <div className="bg-background">
       <Seo
-        title="Careers | Join Bansal Classes"
-        description="Explore career opportunities at Bansal Classes — teaching, academic and operations roles at India's most trusted IIT-JEE and NEET coaching institute."
+        title="Careers | Join Vidhigya"
+        description="Explore career opportunities at Vidhigya — teaching, academic and operations roles at India's most trusted IIT-JEE and NEET coaching institute."
         path="/career"
       />
       {/* Hero */}
@@ -107,10 +107,10 @@ const CareerPage = () => {
         <FloatingIcons defaultTone="white" />
         <DotTexture tone="white" className="opacity-30 decor-fade" />
         <div className="container relative z-10 mx-auto px-4 text-center max-w-3xl">
-          <BansalBadge tone="orange" className="mb-4">Career — Opportunities at Bansal Classes</BansalBadge>
+          <BansalBadge tone="orange" className="mb-4">Career — Opportunities at Vidhigya</BansalBadge>
           <h1 className="font-display text-4xl md:text-5xl font-extrabold mb-4">Where Passion Meets Profession</h1>
           <p className="text-white/85 text-lg">
-            Join Bansal Classes — the initiator of the coaching industry in Kota — for great culture, pay and growth.
+            Join Vidhigya — the initiator of the coaching industry in Kota — for great culture, pay and growth.
           </p>
         </div>
       </section>
@@ -120,9 +120,9 @@ const CareerPage = () => {
         <div className="container mx-auto px-4 max-w-5xl">
           <BansalCard className="bg-gradient-to-r from-bansal-orange/10 to-bansal-blue/5 border-l-4 border-bansal-orange">
             <BansalBadge tone="orange" className="mb-2">BFTP</BansalBadge>
-            <h2 className="font-display text-2xl font-bold text-bansal-blue">Bansal Faculty Training Program</h2>
+            <h2 className="font-display text-2xl font-bold text-bansal-blue">Vidhigya Faculty Training Program</h2>
             <p className="text-sm text-bansal-gray mt-2">
-              A flagship program to identify, train and onboard the next generation of Bansal educators in Physics, Chemistry, Mathematics and Biology.
+              A flagship program to identify, train and onboard the next generation of Vidhigya educators in Physics, Chemistry, Mathematics and Biology.
             </p>
             <p className="text-xs text-bansal-gray mt-2"><strong>Test date:</strong> To be announced</p>
           </BansalCard>
@@ -132,7 +132,7 @@ const CareerPage = () => {
       {/* Why */}
       <section className="py-12 bg-bansal-cream">
         <div className="container mx-auto px-4 max-w-5xl">
-          <h2 className="font-display text-3xl font-bold text-bansal-blue mb-2 text-center">Why Choose Bansal</h2>
+          <h2 className="font-display text-3xl font-bold text-bansal-blue mb-2 text-center">Why Choose Vidhigya</h2>
           <p className="text-bansal-gray text-center max-w-2xl mx-auto mb-8">
             We are passionate about education and the impact it has on individuals and communities. Join us in our mission to inspire, educate and empower the next generation.
           </p>
@@ -160,7 +160,7 @@ const CareerPage = () => {
             <BansalCard className="text-center py-12">
               <CheckCircle2 className="h-12 w-12 text-bansal-orange mx-auto mb-4" />
               <h3 className="font-display text-xl font-bold text-bansal-blue mb-2">Application received</h3>
-              <p className="text-bansal-gray text-sm">Thank you for applying to Bansal Classes. Our HR team will reach out shortly at <strong>{form.email}</strong>.</p>
+              <p className="text-bansal-gray text-sm">Thank you for applying to Vidhigya. Our HR team will reach out shortly at <strong>{form.email}</strong>.</p>
             </BansalCard>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5 bg-form p-8 rounded-xl border border-border shadow-sm">

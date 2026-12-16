@@ -1887,6 +1887,9 @@ export type Database = {
           state: string | null
           status: string
           updated_at: string
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
         }
         Insert: {
           assigned_to?: string | null
@@ -1908,6 +1911,9 @@ export type Database = {
           state?: string | null
           status?: string
           updated_at?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
         }
         Update: {
           assigned_to?: string | null
@@ -1929,6 +1935,9 @@ export type Database = {
           state?: string | null
           status?: string
           updated_at?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
         }
         Relationships: [
           {

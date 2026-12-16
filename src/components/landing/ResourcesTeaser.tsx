@@ -13,7 +13,7 @@ const items = [
   {
     Icon: Brain,
     title: "AI Doubt Solver",
-    desc: "Snap a question, get a step-by-step solution in seconds — trained on Bansal pedagogy.",
+    desc: "Snap a question, get a step-by-step solution in seconds — trained on Vidhigya pedagogy.",
     to: "/ai-doubts",
     tone: "bg-bansal-blue",
   },
@@ -41,10 +41,10 @@ const ResourcesTeaser = () => (
           <Sparkles className="h-3 w-3 mr-1" /> Free Forever
         </BansalBadge>
         <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
-          Start Studying the <span className="text-bansal-orange">Bansal Way</span> — Today
+          Start Studying the <span className="text-bansal-orange">Vidhigya Way</span> — Today
         </h2>
         <p className="mt-2 text-sm md:text-base text-bansal-gray">
-          Unlock the same resources used by 2L+ Bansal scholars across India.
+          Unlock the same resources used by 2L+ Vidhigya scholars across India.
         </p>
       </div>
 

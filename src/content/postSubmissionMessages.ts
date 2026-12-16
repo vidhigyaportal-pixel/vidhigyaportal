@@ -18,21 +18,21 @@ export const postSubmission = {
     callHref: "tel:+919116223434",
   },
   welcomePopup: {
-    title: (firstName: string) => `Welcome to Bansal, ${firstName}!`,
+    title: (firstName: string) => `Welcome to Vidhigya, ${firstName}!`,
     body: (phone?: string) =>
       phone
-        ? `A senior Bansal mentor will call you on ${phone} shortly — let's get your engineering or medical journey started.`
-        : `A senior Bansal mentor will reach out shortly — let's get your engineering or medical journey started.`,
+        ? `A senior Vidhigya mentor will call you on ${phone} shortly — let's get your engineering or medical journey started.`
+        : `A senior Vidhigya mentor will reach out shortly — let's get your engineering or medical journey started.`,
     toast: "We'll call you within 24 hours!",
   },
   payment: {
-    title: "Welcome to Bansal Classes!",
+    title: "Welcome to Vidhigya!",
     body: "Your enrollment is confirmed. Your journey to AIR begins now — head to your dashboard to access lectures, live classes and tests.",
     primaryCta: { label: "Go to Dashboard", href: "/dashboard" },
     secondaryCta: { label: "View My Courses", href: "/my-courses" },
   },
   enrollment: {
     title: "You're in!",
-    body: "Welcome to the Bansal family. A study plan and orientation invite will reach your inbox within an hour.",
+    body: "Welcome to the Vidhigya family. A study plan and orientation invite will reach your inbox within an hour.",
   },
 };

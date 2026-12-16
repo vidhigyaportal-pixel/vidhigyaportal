@@ -1,18 +1,11 @@
 import { useEffect } from "react";
 
-// Canonical host for this site. NOTE: src/lib/brand.ts's PRIMARY_DOMAIN is
-// currently the non-www apex (https://bansal.ac.in), used for admin-facing
-// copyable links (CBT kiosk, secret admin URL). This constant is intentionally
-// separate — canonical/OG tags need the exact host Google should index
-// (https://www.bansal.ac.in per the client's confirmed metadata plan). If the
-// two ever diverge in practice, whichever host actually 301s to the other at
-// the DNS/CDN level is the one both constants should agree on.
-export const SITE_URL = "https://www.bansal.ac.in";
+export const SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") || window.location.origin;
 
 type JsonLd = Record<string, unknown>;
 
 export type SeoProps = {
-  /** Page title, WITHOUT the "| Bansal Classes" suffix — added automatically unless raw=true. */
+  /** Page title, WITHOUT the "| Vidhigya" suffix — added automatically unless raw=true. */
   title: string;
   description: string;
   /** Path (starting with /) this page should canonicalize to. Defaults to the current location. */
@@ -24,7 +17,7 @@ export type SeoProps = {
   og?: "website" | "article" | "product" | "profile";
   /** One or more JSON-LD structured data objects to inject as <script type="application/ld+json">. */
   jsonLd?: JsonLd | JsonLd[];
-  /** Skip appending " | Bansal Classes" to the title (use for pages that already build a full title). */
+  /** Skip appending " | Vidhigya" to the title (use for pages that already build a full title). */
   raw?: boolean;
 };
 
@@ -60,11 +53,8 @@ function removeMetaTag(attr: "name" | "property", key: string) {
  */
 export default function Seo({ title, description, path, image, noindex, og = "website", jsonLd, raw }: SeoProps) {
   useEffect(() => {
-    // Avoid double-branding titles that already say "Bansal Classes"/"Bansal Sir"
-    // (most hand-written ones do) — appending the suffix to those just wastes
-    // the ~60-char budget Google actually displays.
-    const alreadyBranded = /bansal/i.test(title);
-    const untruncated = raw || alreadyBranded ? title : `${title} | Bansal Classes`;
+    const alreadyBranded = /\bvidhigya\b/i.test(title);
+    const untruncated = raw || alreadyBranded ? title : `${title} | Vidhigya`;
     const fullTitle = truncate(untruncated, 60);
     const prevTitle = document.title;
     document.title = fullTitle;
@@ -83,6 +73,9 @@ export default function Seo({ title, description, path, image, noindex, og = "we
     if (image) {
       setMetaTag("property", "og:image", image);
       setMetaTag("name", "twitter:image", image);
+    } else {
+      removeMetaTag("property", "og:image");
+      removeMetaTag("name", "twitter:image");
     }
 
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;

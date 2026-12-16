@@ -50,7 +50,7 @@ export function SessionKickedModal({ open, deviceLabel }: Props) {
             Signed in on another device
           </DialogTitle>
           <DialogDescription className="text-center text-sm">
-            Your Bansal Classes account was just used to sign in on
+            Your Vidhigya account was just used to sign in on
             {deviceLabel ? <> <span className="font-medium text-foreground">{deviceLabel}</span></> : " a new device"}.
             For your security, only one device can stay signed in at a time.
           </DialogDescription>

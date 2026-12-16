@@ -96,7 +96,7 @@ const OnboardingTracker = () => {
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
           <h3 className="font-display text-base font-black text-foreground">
-            {allDone ? "🎉 You're all set up!" : "Get started with Bansal Classes"}
+            {allDone ? "🎉 You're all set up!" : "Get started with Vidhigya"}
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             {allDone ? "You've completed onboarding." : `${completed} of ${steps.length} steps complete`}

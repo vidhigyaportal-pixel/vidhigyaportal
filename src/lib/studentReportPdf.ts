@@ -29,7 +29,7 @@ export function buildStudentReportPdf(data: StudentReportData): jsPDF {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
-  doc.text("Bansal Classes", margin, 32);
+  doc.text("Vidhigya", margin, 32);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.text("Academic Performance Report", margin, 50);
@@ -54,7 +54,7 @@ export function buildStudentReportPdf(data: StudentReportData): jsPDF {
   ]
     .filter(Boolean)
     .join("   |   ");
-  doc.text(infoLine || "Bansal Classes student", margin + 14, y + 44);
+  doc.text(infoLine || "Vidhigya student", margin + 14, y + 44);
   doc.setTextColor(...NAVY);
   doc.setFontSize(9);
   doc.text(
@@ -129,7 +129,7 @@ export function buildStudentReportPdf(data: StudentReportData): jsPDF {
     y = 50;
   }
 
-  // Section: Test-wise performance, segregated by subject (Bansal's classic
+  // Section: Test-wise performance, segregated by subject (Vidhigya's classic
   // "Students Performance Report" grid: per-subject Max-Marks/Marks-Obtained
   // columns, a totals row, and a cumulative-% footer).
   y = sectionHeader(doc, "Test-wise performance", margin, y, W);
@@ -251,7 +251,7 @@ export function buildStudentReportPdf(data: StudentReportData): jsPDF {
   doc.line(margin, pageH - 36, W - margin, pageH - 36);
   doc.setFontSize(9);
   doc.setTextColor(...MUTED);
-  doc.text("Bansal Classes • Personalised learning for every student", margin, pageH - 22);
+  doc.text("Vidhigya • Personalised learning for every student", margin, pageH - 22);
   doc.text(
     `Generated ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}`,
     W - margin,

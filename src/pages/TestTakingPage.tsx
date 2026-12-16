@@ -1417,7 +1417,7 @@ const TestTakingPage = () => {
             </h3>
             <p className="mt-3 text-sm text-neutral-600 leading-relaxed">
               You switched the test window 3 times. As per the exam policy, your test has been
-              submitted automatically. The Bansal team will review your attempt.
+              submitted automatically. The Vidhigya team will review your attempt.
             </p>
             <button
               onClick={() => navigate(successTargetRef.current, { replace: true })}
@@ -1439,7 +1439,7 @@ const TestTakingPage = () => {
               <div className="flex-1 min-w-0">
                 <h3 className="font-display text-lg font-black text-neutral-900">Need help?</h3>
                 <p className="mt-1 text-xs text-neutral-600">
-                  Send a message to the Bansal support team. We'll get back to you as soon as possible.
+                  Send a message to the Vidhigya support team. We'll get back to you as soon as possible.
                 </p>
               </div>
               <button onClick={() => setShowSupport(false)} className="text-neutral-400 hover:text-neutral-700">
@@ -1553,7 +1553,7 @@ const TestTakingPage = () => {
             )}
 
             <p className="mt-4 text-sm text-neutral-600 leading-relaxed">
-              Your rank and percentile will be announced by the Bansal Team soon.
+              Your rank and percentile will be announced by the Vidhigya Team soon.
               <br />
               <span className="font-semibold text-neutral-800">Best of luck, Beta! 🌟</span>
             </p>

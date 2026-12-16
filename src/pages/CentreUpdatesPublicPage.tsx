@@ -63,7 +63,7 @@ const CentreUpdatesPublicPage = () => {
           </h1>
           {centre && (
             <p className="text-sm text-muted-foreground mt-1">
-              Bansal Classes · {displayName}
+              Vidhigya · {displayName}
             </p>
           )}
         </header>

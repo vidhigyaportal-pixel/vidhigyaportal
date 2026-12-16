@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X, Phone, MapPin, Mail, ChevronDown, Facebook, Instagram, Linkedin } from "lucide-react";
+import { Menu, X, Phone, MapPin, Mail, ChevronDown } from "lucide-react";
 import BansalLogo from "@/components/bansal/BansalLogo";
 import BansalButton from "@/components/bansal/BansalButton";
 import { useAppStore } from "@/store/useAppStore";
@@ -12,12 +12,8 @@ type NavItem =
   | { label: string; path: string; id: string; section: string; children: { label: string; path: string }[] };
 
 const aboutChildren = [
-  { label: "About Bansal Classes", path: "/about" },
-  { label: "About Bansal Sir", path: "/about/vk-bansal" },
-  { label: "About Sameer Bansal Sir", path: "/about/sameer-bansal" },
-  { label: "About Neelam Bansal Ma'am", path: "/about/neelam-bansal" },
-  { label: "About Mahima Bansal Ma'am", path: "/about/mahima-bansal" },
-  { label: "Bansal Alumni Network", path: "/alumni" },
+  { label: "About Vidhigya", path: "/about" },
+  { label: "Vidhigya Alumni Network", path: "/alumni" },
 ];
 
 const galleriesChildren = [
@@ -241,43 +237,9 @@ const PublicLayout = () => {
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             <div>
               <BansalLogo className="h-12 w-auto mb-4" variant="white" />
-              <p className="font-accent text-sm text-white/80 italic">Ideal for Scholars</p>
               <p className="mt-4 text-sm text-white/70 leading-relaxed">
-                India's most trusted JEE &amp; NEET coaching institute. Building foundations for lifelong learning since
-                1981.
+                Courses, study materials and practice tests.
               </p>
-              <div className="mt-5">
-                <h4 className="text-sm font-bold mb-3 uppercase tracking-wide">Follow Us</h4>
-                <div className="flex gap-3">
-                  <a
-                    href="https://www.facebook.com/bansalkota/"
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label="Bansal Classes on Facebook"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-bansal-orange"
-                  >
-                    <Facebook className="h-4 w-4" />
-                  </a>
-                  <a
-                    href="https://www.instagram.com/bansal.kota"
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label="Bansal Classes on Instagram"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-bansal-orange"
-                  >
-                    <Instagram className="h-4 w-4" />
-                  </a>
-                  <a
-                    href="https://www.linkedin.com/company/bansal-classes-pvt-ltd"
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label="Bansal Classes on LinkedIn"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-bansal-orange"
-                  >
-                    <Linkedin className="h-4 w-4" />
-                  </a>
-                </div>
-              </div>
             </div>
 
             <div>
@@ -305,7 +267,7 @@ const PublicLayout = () => {
               <h4 className="text-sm font-bold mb-4 uppercase tracking-wide">Quick Links</h4>
               <div className="space-y-2 text-sm">
                 <Link to="/alumni" className="block text-white/75 hover:text-bansal-orange">
-                  Bansal Alumni Network
+                  Vidhigya Alumni Network
                 </Link>
                 <Link to="/achievements" className="block text-white/75 hover:text-bansal-orange">
                   Achievements
@@ -349,7 +311,7 @@ const PublicLayout = () => {
           </div>
 
           <div className="mt-10 pt-6 border-t border-white/10 text-center text-xs text-white/60">
-            © 2025 Bansal Classes Private Limited. All Rights Reserved.
+            © 2025 Vidhigya. All Rights Reserved.
           </div>
         </div>
       </footer>

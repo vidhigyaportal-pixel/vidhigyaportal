@@ -1,4 +1,4 @@
-BANSAL CLASSES — QUESTION BANK BULK IMPORT (BANSAL FORMAT)
+VIDHIGYA — QUESTION BANK BULK IMPORT (VIDHIGYA FORMAT)
 ==========================================================
 
 This file demonstrates the format you should follow in your .docx

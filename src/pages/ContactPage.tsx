@@ -13,6 +13,7 @@ import { sendConfirmation } from "@/lib/sendConfirmation";
 import Seo from "@/components/Seo";
 import { useFranchiseContacts } from "@/hooks/useFranchiseContacts";
 import { useContactChannels, type ContactChannel } from "@/hooks/useContactChannels";
+import { getEnquiryAttribution } from "@/lib/enquiryAttribution";
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Name is required").max(100),
@@ -67,7 +68,8 @@ export default function ContactPage() {
         phone: parsed.data.phone,
         message: parsed.data.subject ? `[${parsed.data.subject}]\n\n${parsed.data.message}` : parsed.data.message,
         source: "contact",
-        region: "India",
+        region: "india",
+        ...getEnquiryAttribution(window.location.search),
       });
       if (error) throw error;
       setSubmitted(true);
@@ -92,8 +94,8 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Contact Us | Bansal Classes"
-        description="Get in touch with Bansal Classes for admissions, course enquiries and centre information. Call, email or visit any of our centres across India."
+        title="Contact Us | Vidhigya"
+        description="Get in touch with Vidhigya for admissions, course enquiries and centre information. Call, email or visit any of our centres across India."
         path="/contact"
       />
       {/* Hero */}
@@ -115,7 +117,7 @@ export default function ContactPage() {
             We're here to <span className="text-bansal-orange">guide you</span>.
           </h1>
           <p className="text-white/85 text-lg">
-            Have questions about courses, admissions, BOOST, or careers? Drop us a message — a Bansal counsellor will
+            Have questions about courses, admissions, BOOST, or careers? Drop us a message — a Vidhigya counsellor will
             respond within 24 hours.
           </p>
         </div>
@@ -227,7 +229,7 @@ export default function ContactPage() {
                       )}
                     </BansalButton>
                     <p className="text-xs text-muted-foreground text-center">
-                      By submitting, you agree to be contacted by Bansal Classes admissions team.
+                      By submitting, you agree to be contacted by Vidhigya admissions team.
                     </p>
                   </form>
                 </>

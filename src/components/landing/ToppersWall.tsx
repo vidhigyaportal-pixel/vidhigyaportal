@@ -18,7 +18,7 @@ const ToppersWall = () => {
             Real Ranks. Real <span className="text-bansal-orange">Scholars</span>.
           </h2>
           <p className="mt-2 text-sm md:text-base text-bansal-gray">
-            A glimpse at the latest selections mentored at Bansal — every face here is a journey of discipline, doubt-solving and unwavering belief.
+            A glimpse at the latest selections mentored at Vidhigya — every face here is a journey of discipline, doubt-solving and unwavering belief.
           </p>
         </div>
 

@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import type jsPDF from "jspdf";
 import { supabase } from "@/integrations/supabase/client";
-import bansalLogo from "@/assets/bansal-logo.webp";
+import { createReportWordmark } from "@/lib/tests/createReportWordmark";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { optionLabel, resolveOptionStyle } from "@/lib/optionLabel";
 import { examPatternLabel } from "@/lib/examPattern";
@@ -53,21 +53,6 @@ const safeFmt = (d: string | null | undefined, fmt = "dd/MM/yyyy") => {
 };
 
 const num = (n: any) => (n === null || n === undefined ? 0 : Number(n));
-
-const loadLogoDataUrl = async (): Promise<string | null> => {
-  try {
-    const res = await fetch(bansalLogo);
-    const blob = await res.blob();
-    return await new Promise<string>((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onload = () => resolve(fr.result as string);
-      fr.onerror = reject;
-      fr.readAsDataURL(blob);
-    });
-  } catch {
-    return null;
-  }
-};
 
 // Resolve each student's allocated centre (profiles.centre_id -> centres).
 // Chunked so the `.in()` filter never exceeds URL limits on large tests.
@@ -414,7 +399,7 @@ const AdminTestResultPage = () => {
     const XLSX = await import("xlsx");
     const { header, body, footer } = buildSheetRows();
     const wsData: any[][] = [
-      ["BANSAL CLASSES PVT. LTD."],
+      ["VIDHIGYA"],
       [test.title],
       [`DATE: ${dateLabel}   TIME: ${timeLabel}   PATTERN: ${examLabel}   M.M.: ${test.total_marks}`],
       [`BATCHES: ${batchNames || "—"}   TOTAL STUDENTS: ${totalStudents}   ATTEMPTED: ${attemptedStudents}`],
@@ -448,7 +433,7 @@ const AdminTestResultPage = () => {
       doc.setFont("helvetica", "bold");
       doc.setFontSize(13);
       doc.setTextColor(30, 41, 59);
-      doc.text("BANSAL CLASSES PVT. LTD.", pageW / 2, 30, { align: "center" });
+      doc.text("VIDHIGYA", pageW / 2, 30, { align: "center" });
       doc.setFontSize(11);
       doc.setTextColor(249, 115, 22);
       doc.text(test.title, pageW / 2, 46, { align: "center" });
@@ -666,7 +651,7 @@ const AdminTestResultPage = () => {
       const doc = new JsPdf({ orientation: "portrait", unit: "pt", format: "a4" });
       const pageW = doc.internal.pageSize.getWidth();
       const pageH = doc.internal.pageSize.getHeight();
-      const logo = await loadLogoDataUrl();
+      const logo = createReportWordmark();
 
       const drawWatermark = () => {
         if (!logo) return;
@@ -681,7 +666,7 @@ const AdminTestResultPage = () => {
         drawWatermark();
         doc.setFont("helvetica", "bold");
         doc.setFontSize(14); doc.setTextColor(30, 41, 59);
-        doc.text("BANSAL CLASSES PVT. LTD.", pageW / 2, 32, { align: "center" });
+        doc.text("VIDHIGYA", pageW / 2, 32, { align: "center" });
         doc.setFontSize(11); doc.setTextColor(249, 115, 22);
         doc.text(`${test.title} — Student Report`, pageW / 2, 50, { align: "center" });
       };

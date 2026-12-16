@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
 
     // Block login if the student's centre is suspended.
     const { data: suspended } = await admin.rpc("is_centre_suspended_for_user", { _user_id: student.user_id });
-    if (suspended) return json(403, { error: "This centre is currently suspended. Contact Bansal HQ." });
+    if (suspended) return json(403, { error: "This centre is currently suspended. Contact Vidhigya HQ." });
 
     const { data: u, error: uErr } = await admin.auth.admin.getUserById(student.user_id);
     if (uErr || !u?.user?.email) return json(500, { error: "Account not provisioned" });

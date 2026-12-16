@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, Search, Trophy, Building2, GraduationCap, Sparkles, Quote, ArrowRight, Send } from "lucide-react";
+import { Loader2, Search, Building2, GraduationCap, Quote, ArrowRight, Send } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import BansalBadge from "@/components/bansal/BansalBadge";
 import BansalButton from "@/components/bansal/BansalButton";
 import Seo from "@/components/Seo";
 import {
@@ -170,8 +169,8 @@ export default function AlumniPage() {
   return (
     <div className="bg-background">
       <Seo
-        title="Alumni | Bansal Classes"
-        description="Meet Bansal Classes alumni — IITians, doctors and professionals who trained with India's most trusted JEE and NEET coaching institute."
+        title="Alumni | Vidhigya"
+        description="Browse the alumni directory and share your story on Vidhigya."
         path="/alumni"
       />
       <AlumniHero onSubmit={() => setSubmitOpen(true)} />
@@ -185,7 +184,7 @@ export default function AlumniPage() {
                 <div className="flex items-center gap-3 mb-2">
                   <span className="h-px w-10 bg-bansal-orange" />
                   <span className="text-bansal-orange uppercase tracking-[0.25em] text-xs font-bold">
-                    Notable Bansalites
+                    Notable Vidhigya alumni
                   </span>
                 </div>
                 <h2 className="font-display text-3xl md:text-4xl font-extrabold text-bansal-blue">
@@ -230,7 +229,7 @@ export default function AlumniPage() {
                     )}
                     <div className="mt-5 flex items-center justify-between text-[11px] text-bansal-gray">
                       <span>Batch {a.batch_year ?? a.year ?? "—"}</span>
-                      <span className="font-semibold text-bansal-blue/60 uppercase tracking-wide">Bansalite</span>
+                      <span className="font-semibold text-bansal-blue/60 uppercase tracking-wide">Vidhigya alum</span>
                     </div>
                   </div>
                 </article>
@@ -248,15 +247,15 @@ export default function AlumniPage() {
               <div className="flex items-center justify-center gap-3 mb-2">
                 <span className="h-px w-10 bg-bansal-orange" />
                 <span className="text-bansal-orange uppercase tracking-[0.25em] text-xs font-bold">
-                  Since 1981, one classroom
+                  Alumni directory
                 </span>
                 <span className="h-px w-10 bg-bansal-orange" />
               </div>
               <h2 className="font-display text-3xl md:text-4xl font-extrabold text-bansal-blue">
-                The Bansal timeline.
+                Alumni by decade
               </h2>
               <p className="mt-3 text-bansal-gray max-w-2xl mx-auto text-sm md:text-base">
-                Each decade brought a new generation of dreamers. Here are a few faces from each.
+                Browse alumni profiles by batch decade.
               </p>
             </div>
 
@@ -284,12 +283,6 @@ export default function AlumniPage() {
                               {people.length} alumni
                             </span>
                           </div>
-                          <p className="mt-2 text-sm text-bansal-gray">
-                            {decade <= 1990 && "The founding generation — first IIT selections from Kota."}
-                            {decade === 2000 && "Kota becomes a verb. Bansal alumni land top single-digit ranks."}
-                            {decade === 2010 && "Bansalites spread across IITs, AIIMS, ISRO, IIMs and founders' desks."}
-                            {decade >= 2020 && "A new wave — JEE Advanced, NEET UG, Olympiad winners and beyond."}
-                          </p>
                           <div className="mt-5 flex flex-wrap gap-2">
                             {people.slice(0, 8).map((p) => (
                               <button
@@ -420,7 +413,7 @@ export default function AlumniPage() {
                   )}
                   <div className="mt-4 flex items-center justify-between text-[11px] text-bansal-gray">
                     <span>Batch {a.batch_year ?? a.year ?? "—"}</span>
-                    <span className="font-semibold text-bansal-blue/60 uppercase tracking-wide">Bansalite</span>
+                    <span className="font-semibold text-bansal-blue/60 uppercase tracking-wide">Vidhigya alum</span>
                   </div>
                 </article>
               ))}
@@ -433,7 +426,7 @@ export default function AlumniPage() {
       <section className="bg-bansal-cream py-16">
         <div className="container mx-auto px-4 sm:px-6 max-w-3xl text-center">
           <h2 className="font-display text-3xl md:text-4xl font-extrabold text-bansal-blue">
-            Are you a <span className="text-bansal-orange">Bansalite</span>?
+            Did you study at <span className="text-bansal-orange">Vidhigya</span>?
           </h2>
           <p className="mt-3 text-bansal-gray">
             Share your story, mentor a current student, or return as guest faculty. Every story you send goes straight
@@ -464,28 +457,15 @@ function AlumniHero({ onSubmit }: { onSubmit: () => void }) {
         <div className="flex items-center gap-3 mb-4">
           <span className="h-px w-12 bg-bansal-orange" />
           <span className="text-bansal-orange uppercase tracking-[0.25em] text-xs font-bold">
-            Bansal Alumni Network
+            Vidhigya Alumni Network
           </span>
         </div>
         <h1 className="font-display text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
-          Since 1981, generations of <span className="text-bansal-orange">Bansalites</span> —
-          <br className="hidden md:block" /> the people who learned here, and then changed the world.
+          Vidhigya <span className="text-bansal-orange">Alumni</span>
         </h1>
         <p className="mt-5 max-w-2xl text-white/85 text-base md:text-lg">
-          IIT graduates, AIIMS doctors, founders, professors, ISRO engineers. Every story below began in a Bansal
-          classroom.
+          Explore the alumni directory or tell us what you have been doing since your studies.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <BansalBadge tone="orange">
-            <Trophy className="h-3 w-3 mr-1" /> 25,000+ IIT selections
-          </BansalBadge>
-          <BansalBadge tone="orange">
-            <Sparkles className="h-3 w-3 mr-1" /> Legacy since 1981
-          </BansalBadge>
-          <BansalBadge tone="orange">
-            <GraduationCap className="h-3 w-3 mr-1" /> AIR 1, single-digit ranks
-          </BansalBadge>
-        </div>
         <div className="mt-8 flex flex-wrap gap-3">
           <button
             onClick={onSubmit}
@@ -608,7 +588,7 @@ function SubmitStoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange
           <Textarea
             value={form.story}
             onChange={(e) => set("story", e.target.value)}
-            placeholder="From Bansal Kota to where you are today — what shaped you?"
+            placeholder="What have you been doing since your studies?"
             rows={6}
             className="mt-1.5"
           />

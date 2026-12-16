@@ -80,9 +80,9 @@ export function splitScholarship<T>(rows: T[]): [T[], T[]] {
  */
 export const DEFAULTS: BoostContent = {
   legacy: {
-    badge: "Legacy of Excellence",
-    heading: "Education City Kota's Oldest Institute",
-    body: "Bansal Classes, KOTA is India's most trusted Institute for the preparation of JEE (Main & Advanced), NEET (UG), Olympiads & Foundation (School & Board Examinations). Started by legendary Shri V. K. Bansal Sir in 1981, it is Education City KOTA's oldest Institute.",
+    badge: "Scholarship Test",
+    heading: "BOOST at Vidhigya",
+    body: "Review the BOOST eligibility, syllabus and available exam slots before registering.",
     calloutTitle: "What is BOOST?",
     calloutBody:
       "BOOST is a Scholarship Test to be conducted for the students currently studying in Classes 4th to 10th and 11th & 12th (PCM & PCB) in 2026-27 & moving to classes 5th to 12th & 12th Passed in Academic Session 2027-28.",
@@ -91,12 +91,12 @@ export const DEFAULTS: BoostContent = {
     {
       icon: "Trophy",
       title: "Upto 100% Scholarship",
-      desc: "Win huge fee waivers on Bansal Classes JEE/NEET/Foundation programs based on your rank.",
+      desc: "Win huge fee waivers on Vidhigya JEE/NEET/Foundation programs based on your rank.",
     },
     {
       icon: "GraduationCap",
       title: "Personal Mentorship",
-      desc: "Top 100 rankers get a one-on-one mentor session with Bansal senior faculty.",
+      desc: "Top 100 rankers get a one-on-one mentor session with Vidhigya senior faculty.",
     },
   ],
   examStructure: {
@@ -112,7 +112,7 @@ export const DEFAULTS: BoostContent = {
         label: "Subjects Wise Q's",
         cells: ["P: 15, C: 15, B: 15, M: 20, MA: 10", "P: 25, C: 25, M: 25", "P: 20, C: 20, Bo: 20, Z: 20"],
       },
-      { label: "Syllabus", span: "Visit www.bansal.ac.in", href: "https://www.bansal.ac.in" },
+      { label: "Syllabus", span: "View BOOST details", href: "/boost" },
     ],
     legend: "P: Physics, C: Chemistry, B: Biology, M: Mathematics, MA: Mental Ability, Bo: Botany, Z: Zoology",
     markingScheme:
@@ -131,16 +131,16 @@ export const DEFAULTS: BoostContent = {
     { score: "<25%", scholarship: "Not Selected" },
   ],
   notes: [
-    "If a Student secures Upto 50% Scholarship, he/she will be directly offered that scholarship in Bansal Classes's Classroom Courses in Academic Session 2027-28. If a Student secures more than 50% Scholarship, he/she will be invited for Round-2 where his/her Interview will be scheduled with the Bansal Classes Faculty Team. Based on the recommendation of the Faculty Team, Scholarship may remain the same or be increased/decreased.",
-    "If a student is eligible for any other scholarship based on other academic achievements like Board Exam, JEE, NEET, Olympiad performances or past association with Bansal Classes, then he/she will be considered for any one scholarship (Best of all).",
+    "If a Student secures Upto 50% Scholarship, he/she will be directly offered that scholarship in Vidhigya's Classroom Courses in Academic Session 2027-28. If a Student secures more than 50% Scholarship, he/she will be invited for Round-2 where his/her Interview will be scheduled with the Vidhigya Faculty Team. Based on the recommendation of the Faculty Team, Scholarship may remain the same or be increased/decreased.",
+    "If a student is eligible for any other scholarship based on other academic achievements like Board Exam, JEE, NEET, Olympiad performances or past association with Vidhigya, then he/she will be considered for any one scholarship (Best of all).",
     "Scholarships will be offered only on the Tuition Fee Part of the total Fee.",
     "All the details mentioned in this leaflet are applicable for the Kota Center only. Other Study Centers may have different details.",
     "In case of any dispute, the jurisdiction shall be exclusively at Kota (Rajasthan).",
   ],
   timeline: [
-    { phase: "Registration", date: "Open Now", desc: "Pay ₹{price} and reserve your slot on bansal.ac.in" },
+    { phase: "Registration", date: "Open Now", desc: "Pay ₹{price} and reserve your slot on Vidhigya" },
     { phase: "Admit Card", date: "T-3 days", desc: "Download your admit card from the official portal" },
-    { phase: "Result", date: "Within 48 hrs", desc: "Scholarship + counselling call from Bansal admissions" },
+    { phase: "Result", date: "Within 48 hrs", desc: "Scholarship + counselling call from Vidhigya admissions" },
   ],
   faqs: [
     {
@@ -153,11 +153,11 @@ export const DEFAULTS: BoostContent = {
     },
     {
       q: "How to apply & where to take Online Test?",
-      a: "You can apply online on www.bansal.ac.in after the registration, Student will receive a direct link to appear in the test.",
+      a: "Register online on Vidhigya to receive the link to take the test.",
     },
     {
       q: "What is the syllabus of BOOST?",
-      a: "Syllabus for each class is available on www.bansal.ac.in",
+      a: "See the syllabus section on this page for class-specific details.",
     },
     {
       q: "When will the result be declared?",
@@ -165,7 +165,7 @@ export const DEFAULTS: BoostContent = {
     },
     {
       q: "Can I appear in the test from the Institute campus?",
-      a: "Yes. Student can visit BANSAL Classes, KOTA Campus & appear in the test. For the other Study Centers, Student need to contact the respective study center.",
+      a: "Contact your selected test centre to confirm available in-person sessions.",
     },
     {
       q: "What subjects are covered in BOOST?",
@@ -173,11 +173,11 @@ export const DEFAULTS: BoostContent = {
     },
     {
       q: "Can I take the test from home?",
-      a: "Yes, the online mode is fully proctored. You can also choose an offline slot at a nearby Bansal center.",
+      a: "Yes, the online mode is fully proctored. You can also choose an offline slot at a nearby Vidhigya center.",
     },
     {
       q: "How is the scholarship applied?",
-      a: "Your scholarship percentage is auto-applied to your Bansal Classes course fee at the time of admission.",
+      a: "Your scholarship percentage is auto-applied to your Vidhigya course fee at the time of admission.",
     },
   ],
 };

@@ -83,15 +83,15 @@ export default function CenterDetailPage() {
   if (!center) return <Navigate to="/centres" replace />;
 
   const displayName = center.area && center.area !== center.city ? `${center.city} — ${center.area}` : center.city;
-  const mapQuery = encodeURIComponent(`Bansal Classes ${displayName}, ${center.state}`);
+  const mapQuery = encodeURIComponent(`Vidhigya ${displayName}, ${center.state}`);
   const heroImg = dbCenter?.image_url || THEME_IMAGE[center.theme];
 
   const seoTitle = center.isHQ
     ? "Best Coaching Classes in Kota | JEE & NEET Coaching"
-    : `Bansal Classes ${displayName} | IIT-JEE & NEET Coaching`;
+    : `Vidhigya ${displayName} | IIT-JEE & NEET Coaching`;
   const seoDescription = center.isHQ
-    ? "Bansal Classes Kota — the original, most trusted IIT-JEE and NEET coaching institute since 1981. Visit our Kota centre for admissions, demo classes and counselling."
-    : `Bansal Classes ${displayName}, ${center.state} — IIT-JEE and NEET coaching with experienced faculty, structured study material and regular tests. Visit for admissions and demo classes.`;
+    ? "Find admissions, demo classes and counselling information for the Kota centre."
+    : `Vidhigya ${displayName}, ${center.state} — IIT-JEE and NEET coaching with experienced faculty, structured study material and regular tests. Visit for admissions and demo classes.`;
 
   return (
     <div className="min-h-screen bg-background">
@@ -104,7 +104,7 @@ export default function CenterDetailPage() {
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOrganization",
-          name: `Bansal Classes ${displayName}`,
+          name: `Vidhigya ${displayName}`,
           address: {
             "@type": "PostalAddress",
             addressLocality: center.city,
@@ -151,7 +151,7 @@ export default function CenterDetailPage() {
           </div>
 
           <h1 className="font-display text-3xl md:text-5xl font-extrabold text-white leading-tight">
-            Bansal Classes
+            Vidhigya
             <span className="block text-bansal-orange mt-1">{displayName}</span>
           </h1>
           <p className="mt-3 text-white/90 text-base max-w-2xl">
@@ -209,7 +209,7 @@ export default function CenterDetailPage() {
               Programs offered at {displayName}
             </h2>
             <p className="text-sm text-muted-foreground mb-5">
-              Choose the program that matches your goal. All include Bansal study material, tests and mentor support.
+              Choose the program that matches your goal. All include Vidhigya study material, tests and mentor support.
             </p>
             <div className="grid md:grid-cols-3 gap-5">
               {PROGRAMS.map((p) => (
@@ -325,7 +325,7 @@ export default function CenterDetailPage() {
                   {dbCenter?.students_mentored || (center.isHQ ? "1L+" : "10,000+")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {dbCenter?.students_mentored_note || (center.isHQ ? "Since 1991" : "Across Bansal network")}
+                  {dbCenter?.students_mentored_note || (center.isHQ ? "Since 1991" : "Across Vidhigya network")}
                 </p>
               </BansalCard>
               <BansalCard>
@@ -365,7 +365,7 @@ export default function CenterDetailPage() {
             </h2>
             <div className="rounded-2xl overflow-hidden border border-border shadow-md">
               <iframe
-                title={`Map of Bansal Classes ${displayName}`}
+                title={`Map of Vidhigya ${displayName}`}
                 src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
                 width="100%"
                 height="380"

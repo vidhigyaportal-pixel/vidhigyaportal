@@ -3,13 +3,8 @@
 -- batch_id alongside centre_id/school_id, which blocked the "My Students"
 -- batch reassignment feature with a row-level security violation (42501).
 
-CREATE OR REPLACE FUNCTION public.get_profile_lock_fields(_user_id uuid)
-RETURNS TABLE(centre_id uuid, school_id uuid,
-              roll_number text, is_bansal_offline_student boolean)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT centre_id, school_id, roll_number, is_bansal_offline_student
-  FROM public.profiles WHERE user_id = _user_id
-$$;
+-- Leave the helper's existing return type intact. The policy can omit the
+-- batch_id check without changing the function's signature.
 
 DROP POLICY IF EXISTS "Centre staff can update their students" ON public.profiles;
 CREATE POLICY "Centre staff can update their students"

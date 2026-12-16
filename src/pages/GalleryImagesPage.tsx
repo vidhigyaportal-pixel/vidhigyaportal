@@ -146,8 +146,8 @@ const GalleryImagesPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-bansal-blue-light/30 to-background">
       <Seo
-        title="Photo Gallery | Bansal Classes"
-        description="Photos from Bansal Classes campus life — celebrations, events and student moments."
+        title="Photo Gallery | Vidhigya"
+        description="Photos from Vidhigya campus life — celebrations, events and student moments."
         path="/gallery/images"
       />
       <section className="bg-bansal-blue text-white py-14">
@@ -155,7 +155,7 @@ const GalleryImagesPage = () => {
           <ImageIcon className="h-10 w-10 mx-auto mb-3 text-bansal-orange" />
           <h1 className="text-3xl md:text-4xl font-black">Image Gallery</h1>
           <p className="mt-2 text-white/80 max-w-2xl mx-auto">
-            Moments from the Bansal Classes campus — celebrations, events, and student life.
+            Moments from the Vidhigya campus — celebrations, events, and student life.
           </p>
         </div>
       </section>

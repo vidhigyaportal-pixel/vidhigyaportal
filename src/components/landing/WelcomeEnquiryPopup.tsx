@@ -89,7 +89,7 @@ const WelcomeEnquiryPopup = () => {
               </DialogTitle>
               <DialogDescription asChild>
                 <p className="mt-2 text-sm text-white/85">
-                  Let's connect. Drop your name & mobile — a senior Bansal mentor will call you within 24 hours.
+                  Let's connect. Drop your name & mobile — a senior Vidhigya mentor will call you within 24 hours.
                 </p>
               </DialogDescription>
             </div>

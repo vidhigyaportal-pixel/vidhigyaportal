@@ -45,8 +45,8 @@ export default function CentersPage() {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Our Centres | Bansal Classes Across India"
-        description={`Find your nearest Bansal Classes centre. IIT-JEE and NEET coaching across Kota and ${CENTER_COUNT}+ centres in India.`}
+        title="Our Centres | Vidhigya Across India"
+        description={`Find your nearest Vidhigya centre. IIT-JEE and NEET coaching across Kota and ${CENTER_COUNT}+ centres in India.`}
         path="/centres"
       />
       {/* Hero */}
@@ -71,13 +71,13 @@ export default function CentersPage() {
               banner.headline
             ) : (
               <>
-                Bansal Classes <span className="text-bansal-orange">Centres</span>
+                Vidhigya <span className="text-bansal-orange">Centres</span>
               </>
             )}
           </h1>
           <p className="text-white/85 text-base md:text-lg max-w-2xl mx-auto">
             {banner?.subheading ||
-              `From the legendary Kota headquarters to ${CENTER_COUNT}+ centres across India — walk in to a Bansal centre near you for counselling, demo classes & admissions.`}
+              `From the legendary Kota headquarters to ${CENTER_COUNT}+ centres across India — walk in to a Vidhigya centre near you for counselling, demo classes & admissions.`}
           </p>
           <div className="mt-8 grid grid-cols-3 gap-3 max-w-xl mx-auto">
             <div className="rounded-2xl bg-white/10 backdrop-blur p-4">
@@ -222,7 +222,7 @@ export default function CentersPage() {
             Not sure which centre suits you?
           </h2>
           <p className="text-muted-foreground mb-6">
-            Talk to a Bansal admissions counsellor — we'll guide you on programs, batches, and the nearest centre with
+            Talk to a Vidhigya admissions counsellor — we'll guide you on programs, batches, and the nearest centre with
             available seats.
           </p>
           <a href="/contact">

@@ -52,8 +52,7 @@ USING (
 REVOKE SELECT ON public.course_pdfs FROM anon;
 
 -- 4. Lock down realtime.messages — only allow subscriptions to topics the user owns.
--- Enable RLS and add a default-deny + user-scoped policy.
-ALTER TABLE IF EXISTS realtime.messages ENABLE ROW LEVEL SECURITY;
+-- Supabase enables RLS on realtime.messages. Add the user-scoped policy only.
 DROP POLICY IF EXISTS "Authenticated users can subscribe to their own topics" ON realtime.messages;
 CREATE POLICY "Authenticated users can subscribe to their own topics"
 ON realtime.messages FOR SELECT

@@ -36,7 +36,7 @@ UPDATE public.course_enquiries SET state = NULL WHERE state = '';
 -- centres
 UPDATE public.centres SET state = 'Punjab' WHERE state = 'PUNJAB';
 UPDATE public.centres SET state = 'Jammu and Kashmir' WHERE state = 'Jammu & Kashmir';
-UPDATE public.centres SET state = NULL WHERE state = '';
+-- centres.state is NOT NULL. Leave blank values for manual review.
 
 -- profiles
 UPDATE public.profiles SET state = NULL WHERE state = '';

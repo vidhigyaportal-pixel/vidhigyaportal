@@ -355,7 +355,7 @@ const AdminCentersPage = () => {
           <div>
             <h1 className="text-2xl font-black">Centres</h1>
             <p className="text-sm text-muted-foreground">
-              Manage Bansal Classes centres shown on the public Centres page.
+              Manage Vidhigya centres shown on the public Centres page.
             </p>
           </div>
         </div>

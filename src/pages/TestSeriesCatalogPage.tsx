@@ -15,13 +15,13 @@ const TestSeriesCatalogPage = () => {
   return (
     <div className="bg-background">
       <Seo
-        title="AITS for JEE & NEET | Bansal All India Test Series"
-        description="Join Bansal Classes AITS for JEE and NEET. Attempt national-level tests, analyse performance with AIR predictor and prepare with Bansal-grade analytics."
+        title="AITS for JEE & NEET | Vidhigya All India Test Series"
+        description="Join Vidhigya AITS for JEE and NEET. Attempt national-level tests, analyse performance with AIR predictor and prepare with Bansal-grade analytics."
         path="/test-series"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "Bansal Classes All India Test Series (AITS)",
+          name: "Vidhigya All India Test Series (AITS)",
           description: "JEE (Main), JEE Advanced, NEET and Foundation test series with AIR predictor.",
         }}
       />

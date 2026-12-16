@@ -35,12 +35,12 @@ const BlogsListPage = () => {
   return (
     <div className="container mx-auto px-4 py-10 max-w-6xl">
       <Seo
-        title="Blog | Bansal Classes"
-        description="Exam strategies, study tips and student stories from Bansal Classes — India's most trusted IIT-JEE and NEET coaching institute."
+        title="Blog | Vidhigya"
+        description="Exam strategies, study tips and student stories from Vidhigya — India's most trusted IIT-JEE and NEET coaching institute."
         path="/blog"
       />
       <h1 className="text-3xl sm:text-4xl font-black mb-2">Blog</h1>
-      <p className="text-muted-foreground mb-8">Insights, exam strategies and student stories from Bansal Classes.</p>
+      <p className="text-muted-foreground mb-8">Insights, exam strategies and student stories from Vidhigya.</p>
 
       {loading ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
@@ -61,7 +61,7 @@ const BlogsListPage = () => {
                 <h2 className="font-bold text-lg leading-snug group-hover:text-primary">{p.title}</h2>
                 {p.excerpt && <p className="text-sm text-muted-foreground line-clamp-3">{p.excerpt}</p>}
                 <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-                  <span>{p.author_name ?? "Bansal Classes"}</span>
+                  <span>{p.author_name ?? "Vidhigya"}</span>
                   {p.published_at && <span>{new Date(p.published_at).toLocaleDateString()}</span>}
                 </div>
               </div>

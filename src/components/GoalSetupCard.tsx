@@ -79,7 +79,7 @@ const GoalSetupCard = () => {
             <Target className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
-            <h3 className="font-display text-lg font-black text-foreground">Pick your goal to personalize Bansal Classes</h3>
+            <h3 className="font-display text-lg font-black text-foreground">Pick your goal to personalize Vidhigya</h3>
             <p className="text-xs text-muted-foreground">We&apos;ll tailor courses, tests, and educators around it.</p>
           </div>
         </div>

@@ -303,7 +303,7 @@ const AdminCombinedResultPage = () => {
     const XLSX = await import("xlsx");
     const { header, body, footer } = buildSheetData();
     const wsData: any[][] = [
-      ["BANSAL CLASSES PVT. LTD. — COMBINED RESULT"],
+      ["VIDHIGYA — COMBINED RESULT"],
       [`PAPER 1: ${test1.title}    PAPER 2: ${test2.title}`],
       [`M.M.: P1 ${test1.total_marks} + P2 ${test2.total_marks} = ${test1.total_marks + test2.total_marks}`],
       [],
@@ -332,7 +332,7 @@ const AdminCombinedResultPage = () => {
       doc.setFont("helvetica", "bold");
       doc.setFontSize(13);
       doc.setTextColor(30, 41, 59);
-      doc.text("BANSAL CLASSES PVT. LTD. — COMBINED RESULT", pageW / 2, 30, { align: "center" });
+      doc.text("VIDHIGYA — COMBINED RESULT", pageW / 2, 30, { align: "center" });
       doc.setFontSize(10);
       doc.setTextColor(249, 115, 22);
       doc.text(`P1: ${test1.title}   ·   P2: ${test2.title}`, pageW / 2, 48, { align: "center" });

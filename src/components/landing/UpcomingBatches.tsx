@@ -49,7 +49,7 @@ const UpcomingBatches = () => {
                   <img src={b.thumbnail_url} alt={b.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
                 ) : (
                   <div className="w-full h-full grid place-items-center text-bansal-blue/30 font-display font-bold text-3xl">
-                    {b?.target_exam ? examLabel[b.target_exam] ?? b.target_exam.toUpperCase() : "Bansal"}
+                    {b?.target_exam ? examLabel[b.target_exam] ?? b.target_exam.toUpperCase() : "Vidhigya"}
                   </div>
                 )}
                 {b?.badge && (

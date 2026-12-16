@@ -29,9 +29,9 @@ type Row = {
 };
 
 const COURSE_MAP: Record<string, { name: string; slug: string; subject: string; educator: string }> = {
-  "BULLS EYE": { name: "Bulls Eye JEE", slug: "bulls-eye-jee", subject: "JEE", educator: "Bansal Faculty" },
-  "STERLING":  { name: "Sterling JEE",  slug: "sterling-jee",  subject: "JEE", educator: "Bansal Faculty" },
-  "NUCLEUS":   { name: "Nucleus JEE",   slug: "nucleus-jee",   subject: "JEE", educator: "Bansal Faculty" },
+  "BULLS EYE": { name: "Bulls Eye JEE", slug: "bulls-eye-jee", subject: "JEE", educator: "Vidhigya Faculty" },
+  "STERLING":  { name: "Sterling JEE",  slug: "sterling-jee",  subject: "JEE", educator: "Vidhigya Faculty" },
+  "NUCLEUS":   { name: "Nucleus JEE",   slug: "nucleus-jee",   subject: "JEE", educator: "Vidhigya Faculty" },
 };
 
 // Normalise any variant of a course name to its canonical map key
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     const courseIdByKey: Record<string, string> = {};
     const distinctCourses = Array.from(new Set(rows.map((r) => normaliseCourseKey(r.course))));
     for (const key of distinctCourses) {
-      const meta = COURSE_MAP[key] ?? { name: key, slug: key.toLowerCase().replace(/\s+/g, "-"), subject: "JEE", educator: "Bansal Faculty" };
+      const meta = COURSE_MAP[key] ?? { name: key, slug: key.toLowerCase().replace(/\s+/g, "-"), subject: "JEE", educator: "Vidhigya Faculty" };
       const { data: existing } = await admin.from("courses").select("id").eq("slug", meta.slug).maybeSingle();
       if (existing) {
         courseIdByKey[key] = (existing as { id: string }).id;

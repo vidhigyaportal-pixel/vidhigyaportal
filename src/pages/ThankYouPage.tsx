@@ -67,7 +67,7 @@ const ThankYouPage = ({ module }: { module?: ThankYouModule }) => {
   if (!state) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
-        <Seo title="Thank You" raw description="Bansal Classes confirmation." noindex />
+        <Seo title="Thank You" raw description="Vidhigya confirmation." noindex />
         <div className="max-w-md w-full text-center rounded-2xl border border-border bg-card p-8 shadow-sm">
           <h1 className="font-display text-2xl font-black">{copy.directTitle}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -139,7 +139,7 @@ const ThankYouPage = ({ module }: { module?: ThankYouModule }) => {
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
-      <Seo title="Thank You" raw description="Bansal Classes confirmation." noindex />
+      <Seo title="Thank You" raw description="Vidhigya confirmation." noindex />
       <div className="max-w-md w-full text-center rounded-2xl border border-border bg-card p-8 shadow-sm">
         <div className="flex justify-center">{icon}</div>
         <h1 className="mt-4 font-display text-2xl font-black">{heading}</h1>

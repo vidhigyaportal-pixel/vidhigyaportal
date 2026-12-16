@@ -8,7 +8,11 @@ DECLARE
 BEGIN
   SELECT id INTO _kota FROM public.centres WHERE is_hq = true LIMIT 1;
   IF _kota IS NULL THEN
-    RAISE EXCEPTION 'No HQ centre (is_hq=true) found — cannot backfill';
+    -- Fresh Vidhigya projects need an owning centre before the backfill.
+    -- Keep it unpublished until the real centre details are supplied.
+    INSERT INTO public.centres (slug, city, state, is_hq, is_published)
+    VALUES ('vidhigya-hq', 'Vidhigya HQ', '', true, false)
+    RETURNING id INTO _kota;
   END IF;
 
   -- Students without a centre become Kota students.

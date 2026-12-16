@@ -75,7 +75,7 @@ const SignupPage = () => {
       return;
     }
     if (form.is_bansal_offline_student === "yes" && !form.centre_id) {
-      toast.error("Please select your Bansal centre");
+      toast.error("Please select your Vidhigya centre");
       return;
     }
 
@@ -117,7 +117,7 @@ const SignupPage = () => {
 
   return (
     <div className="flex min-h-screen">
-      <Seo title="Sign Up" raw description="Create your Bansal Classes account." noindex />
+      <Seo title="Sign Up" raw description="Create your Vidhigya account." noindex />
       {/* Left Panel */}
       <div className="hidden w-[60%] grid-texture p-12 lg:flex lg:flex-col lg:justify-center" style={{ background: "linear-gradient(135deg, hsl(222 47% 11%) 0%, hsl(222 47% 18%) 50%, hsl(222 47% 15%) 100%)" }}>
         <div className="mx-auto max-w-md">
@@ -126,7 +126,7 @@ const SignupPage = () => {
               <Flame className="h-7 w-7 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-2xl font-black font-display text-white">Bansal Classes</h1>
+              <h1 className="text-2xl font-black font-display text-white">Vidhigya</h1>
               <p className="text-sm text-white/85">Start Now, Reach Your Destination</p>
             </div>
           </div>
@@ -251,7 +251,7 @@ const SignupPage = () => {
 
             <div className="rounded-lg border border-border bg-background/40 p-3 space-y-2">
               <label className="text-sm font-medium text-foreground inline-flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-primary" /> Are you studying at a Bansal offline centre?
+                <Building2 className="h-4 w-4 text-primary" /> Are you studying at a Vidhigya offline centre?
               </label>
               <div className="flex gap-2">
                 {(["no", "yes"] as const).map((v) => (

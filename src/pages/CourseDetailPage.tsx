@@ -232,7 +232,7 @@ const CourseDetailPage = () => {
   const seoDescription = (
     course.short_description ||
     course.description ||
-    `${course.name} at Bansal Classes — ${educationLevel} · ${mode} · ${durationLabel}. Structured curriculum, experienced faculty and regular tests.`
+    `${course.name} at Vidhigya — ${educationLevel} · ${mode} · ${durationLabel}. Structured curriculum, experienced faculty and regular tests.`
   ).slice(0, 160);
 
   return (
@@ -248,7 +248,7 @@ const CourseDetailPage = () => {
           "@type": "Course",
           name: course.name,
           description: seoDescription,
-          provider: { "@type": "EducationalOrganization", name: "Bansal Classes", sameAs: SITE_URL },
+          provider: { "@type": "EducationalOrganization", name: "Vidhigya", sameAs: SITE_URL },
           ...(price ? { offers: { "@type": "Offer", price, priceCurrency: "INR", url: `${SITE_URL}/courses/${course.slug}` } } : {}),
         }}
       />
@@ -407,7 +407,7 @@ const CourseDetailPage = () => {
             ) : (
               <>
                 <div>
-                  <p className="text-sm font-bold text-foreground">{course.name} — Bansal Classes Kota</p>
+                  <p className="text-sm font-bold text-foreground">{course.name} — Vidhigya Kota</p>
                   <p className="text-xs text-primary mt-1">
                     {mode} Classroom Program · {category}
                   </p>
@@ -417,7 +417,7 @@ const CourseDetailPage = () => {
                   <DetailRow label="Course Name" value={course.name} />
                   <DetailRow label="Eligibility" value="Class X Pass" />
                   <DetailRow label="Mode" value={`${mode} Classroom Coaching`} />
-                  <DetailRow label="Location" value="Bansal Classes, Kota" icon={MapPin} />
+                  <DetailRow label="Location" value="Vidhigya, Kota" icon={MapPin} />
                   <DetailRow label="Target Exam" value={`${category} — 2028`} />
                   <DetailRow label="Admission Process" value="Direct / BOOST" icon={BadgeCheck} />
                 </div>
@@ -436,7 +436,7 @@ const CourseDetailPage = () => {
             )}
 
             <div>
-              <p className="text-sm font-bold text-foreground mb-2">Why Choose this Batch at Bansal Classes?</p>
+              <p className="text-sm font-bold text-foreground mb-2">Why Choose this Batch at Vidhigya?</p>
               <ul className="space-y-1.5">
                 {whyChoose.map((p) => (
                   <li key={p} className="flex items-start gap-2 text-sm text-foreground">

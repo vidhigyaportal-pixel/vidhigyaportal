@@ -22,7 +22,7 @@ const partnerTypes = [
   {
     icon: Building2,
     title: "Schools & Coaching Centers",
-    description: "We partner with K-12 schools and coaching centers across India to bring Bansal Classes programs to their students.",
+    description: "We partner with K-12 schools and coaching centers across India to bring Vidhigya programs to their students.",
   },
   {
     icon: Globe2,
@@ -49,8 +49,8 @@ const AssociationPage = () => {
   return (
     <div className="bg-background">
       <Seo
-        title="Associations & Partnerships | Bansal Classes"
-        description="Bansal Classes' associations and partnerships with leading institutes and organisations across India."
+        title="Associations & Partnerships | Vidhigya"
+        description="Vidhigya' associations and partnerships with leading institutes and organisations across India."
         path="/association"
       />
       {/* Hero */}
@@ -62,7 +62,7 @@ const AssociationPage = () => {
         <div className="container relative z-10 mx-auto px-4 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 mb-6 backdrop-blur">
             <Sparkles className="h-4 w-4 text-[hsl(var(--bansal-orange))]" />
-            <span className="text-xs font-bold uppercase tracking-wider text-white">Partner with Bansal Classes</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-white">Partner with Vidhigya</span>
           </div>
           <h1 className="font-display text-4xl md:text-6xl font-black text-white mb-4">
             Our <span className="text-[hsl(var(--bansal-orange))]">Association</span>
@@ -130,7 +130,7 @@ const AssociationPage = () => {
                 <span className="text-xs font-bold uppercase tracking-wider text-primary">Partner Benefits</span>
               </div>
               <h2 className="font-display text-3xl md:text-4xl font-black text-foreground mb-4">
-                What partners get with Bansal Classes
+                What partners get with Vidhigya
               </h2>
               <p className="text-muted-foreground mb-6">
                 We bring infrastructure, mentors and a proven program — partners bring students and reach. Together, we unleash potential.
@@ -181,7 +181,7 @@ const AssociationPage = () => {
                 to="/about"
                 className="rounded-pill border border-primary-foreground/40 px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-primary-foreground/10 transition-colors"
               >
-                About Bansal Classes
+                About Vidhigya
               </Link>
             </div>
           </div>

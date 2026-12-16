@@ -33,7 +33,7 @@ const LogoutButton = ({ onConfirm, className, variant = "sidebar", label = "Logo
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Log out of Bansal Classes?</AlertDialogTitle>
+          <AlertDialogTitle>Log out of Vidhigya?</AlertDialogTitle>
           <AlertDialogDescription>
             You'll need to sign in again to access your dashboard, courses, and progress.
           </AlertDialogDescription>

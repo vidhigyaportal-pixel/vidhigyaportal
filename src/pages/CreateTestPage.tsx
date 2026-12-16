@@ -161,7 +161,7 @@ const isComplete = (q: DraftQuestion) => {
     }
     const s = q.numericalAnswer.trim();
     if (s === "" || s === "-" || Number.isNaN(Number(s))) return false;
-    // Integer-type questions also allow decimal answers (per Bansal exam pattern).
+    // Integer-type questions also allow decimal answers (per Vidhigya exam pattern).
     return true;
   }
   return false;
@@ -1723,7 +1723,7 @@ const CreateTestPage = () => {
                 onClick={() => openDocxImport("master")}
                 disabled={submitting}
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted"
-                title="Master method — uses the Bansal STEM template (SCQ/MCQ/Integer/Numerical/Match) with images and LaTeX"
+                title="Master method — uses the Vidhigya STEM template (SCQ/MCQ/Integer/Numerical/Match) with images and LaTeX"
               >
                 <FileText className="h-3.5 w-3.5" /> Master import
               </button>

@@ -152,7 +152,7 @@ const AdminToppersPage = () => {
     { key: "year", label: "year", parse: (v) => (v ? Number(v) : null), example: "2024" },
     { key: "score", label: "score", example: "295/300" },
     { key: "photo_url", label: "photo_url", example: "https://..." },
-    { key: "quote", label: "quote", example: "Bansal shaped my journey." },
+    { key: "quote", label: "quote", example: "Vidhigya shaped my journey." },
     { key: "city", label: "city", example: "Kota" },
     { key: "category", label: "category", example: "Engineering" },
     { key: "sort_order", label: "sort_order", parse: (v) => (v ? Number(v) : 0), example: "0" },

@@ -34,10 +34,10 @@ const CentresShowcase = () => {
             <Building2 className="h-3 w-3 mr-1" /> Pan-India
           </BansalBadge>
           <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
-            A Bansal Centre Near <span className="text-bansal-orange">You</span>
+            A Vidhigya Centre Near <span className="text-bansal-orange">You</span>
           </h2>
           <p className="mt-2 text-sm md:text-base text-bansal-gray">
-            {centreCount}+ centres across India — every one staffed with master mentors, libraries and the same Bansal
+            {centreCount}+ centres across India — every one staffed with master mentors, libraries and the same Vidhigya
             curriculum that built Kota.
           </p>
           <div className="mt-5 max-w-md mx-auto relative">
@@ -96,7 +96,7 @@ const CentresShowcase = () => {
                         </div>
                       </div>
                       <p className="mt-3 text-xs text-white/80 leading-relaxed">
-                        The original Bansal Classes campus — where the JEE legacy began in 1981.
+                        View course and admissions information for this centre.
                       </p>
                       <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-bansal-orange group-hover:underline">
                         Visit flagship campus <ArrowRight className="h-3.5 w-3.5" />

@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { getEnquiryAttribution } from "@/lib/enquiryAttribution";
 
 type Props = { config?: FormConfig; compact?: boolean };
 
@@ -20,11 +21,14 @@ const EMPTY: LeadFormValues = {
   message: "",
 };
 
+const DEFAULT_INTERESTS = ["CLAT", "IPMAT", "Other"];
+
 export default function LeadForm({ config = {}, compact = false }: Props) {
   const [values, setValues] = useState<LeadFormValues>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof LeadFormValues, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const interests = config.interest_options?.length ? config.interest_options : DEFAULT_INTERESTS;
 
   const setField = (k: keyof LeadFormValues, v: string) => {
     setValues((p) => ({ ...p, [k]: v }));
@@ -41,20 +45,17 @@ export default function LeadForm({ config = {}, compact = false }: Props) {
       return;
     }
     setSubmitting(true);
-    const params = new URLSearchParams(window.location.search);
     const payload = {
-      ...parsed.data,
+      name: parsed.data.full_name,
+      phone: parsed.data.phone,
       email: parsed.data.email || null,
       class_level: parsed.data.class_level || null,
       city: parsed.data.city || null,
-      message: parsed.data.message || null,
-      source: "landing_new",
-      utm_source: params.get("utm_source"),
-      utm_medium: params.get("utm_medium"),
-      utm_campaign: params.get("utm_campaign"),
-      user_agent: navigator.userAgent.slice(0, 400),
+      message: parsed.data.message || "",
+      source: "campaign",
+      ...getEnquiryAttribution(window.location.search),
     };
-    const { error } = await supabase.from("landing_page_leads" as any).insert(payload);
+    const { error } = await supabase.from("enquiries").insert(payload);
     setSubmitting(false);
     if (error) {
       toast.error("Something went wrong. Please try again.");
@@ -116,7 +117,7 @@ export default function LeadForm({ config = {}, compact = false }: Props) {
           {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email}</p>}
         </div>
         <div>
-          <Label htmlFor="class_level">Class / Target exam</Label>
+          <Label htmlFor="class_level">Target exam or programme</Label>
           <select
             id="class_level"
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -124,14 +125,7 @@ export default function LeadForm({ config = {}, compact = false }: Props) {
             onChange={(e) => setField("class_level", e.target.value)}
           >
             <option value="">Select</option>
-            <option>Class 11 - JEE</option>
-            <option>Class 12 - JEE</option>
-            <option>Dropper - JEE</option>
-            <option>Class 11 - NEET</option>
-            <option>Class 12 - NEET</option>
-            <option>Dropper - NEET</option>
-            <option>Foundation (8-10)</option>
-            <option>Other</option>
+            {interests.map((interest) => <option key={interest}>{interest}</option>)}
           </select>
         </div>
         {config.show_city !== false && (
@@ -153,7 +147,7 @@ export default function LeadForm({ config = {}, compact = false }: Props) {
         {config.submit_label || "Register Now"}
       </Button>
       <p className="mt-2 text-center text-[11px] text-muted-foreground">
-        By submitting, you agree to be contacted by Bansal Classes.
+        By submitting, you agree to be contacted by Vidhigya.
       </p>
     </form>
   );

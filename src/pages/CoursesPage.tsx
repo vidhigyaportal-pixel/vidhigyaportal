@@ -128,24 +128,24 @@ const CoursesPage = ({ centreSlugOverride }: { centreSlugOverride?: string } = {
   const seo = centre
     ? {
         title: `Courses at ${centre.area && centre.area !== centre.city ? `${centre.city} — ${centre.area}` : centre.city}`,
-        description: `Explore IIT-JEE, NEET and foundation courses offered by Bansal Classes at our ${centre.city} centre.`,
+        description: `Explore IIT-JEE, NEET and foundation courses offered by Vidhigya at our ${centre.city} centre.`,
         path: `/courses/${centreSlug}`,
       }
     : examParam === "IIT-JEE"
       ? {
           title: "IIT JEE Coaching | JEE (Main) & Advanced Preparation",
-          description: "Prepare for JEE (Main) and JEE Advanced with Bansal Classes. Structured courses, experienced faculty and regular tests for Class 11, 12 and droppers.",
+          description: "Prepare for JEE (Main) and JEE Advanced with Vidhigya. Structured courses, experienced faculty and regular tests for Class 11, 12 and droppers.",
           path: "/courses?exam=IIT-JEE",
         }
       : examParam === "NEET"
         ? {
             title: "NEET Coaching | NEET Preparation & Entrance Exam",
-            description: "Prepare for NEET-UG with Bansal Classes through NCERT-focused learning, regular tests and mentorship for Class 11, 12 and droppers.",
+            description: "Prepare for NEET-UG with Vidhigya through NCERT-focused learning, regular tests and mentorship for Class 11, 12 and droppers.",
             path: "/courses?exam=NEET",
           }
         : {
             title: "Courses | IIT-JEE, NEET & Foundation Coaching",
-            description: "Browse all Bansal Classes courses — IIT-JEE, NEET and foundation programs for Class 6 to 12 and droppers, across classroom and online modes.",
+            description: "Browse all Vidhigya courses — IIT-JEE, NEET and foundation programs for Class 6 to 12 and droppers, across classroom and online modes.",
             path: "/courses",
           };
 

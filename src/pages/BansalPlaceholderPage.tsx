@@ -21,7 +21,7 @@ export default function BansalPlaceholderPage({
     <section className="min-h-[60vh] flex items-center justify-center bg-background">
       <div className="container max-w-2xl text-center py-20 px-4">
         <p className="font-accent uppercase tracking-widest text-primary text-sm mb-3">
-          Bansal Classes
+          Vidhigya
         </p>
         <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">
           {title}

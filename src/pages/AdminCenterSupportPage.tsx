@@ -70,7 +70,7 @@ const AdminCenterSupportPage = () => {
 
   const submitTicket = async () => {
     if (!subject.trim() || !body.trim()) return toast.error("Subject and message are required");
-    if (!primaryCenterId) return toast.error("Could not resolve your centre — contact Bansal HQ");
+    if (!primaryCenterId) return toast.error("Could not resolve your centre — contact Vidhigya HQ");
     setSubmitting(true);
     const { error } = await (supabase as any).from("enquiries" as any).insert({
       name: user?.email ?? "Centre admin",
@@ -85,7 +85,7 @@ const AdminCenterSupportPage = () => {
     });
     setSubmitting(false);
     if (error) return toast.error(error.message);
-    toast.success("Ticket sent to Bansal HQ");
+    toast.success("Ticket sent to Vidhigya HQ");
     setSubject("");
     setBody("");
     setCategory("general");
@@ -102,7 +102,7 @@ const AdminCenterSupportPage = () => {
 
       {isCenterAdmin && (
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-          <h2 className="text-sm font-bold text-foreground">Raise a new ticket to Bansal HQ</h2>
+          <h2 className="text-sm font-bold text-foreground">Raise a new ticket to Vidhigya HQ</h2>
           <input
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
@@ -190,7 +190,7 @@ const AdminCenterSupportPage = () => {
                 <p className="mt-2 text-sm text-foreground whitespace-pre-wrap">{body}</p>
                 {isCenterAdmin ? (
                   <div className="mt-3">
-                    <label className="text-xs font-bold text-foreground">Reply from Bansal HQ</label>
+                    <label className="text-xs font-bold text-foreground">Reply from Vidhigya HQ</label>
                     {t.staff_notes ? (
                       <p className="mt-1 whitespace-pre-wrap rounded-md border border-border bg-muted/50 px-3 py-2 text-sm text-foreground">{t.staff_notes}</p>
                     ) : (

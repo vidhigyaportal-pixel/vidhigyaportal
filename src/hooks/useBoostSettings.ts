@@ -18,7 +18,7 @@ export type BoostSettings = {
 
 export const BOOST_CARD_DEFAULTS = {
   card_badge: "BOOST 2026",
-  card_title: "Bansal Open Opportunity Scholarship Test",
+  card_title: "Vidhigya Open Opportunity Scholarship Test",
   card_scholarship: "90% Scholarship",
   card_class_range: "Class V to XII",
   card_cta_label: "Explore Now",

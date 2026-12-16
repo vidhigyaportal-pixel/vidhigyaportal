@@ -87,7 +87,7 @@ const PaymentReturnPage = () => {
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
-      <Seo title="Payment Status" raw description="Bansal Classes payment status." noindex />
+      <Seo title="Payment Status" raw description="Vidhigya payment status." noindex />
       <div className="max-w-md w-full text-center rounded-2xl border border-border bg-card p-8 shadow-sm">
         <div className="flex justify-center">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />

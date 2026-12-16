@@ -45,8 +45,8 @@ const GalleryVideosPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-bansal-blue-light/30 to-background">
       <Seo
-        title="Video Gallery | Bansal Classes"
-        description="Watch videos from Bansal Classes — campus life, events and student achievements."
+        title="Video Gallery | Vidhigya"
+        description="Watch videos from Vidhigya — campus life, events and student achievements."
         path="/gallery/videos"
       />
       <section className="bg-bansal-blue text-white py-14">
@@ -54,14 +54,14 @@ const GalleryVideosPage = () => {
           <VideoIcon className="h-10 w-10 mx-auto mb-3 text-bansal-orange" />
           <h1 className="text-3xl md:text-4xl font-black">Video Gallery</h1>
           <p className="mt-2 text-white/80 max-w-2xl mx-auto">
-            Watch moments and milestones from The Bansal Journey: Transforming Education.
+            Watch moments and milestones from The Vidhigya Journey: Transforming Education.
           </p>
         </div>
       </section>
 
       <div className="container mx-auto px-4 py-10">
         <h2 className="text-center text-xl md:text-2xl font-bold text-bansal-blue mb-2">
-          The Bansal Journey: Transforming Education
+          The Vidhigya Journey: Transforming Education
         </h2>
         <div className="mx-auto w-14 h-0.5 bg-bansal-orange/70 mb-8" />
 

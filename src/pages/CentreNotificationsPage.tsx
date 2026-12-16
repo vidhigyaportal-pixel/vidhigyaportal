@@ -26,7 +26,7 @@ const CentreNotificationsPage = () => {
         <h1 className="text-2xl font-black font-display text-foreground flex items-center gap-2">
           <Bell className="h-6 w-6 text-primary" /> Notifications
         </h1>
-        <p className="text-sm text-muted-foreground">Updates and announcements from Bansal Classes HQ.</p>
+        <p className="text-sm text-muted-foreground">Updates and announcements from Vidhigya HQ.</p>
       </div>
 
       <div className="rounded-xl border border-border bg-card p-4 max-w-2xl">

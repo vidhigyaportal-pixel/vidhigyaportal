@@ -26,8 +26,6 @@ function loadEnv() {
 }
 loadEnv();
 
-const SITE_URL = "https://www.bansal.ac.in";
-
 function readEnv(value) {
   if (!value) return undefined;
   const trimmed = value.trim();
@@ -40,6 +38,7 @@ function readEnv(value) {
   return trimmed;
 }
 
+const SITE_URL = readEnv(process.env.VITE_PUBLIC_SITE_URL);
 const SUPABASE_URL = readEnv(process.env.VITE_SUPABASE_URL);
 const SUPABASE_KEY =
   readEnv(process.env.VITE_SUPABASE_PUBLISHABLE_KEY) ||
@@ -76,7 +75,7 @@ const STATIC_ROUTES = [
 ];
 
 function urlEntry(path, lastmod, priority = 0.5, changefreq = "weekly") {
-  const loc = `${SITE_URL}${path}`;
+  const loc = new URL(path, SITE_URL).href;
   return [
     "  <url>",
     `    <loc>${loc.replace(/&/g, "&amp;")}</loc>`,
@@ -90,6 +89,11 @@ function urlEntry(path, lastmod, priority = 0.5, changefreq = "weekly") {
 }
 
 async function main() {
+  if (!SITE_URL) {
+    console.warn("[sitemap] Set VITE_PUBLIC_SITE_URL to generate the sitemap for this deployment.");
+    return;
+  }
+
   const entries = STATIC_ROUTES.map((r) => urlEntry(r.path, null, r.priority, r.changefreq));
 
   if (!SUPABASE_URL || !SUPABASE_KEY) {
@@ -99,20 +103,24 @@ async function main() {
   } else {
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const [{ data: courses }, { data: centres }, { data: series }, { data: posts }, { data: leaders }] =
+    const [{ data: courses }, { data: centres }, { data: series }, { data: posts }, { data: leaders }, { data: campaign }] =
       await Promise.all([
         supabase.from("courses").select("slug, updated_at").eq("is_published", true),
         supabase.from("centres").select("slug, updated_at").eq("is_suspended", false),
         supabase.from("test_series").select("slug, updated_at").eq("is_published", true),
         supabase.from("blog_posts").select("slug, updated_at").eq("status", "published"),
         supabase.from("leadership_profiles").select("slug, updated_at").eq("is_active", true),
+        supabase.from("landing_page_config").select("updated_at").eq("id", "default").eq("is_published", true).maybeSingle(),
       ]);
 
     (courses ?? []).forEach((c) => entries.push(urlEntry(`/courses/${c.slug}`, c.updated_at, 0.7, "weekly")));
     (centres ?? []).forEach((c) => entries.push(urlEntry(`/centres/${c.slug}`, c.updated_at, 0.7, "weekly")));
     (series ?? []).forEach((s) => entries.push(urlEntry(`/test-series/${s.slug}`, s.updated_at, 0.7, "weekly")));
     (posts ?? []).forEach((p) => entries.push(urlEntry(`/blog/${p.slug}`, p.updated_at, 0.5, "monthly")));
-    (leaders ?? []).forEach((l) => entries.push(urlEntry(`/about/${l.slug}`, l.updated_at, 0.5, "monthly")));
+    const previousLeadershipSlugs = new Set(["vk-bansal", "sameer-bansal", "neelam-bansal", "mahima-bansal"]);
+    (leaders ?? []).filter((l) => !previousLeadershipSlugs.has(l.slug))
+      .forEach((l) => entries.push(urlEntry(`/about/${l.slug}`, l.updated_at, 0.5, "monthly")));
+    if (campaign) entries.push(urlEntry("/new", campaign.updated_at, 0.8, "weekly"));
 
     console.log(
       `[sitemap] ${courses?.length ?? 0} courses, ${centres?.length ?? 0} centres, ${series?.length ?? 0} test series, ${posts?.length ?? 0} blog posts, ${leaders?.length ?? 0} leadership profiles.`,

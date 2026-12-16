@@ -1,5 +1,5 @@
 import type { FormConfig, HeroConfig } from "@/lib/landingSchemas";
-import { Calendar, Users, Sparkles } from "lucide-react";
+import { Calendar, Sparkles } from "lucide-react";
 import CountdownTimer from "./CountdownTimer";
 import LeadForm from "./LeadForm";
 
@@ -36,7 +36,7 @@ export default function HeroSection({ hero, formConfig }: Props) {
           </div>
 
           <h1 className="mt-4 font-display text-4xl font-black leading-tight text-white lg:text-6xl">
-            {hero.title || "Bansal Crash Course"}
+            {hero.title || "Study with Vidhigya"}
           </h1>
           <p className="mt-4 max-w-xl text-base text-white/80 lg:text-lg">
             {hero.subtitle}
@@ -58,10 +58,6 @@ export default function HeroSection({ hero, formConfig }: Props) {
             >
               {hero.cta_label || "Register Now"}
             </a>
-            <div className="flex items-center gap-2 text-sm text-white/70">
-              <Users className="h-4 w-4" />
-              <span>10,000+ students enrolled</span>
-            </div>
           </div>
         </div>
 

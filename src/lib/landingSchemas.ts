@@ -59,6 +59,7 @@ export type ContactBlock = {
 };
 
 export type FormConfig = {
+  interest_options?: string[];
   show_city?: boolean;
   show_message?: boolean;
   submit_label?: string;

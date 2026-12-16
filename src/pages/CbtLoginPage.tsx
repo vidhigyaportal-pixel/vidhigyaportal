@@ -70,7 +70,7 @@ const CbtLoginPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-white">
-      <Seo title="CBT Login" raw description="Bansal Classes CBT kiosk login." noindex />
+      <Seo title="CBT Login" raw description="Vidhigya CBT kiosk login." noindex />
       {/* Left: branded blessing panel */}
       <div
         className="relative lg:w-[55%] flex flex-col justify-between p-8 lg:p-12 text-white overflow-hidden"
@@ -93,7 +93,7 @@ const CbtLoginPage = () => {
             Best of luck, <span className="text-bansal-orange">Beta!</span>
           </h1>
           <p className="mt-5 text-lg text-white/90 leading-relaxed">
-            The blessings of the entire <b className="text-white">Bansal family</b> are with you today.
+            The blessings of the entire <b className="text-white">Vidhigya family</b> are with you today.
             Walk in confident, write with focus, and make Kota proud.
           </p>
           <div className="mt-6 flex items-center gap-3 text-sm text-white/70">
@@ -105,7 +105,7 @@ const CbtLoginPage = () => {
 
         <div className="relative flex items-center justify-between text-xs text-white/60">
           <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Secure exam environment</span>
-          <span>Bansal Classes · Kota, Rajasthan</span>
+          <span>Vidhigya · Kota, Rajasthan</span>
         </div>
       </div>
 
