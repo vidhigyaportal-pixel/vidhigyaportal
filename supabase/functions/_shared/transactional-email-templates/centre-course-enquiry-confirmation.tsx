@@ -87,8 +87,8 @@ export const template = {
   displayName: 'Centre course enquiry confirmation',
   previewData: {
     name: 'Aanya',
-    courseTitle: 'JEE Advanced Classroom Programme',
-    centreName: 'Kota Main Campus',
+    courseTitle: 'CLAT Classroom Programme',
+    centreName: 'Indore',
     classLevel: 'Class 11',
   },
 } satisfies TemplateEntry

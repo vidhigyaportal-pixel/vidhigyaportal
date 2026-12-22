@@ -3,6 +3,7 @@
 // "Send Result SMS" button on the result page.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { prpsmsSend, renderTemplate, toDestNumber } from "../_shared/prpsms.ts";
+import { buildSmsResultField, compareSubjects, subjectCodes } from "../_shared/subjects.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -107,23 +108,24 @@ Deno.serve(async (req) => {
       subjectMax.set(subj, (subjectMax.get(subj) ?? 0) + Number(q.marks_correct ?? 0));
     });
 
-    // Canonical subject order + short code used in the SMS (P/C/M/B…).
-    const SUBJECT_ORDER = ["Physics", "Chemistry", "Mathematics", "Maths", "Biology"];
-    const subjectsPresent = Array.from(subjectMax.keys()).sort((a, b) => {
-      const ia = SUBJECT_ORDER.indexOf(a);
-      const ib = SUBJECT_ORDER.indexOf(b);
-      if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-      return a.localeCompare(b);
-    });
-    const subjectCode = (subject: string): string => subject.trim().charAt(0).toUpperCase() || "?";
+    // Canonical subject order + short code used in the SMS (En/GK/LR…), see _shared/subjects.ts.
+    const subjectsPresent = Array.from(subjectMax.keys()).sort(compareSubjects);
+    const codeOf = subjectCodes(subjectsPresent);
+    const subjectCode = (s: string): string => codeOf.get(s) ?? s;
+    const totalMax = Array.from(subjectMax.values()).reduce((a, b) => a + b, 0);
 
     const buildResultField = (row: (typeof sheetRows)[number]): string => {
       if (row.status === "absent") return "Absent";
-      const parts = subjectsPresent
+      const subjects = subjectsPresent
         .filter((s) => subjectMax.get(s))
-        .map((s) => `${subjectCode(s)}=${Math.round(row.subjects?.[s] ?? 0)}/${subjectMax.get(s)}`);
-      const rank = row.rank_label || row.rank_num || "—";
-      return parts.length ? `${parts.join(", ")}, Rank ${rank}` : `Score ${row.total_score ?? 0}, Rank ${rank}`;
+        .map((s) => ({ code: subjectCode(s), score: Number(row.subjects?.[s] ?? 0), max: subjectMax.get(s) ?? 0 }));
+      // ≤ 30 chars (DLT variable limit): per-subject if it fits, else "Score X/Y, Rank R".
+      return buildSmsResultField({
+        subjects,
+        total: Number(row.total_score ?? 0),
+        max: totalMax,
+        rank: row.rank_label || row.rank_num || null,
+      });
     };
 
     const dateStr = (() => {

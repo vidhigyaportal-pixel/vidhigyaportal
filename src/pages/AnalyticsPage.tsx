@@ -5,6 +5,8 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useExams } from "@/hooks/useExams";
+import { examPatternLabel } from "@/lib/examPattern";
+import { sortSubjects } from "@/lib/tests/subjectOrder";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -42,7 +44,7 @@ const EmptyState = ({ icon: Icon, title, hint }: { icon: any; title: string; hin
 
 const AnalyticsPage = () => {
   const { user } = useAuth();
-  const { examNames } = useExams();
+  const { exams, examNames } = useExams();
   const [loading, setLoading] = useState(true);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [activeSubject, setActiveSubject] = useState<string>("Overall");
@@ -104,24 +106,30 @@ const AnalyticsPage = () => {
   const scoped = useMemo(() => {
     const since = rangeFilter === "all" ? 0 : Date.now() - Number(rangeFilter) * 24 * 60 * 60 * 1000;
     const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+    // The filter holds an exam name ("CLAT PG"); tests store the pattern code ("clat-pg").
+    // Exact matches only — a substring match would lump CLAT PG into CLAT, AILET PG into AILET.
+    const filterCode = exams.find((e) => e.name === examFilter)?.code ?? null;
     return attempts.filter(a => {
       if (since && new Date(a.attempted_at).getTime() < since) return false;
       if (examFilter !== "all") {
         const ep = examOf(a);
         if (!ep) return false;
-        if (norm(ep) !== norm(examFilter) && !norm(ep).includes(norm(examFilter)) && !norm(examFilter).includes(norm(ep))) {
-          return false;
-        }
+        const hit = norm(ep) === norm(examFilter)
+          || norm(examPatternLabel(ep)) === norm(examFilter)
+          || (!!filterCode && norm(ep) === norm(filterCode));
+        if (!hit) return false;
       }
       return true;
     });
-  }, [attempts, examFilter, rangeFilter]);
+  }, [attempts, examFilter, rangeFilter, exams]);
 
   const subjects = useMemo(() => {
     const set = new Set<string>();
     scoped.forEach(a => set.add(subjectOf(a)));
-    return ["Overall", ...Array.from(set)];
-  }, [scoped]);
+    // Subjects come from the student's attempts; order them by the filtered exam's sections when one is picked.
+    const filterPattern = examFilter === "all" ? null : (exams.find((e) => e.name === examFilter)?.code ?? examFilter);
+    return ["Overall", ...sortSubjects(set, filterPattern)];
+  }, [scoped, examFilter, exams]);
 
   // Reset subject if it no longer exists
   useEffect(() => {

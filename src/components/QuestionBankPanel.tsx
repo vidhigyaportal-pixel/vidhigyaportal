@@ -14,11 +14,10 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { usePagination } from "@/hooks/usePagination";
 
-import { SUBJECTS_WITH_ALL as SUBJECTS, QUESTION_BANK_CLASSES, QUESTION_BANK_CLASSES_WITH_ALL, QUESTION_BANK_JEE_NEET_CLASSES, QUESTION_BANK_FOUNDATION_CLASSES, STREAMS_WITH_ALL, TEST_TYPES, testTypeLabel } from "@/lib/constants";
+import { QUESTION_BANK_CLASSES, QUESTION_BANK_CLASS_LABELS, STREAM_CLASSES, STREAMS_WITH_ALL, TEST_TYPES, subjectsForStream, testTypeLabel } from "@/lib/constants";
 const DIFFICULTIES = ["All", "Easy", "Medium", "Hard"];
 // "Unclassified" is a synthetic filter bucket (not a real tag value) for
 // questions that predate this feature and have no Class/Stream/Test Type yet.
-const CLASS_LEVEL_OPTIONS = [...QUESTION_BANK_CLASSES_WITH_ALL, "Unclassified"];
 const STREAM_OPTIONS = [...STREAMS_WITH_ALL, "Unclassified"];
 const TEST_TYPE_OPTIONS = [{ value: "All", label: "All test types" }, ...TEST_TYPES, { value: "Unclassified", label: "Unclassified" }];
 
@@ -139,6 +138,16 @@ const QuestionBankPanel = ({ draggable = false, manage = false, compact = false,
   const [difficulty, setDifficulty] = useState("All");
   const [classLevel, setClassLevel] = useState("All");
   const [stream, setStream] = useState("All");
+  // Subject/class pickers follow the selected stream (all of them when "All"/"Unclassified").
+  const streamSubjects = subjectsForStream(stream);
+  const streamClasses: readonly string[] = (STREAM_CLASSES as Record<string, readonly string[]>)[stream] ?? QUESTION_BANK_CLASSES;
+  const changeStream = (next: string) => {
+    setStream(next);
+    const nextSubjects = subjectsForStream(next);
+    if (subject !== "All" && !nextSubjects.includes(subject)) setSubject("All");
+    const nextClasses = (STREAM_CLASSES as Record<string, readonly string[]>)[next] ?? QUESTION_BANK_CLASSES;
+    if (classLevel !== "All" && classLevel !== "Unclassified" && !nextClasses.includes(classLevel)) setClassLevel("All");
+  };
   const [testType, setTestType] = useState("All");
   const [topic, setTopic] = useState("All");
   const [search, setSearch] = useState("");
@@ -321,7 +330,8 @@ const QuestionBankPanel = ({ draggable = false, manage = false, compact = false,
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions..." className="flex-1 bg-transparent text-xs outline-none" />
           </div>
           <select value={subject} onChange={(e) => setSubject(e.target.value)} className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none" aria-label="Filter by subject">
-            {SUBJECTS.map((s) => <option key={s} value={s}>{s === "All" ? "All subjects" : s}</option>)}
+            <option value="All">All subjects</option>
+            {streamSubjects.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <select value={topic} onChange={(e) => setTopic(e.target.value)} className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none max-w-[160px]" aria-label="Filter by topic">
             {topicOptions.map((t) => <option key={t} value={t}>{t === "All" ? "All topics" : t}</option>)}
@@ -331,23 +341,12 @@ const QuestionBankPanel = ({ draggable = false, manage = false, compact = false,
           </select>
           <select value={classLevel} onChange={(e) => setClassLevel(e.target.value)} className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none" aria-label="Filter by class">
             <option value="All">All classes</option>
-            {(!stream || stream === "All" || stream === "JEE" || stream === "NEET") && (
-              <optgroup label="JEE / NEET">
-                {QUESTION_BANK_JEE_NEET_CLASSES.map((c) => (
-                  <option key={c} value={c}>Class {c}{c === "XIII" ? " (Dropper)" : ""}</option>
-                ))}
-              </optgroup>
-            )}
-            {(!stream || stream === "All" || stream === "Foundation") && (
-              <optgroup label="Foundation">
-                {QUESTION_BANK_FOUNDATION_CLASSES.map((c) => (
-                  <option key={c} value={c}>Class {c}</option>
-                ))}
-              </optgroup>
-            )}
+            {streamClasses.map((c) => (
+              <option key={c} value={c}>{QUESTION_BANK_CLASS_LABELS[c as keyof typeof QUESTION_BANK_CLASS_LABELS] ?? c}</option>
+            ))}
             <option value="Unclassified">Unclassified</option>
           </select>
-          <select value={stream} onChange={(e) => setStream(e.target.value)} className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none" aria-label="Filter by stream">
+          <select value={stream} onChange={(e) => changeStream(e.target.value)} className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none" aria-label="Filter by stream">
             {STREAM_OPTIONS.map((s) => <option key={s} value={s}>{s === "All" ? "All streams" : s}</option>)}
           </select>
           <select value={testType} onChange={(e) => setTestType(e.target.value)} className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none" aria-label="Filter by test type">
@@ -562,7 +561,7 @@ const QuestionBankPanel = ({ draggable = false, manage = false, compact = false,
               <label className="text-xs font-semibold text-foreground">Subject</label>
               <select value={bulkSubject} onChange={(e) => setBulkSubject(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm outline-none">
                 <option value="">— No change —</option>
-                {SUBJECTS.filter((s) => s !== "All").map((s) => <option key={s} value={s}>{s}</option>)}
+                {subjectsForStream(bulkStream || stream).map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div>
@@ -580,7 +579,7 @@ const QuestionBankPanel = ({ draggable = false, manage = false, compact = false,
               <label className="text-xs font-semibold text-foreground">Class</label>
               <select value={bulkClassLevel} onChange={(e) => setBulkClassLevel(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm outline-none">
                 <option value="">— No change —</option>
-                {QUESTION_BANK_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
+                {QUESTION_BANK_CLASSES.map((c) => <option key={c} value={c}>{QUESTION_BANK_CLASS_LABELS[c]}</option>)}
               </select>
             </div>
             <div>

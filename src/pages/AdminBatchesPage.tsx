@@ -9,12 +9,14 @@ import { useCenterAdmin } from "@/hooks/useCenterAdmin";
 import { scopeQueryToCentre } from "@/lib/centreScope";
 import { filterBatchesForCentre, type BatchVisibility } from "@/lib/batchVisibility";
 import { copyToClipboard } from "@/lib/clipboard";
+import { CLASS_LEVELS, CLASS_LEVEL_TO_CODE, STREAMS, STREAM_CLASSES, panIndiaBatchCode, type ClassLevel, type Stream } from "@/lib/constants";
 
 type CourseRow = { id: string; name: string; slug: string };
 type BatchRow = {
   id: string;
   code: string;
   name: string;
+  stream: string | null;
   class_level: string | null;
   is_active: boolean;
   course_id: string;
@@ -24,7 +26,33 @@ type BatchRow = {
 };
 type CentreLite = { id: string; city: string; area: string | null; is_hq: boolean };
 
-const CLASS_OPTIONS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII"];
+// course_batches.stream holds a Vidhigya stream ("Law UG" …) and class_level an admission class
+// ("Class 11" …), the same values bulk-import writes. Codes follow the PAN-India scheme, e.g. CLAT-XI.
+const isStream = (v: string | null | undefined): v is Stream => !!v && (STREAMS as readonly string[]).includes(v);
+const isClassLevel = (v: string | null | undefined): v is ClassLevel => !!v && (CLASS_LEVELS as readonly string[]).includes(v);
+
+/** Class levels a stream runs batches for (all of them when no stream is picked). */
+const classesForStream = (stream: string | null | undefined): string[] =>
+  isStream(stream)
+    ? CLASS_LEVELS.filter((c) => STREAM_CLASSES[stream].includes(CLASS_LEVEL_TO_CODE[c]))
+    : [...CLASS_LEVELS];
+
+/** PAN-India code for a stream + class, e.g. "CLAT-XI"; "" when either is missing or unknown. */
+const suggestedBatchCode = (stream: string | null | undefined, cls: string | null | undefined): string =>
+  isStream(stream) && isClassLevel(cls) && STREAM_CLASSES[stream].includes(CLASS_LEVEL_TO_CODE[cls])
+    ? panIndiaBatchCode(stream, CLASS_LEVEL_TO_CODE[cls])
+    : "";
+
+/** Options for a class picker; keeps a legacy stored value selectable so editing doesn't drop it. */
+const classOptionsWith = (stream: string | null | undefined, current: string | null | undefined) => {
+  const opts = classesForStream(stream);
+  return current && !opts.includes(current) ? [...opts, current] : opts;
+};
+
+const EMPTY_FORM = {
+  courseId: "", code: "", name: "", stream: "Law UG", class_level: "Class 11",
+  visibility: "global" as BatchVisibility, visibilityCentreIds: [] as string[],
+};
 
 const centreLabel = (centre: { city: string; area: string | null; is_hq: boolean } | null) =>
   centre
@@ -107,7 +135,7 @@ const AdminBatchesPage = () => {
   const { isStaff, isSuperAdmin, isCenterAdmin } = useAuth();
   const { isHq, primaryCenterId, loading: centreLoading } = useCenterAdmin();
   const canManageBatches = isStaff || isHq;
-  // Batch codes (XI-J, XI-N …) repeat identically across every franchise
+  // Batch codes (CLAT-XI, IPM-XII …) can repeat identically across franchise
   // centre, so an unscoped list is not just noisy — it makes two different
   // centres' batches indistinguishable in the UI.
   const scopeCentreId = isCenterAdmin ? primaryCenterId : null;
@@ -125,9 +153,10 @@ const AdminBatchesPage = () => {
   const canManageVisibility = isStaff;
 
   const [form, setForm] = useState<{
-    courseId: string; code: string; name: string; class_level: string;
+    courseId: string; code: string; name: string; stream: string; class_level: string;
     visibility: BatchVisibility; visibilityCentreIds: string[];
-  }>({ courseId: "", code: "", name: "", class_level: "XI", visibility: "global", visibilityCentreIds: [] });
+  }>(EMPTY_FORM);
+  const formSuggestedCode = suggestedBatchCode(form.stream, form.class_level);
   const [editing, setEditing] = useState<(BatchRow & { visibilityCentreIds: string[] }) | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [orphanCentreKey, setOrphanCentreKey] = useState<string>("");
@@ -190,11 +219,14 @@ const AdminBatchesPage = () => {
   }, [isCenterAdmin, centreLoading, scopeCentreId]);
 
   const createBatch = async () => {
-    if (!form.courseId || !form.code) return toast.error("Course and code are required");
+    // An empty code falls back to the PAN-India code for the chosen stream + class (e.g. CLAT-XI).
+    const code = form.code.trim() || formSuggestedCode;
+    if (!form.courseId || !code) return toast.error("Course and code are required");
     const { data: created, error } = await supabase.from("course_batches").insert({
       course_id: form.courseId,
-      code: form.code.trim(),
-      name: form.name.trim() || form.code.trim(),
+      code,
+      name: form.name.trim() || code,
+      stream: form.stream || null,
       class_level: form.class_level || null,
       is_active: true,
       visibility: form.visibility,
@@ -207,7 +239,7 @@ const AdminBatchesPage = () => {
       if (vErr) return toast.error(vErr.message);
     }
     toast.success("Batch created");
-    setForm({ courseId: "", code: "", name: "", class_level: "XI", visibility: "global", visibilityCentreIds: [] });
+    setForm(EMPTY_FORM);
     load();
   };
 
@@ -220,6 +252,7 @@ const AdminBatchesPage = () => {
         course_id: editing.course_id,
         code: editing.code.trim(),
         name: editing.name.trim() || editing.code.trim(),
+        stream: editing.stream,
         class_level: editing.class_level,
         is_active: editing.is_active,
         visibility: editing.visibility,
@@ -265,7 +298,7 @@ const AdminBatchesPage = () => {
     .filter((g) => g.items.length > 0);
   const orphans = batches.filter((b) => !courses.find((c) => c.id === b.course_id));
 
-  // Auto-created franchise batches all share the same codes (XI-J, XI-N …),
+  // Auto-created franchise batches all share the same codes (CLAT-XI, IPM-XII …),
   // so an unscoped flat list of orphans made every centre's batch look like
   // the same row repeated dozens of times. Group by centre and let the admin
   // pick one centre from a dropdown instead of scrolling past 80 cards.
@@ -336,7 +369,7 @@ const AdminBatchesPage = () => {
       {canManageBatches && (
         <div className="rounded-2xl border border-border bg-card p-4">
           <p className="text-sm font-bold text-foreground mb-3">Add a new batch</p>
-          <div className="grid md:grid-cols-5 gap-3">
+          <div className="grid md:grid-cols-6 gap-3">
             <select
               value={form.courseId}
               onChange={(e) => setForm({ ...form, courseId: e.target.value })}
@@ -345,14 +378,25 @@ const AdminBatchesPage = () => {
               <option value="">Course…</option>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })}
-              placeholder="Code e.g. XI-J1" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
-            <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Display name (optional)" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            <select value={form.stream}
+              onChange={(e) => {
+                const stream = e.target.value;
+                const classes = classesForStream(stream);
+                setForm({ ...form, stream, class_level: classes.includes(form.class_level) ? form.class_level : classes[0] ?? "" });
+              }}
+              className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
+              <option value="">Stream…</option>
+              {STREAMS.map((st) => <option key={st} value={st}>{st}</option>)}
+            </select>
             <select value={form.class_level} onChange={(e) => setForm({ ...form, class_level: e.target.value })}
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
-              {CLASS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+              <option value="">Class…</option>
+              {classesForStream(form.stream).map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
+            <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })}
+              placeholder={formSuggestedCode ? `Code (default ${formSuggestedCode})` : "Code e.g. CLAT-XI"} className="rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono" />
+            <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Display name (optional)" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
             <button onClick={createBatch}
               className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground inline-flex items-center justify-center gap-1 hover:opacity-90">
               <Plus className="h-3.5 w-3.5" /> Create batch
@@ -399,7 +443,7 @@ const AdminBatchesPage = () => {
                   <tr>
                     <th className="text-left px-4 py-2 text-xs font-semibold text-muted-foreground">Code</th>
                     <th className="text-left px-4 py-2 text-xs font-semibold text-muted-foreground">Name</th>
-                    <th className="text-left px-4 py-2 text-xs font-semibold text-muted-foreground">Class</th>
+                    <th className="text-left px-4 py-2 text-xs font-semibold text-muted-foreground">Stream · Class</th>
                     <th className="text-left px-4 py-2 text-xs font-semibold text-muted-foreground">Status</th>
                     <th className="text-left px-4 py-2 text-xs font-semibold text-muted-foreground">Students</th>
                     <th className="text-right px-4 py-2 text-xs font-semibold text-muted-foreground">Actions</th>
@@ -413,7 +457,7 @@ const AdminBatchesPage = () => {
                         {b.name}
                         <VisibilityPill visibility={b.visibility} centreCount={batchCentreMap.get(b.id)?.length ?? 0} />
                       </td>
-                      <td className="px-4 py-2">{b.class_level ?? "—"}</td>
+                      <td className="px-4 py-2">{[b.stream, b.class_level].filter(Boolean).join(" · ") || "—"}</td>
                       <td className="px-4 py-2">
                         {b.is_active
                           ? <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Active</span>
@@ -441,8 +485,8 @@ const AdminBatchesPage = () => {
 
       {/* Auto-created franchise batches carry no course_id, so for most centres
           every batch they own lands here. Hiding this section made the Batches
-          tab look completely empty for them. Batch codes like XI-J repeat
-          identically across every franchise centre, so instead of listing all
+          tab look completely empty for them. Batch codes like CLAT-XI can repeat
+          identically across franchise centres, so instead of listing all
           centres at once (a wall of near-identical cards), the admin picks one
           centre from a dropdown and only that centre's batches render. */}
           {orphans.length > 0 && activeOrphanGroup && (
@@ -525,6 +569,18 @@ const AdminBatchesPage = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
+                  <label className="text-xs font-bold text-muted-foreground">Stream</label>
+                  <select
+                    value={editing.stream ?? ""}
+                    onChange={(e) => setEditing({ ...editing, stream: e.target.value || null })}
+                    className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="">—</option>
+                    {STREAMS.map((st) => <option key={st} value={st}>{st}</option>)}
+                    {editing.stream && !isStream(editing.stream) && <option value={editing.stream}>{editing.stream} (legacy)</option>}
+                  </select>
+                </div>
+                <div>
                   <label className="text-xs font-bold text-muted-foreground">Code *</label>
                   <input
                     value={editing.code}
@@ -540,8 +596,22 @@ const AdminBatchesPage = () => {
                     className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                   >
                     <option value="">—</option>
-                    {CLASS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                    {classOptionsWith(editing.stream, editing.class_level).map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
+                </div>
+                <div className="flex items-end">
+                  {(() => {
+                    const code = suggestedBatchCode(editing.stream, editing.class_level);
+                    return code && code !== editing.code.trim() ? (
+                      <button
+                        type="button"
+                        onClick={() => setEditing({ ...editing, code })}
+                        className="rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/5"
+                      >
+                        Use PAN-India code {code}
+                      </button>
+                    ) : null;
+                  })()}
                 </div>
               </div>
               <div>

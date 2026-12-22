@@ -3,13 +3,16 @@ import { LuTarget as Target, LuX as X, LuLoaderCircle as Loader2, LuCheck as Che
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
+import { STREAMS } from "@/lib/constants";
+import { examPatternsForStream } from "@/lib/examPattern";
+import { normaliseGoal } from "@/store/useAppStore";
 
-const GOALS = [
-  { value: "JEE", label: "IIT JEE", desc: "Engineering aspirant" },
-  { value: "NEET", label: "NEET", desc: "Medical aspirant" },
-  { value: "Class 11", label: "Class 11", desc: "Boards & foundation" },
-  { value: "Class 12", label: "Class 12", desc: "Boards & entrance prep" },
-];
+// One card per Vidhigya stream; the description lists the exams it covers.
+const GOALS = STREAMS.map((s) => ({
+  value: s,
+  label: s,
+  desc: examPatternsForStream(s).map((p) => p.label).join(", "),
+}));
 
 const DISMISS_KEY = "vidhigya:goal_card_dismissed_v1";
 
@@ -40,7 +43,8 @@ const GoalSetupCard = () => {
         setLoading(false);
         return;
       }
-      setNeedsGoal(!data?.goal);
+      // A legacy JEE/NEET goal counts as unset, so the student picks a Vidhigya stream.
+      setNeedsGoal(!normaliseGoal(data?.goal));
       setLoading(false);
     })();
     return () => {
@@ -92,7 +96,7 @@ const GoalSetupCard = () => {
         </button>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {GOALS.map((g) => {
           const active = selected === g.value;
           return (

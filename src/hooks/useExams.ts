@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { EXAM_PATTERNS } from "@/lib/examPattern";
 
 export type Exam = {
   id: string;
@@ -12,7 +13,8 @@ export type Exam = {
   updated_at: string;
 };
 
-const FALLBACK_EXAMS = ["JEE (Main)", "JEE Advanced", "NEET", "Boards", "Foundation"];
+// Used until the `exams` table has rows (or if it can't be read): Vidhigya's exam patterns.
+const FALLBACK_EXAMS = EXAM_PATTERNS.map((p) => p.label);
 
 export const useExams = (opts: { includeInactive?: boolean } = {}) => {
   const qc = useQueryClient();

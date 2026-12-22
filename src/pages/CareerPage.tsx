@@ -241,7 +241,7 @@ const CareerPage = () => {
               <VidhigyaButton type="submit" variant="cta" disabled={submitting} className="w-full">
                 {submitting ? "Submitting..." : <>Submit Application <ArrowRight className="h-4 w-4" /></>}
               </VidhigyaButton>
-              <p className="text-xs text-vidhigya-mist text-center">HR enquiries: +91 8375015384 · BFTP: +91 8003046222</p>
+              <p className="text-xs text-vidhigya-mist text-center">Enquiries: +91 90397 99000</p>
             </form>
           )}
         </div>

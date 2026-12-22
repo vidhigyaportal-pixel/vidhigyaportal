@@ -6,6 +6,9 @@ import BulkCsvDialog, { type CsvField } from "@/components/BulkCsvDialog";
 import TablePagination from "@/components/TablePagination";
 import { usePagination } from "@/hooks/usePagination";
 import AspectRatioHint from "@/components/admin/AspectRatioHint";
+import { STREAMS } from "@/lib/constants";
+import { EXAM_PATTERNS } from "@/lib/examPattern";
+import { useExams } from "@/hooks/useExams";
 
 type Topper = {
   id: string;
@@ -28,7 +31,7 @@ type Topper = {
 
 const blank: Partial<Topper> = {
   name: "",
-  exam: "JEE",
+  exam: EXAM_PATTERNS[0].label,
   rank_label: "",
   year: new Date().getFullYear(),
   score: "",
@@ -45,6 +48,7 @@ const blank: Partial<Topper> = {
 };
 
 const AdminToppersPage = () => {
+  const { examNames } = useExams();
   const [items, setItems] = useState<Topper[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<Partial<Topper>>(blank);
@@ -147,14 +151,14 @@ const AdminToppersPage = () => {
 
   const bulkFields: CsvField[] = [
     { key: "name", label: "name", required: true, example: "Aarav Sharma" },
-    { key: "exam", label: "exam", required: true, example: "JEE" },
+    { key: "exam", label: "exam", required: true, example: "CLAT" },
     { key: "rank_label", label: "rank_label", example: "AIR 12" },
     { key: "year", label: "year", parse: (v) => (v ? Number(v) : null), example: "2024" },
-    { key: "score", label: "score", example: "295/300" },
+    { key: "score", label: "score", example: "98/120" },
     { key: "photo_url", label: "photo_url", example: "https://..." },
     { key: "quote", label: "quote", example: "Vidhigya shaped my journey." },
     { key: "city", label: "city", example: "Indore" },
-    { key: "category", label: "category", example: "Engineering" },
+    { key: "category", label: "category", example: "Law UG" },
     { key: "sort_order", label: "sort_order", parse: (v) => (v ? Number(v) : 0), example: "0" },
     {
       key: "is_published",
@@ -168,7 +172,7 @@ const AdminToppersPage = () => {
       parse: (v) => ["true", "1", "yes"].includes(String(v).toLowerCase().trim()),
       example: "false",
     },
-    { key: "current_position", label: "current_position", example: "Software Engineer" },
+    { key: "current_position", label: "current_position", example: "Associate, Law Firm" },
     { key: "company", label: "company", example: "Google" },
     { key: "batch_year", label: "batch_year", parse: (v) => (v ? Number(v) : null), example: "2018" },
   ];
@@ -230,12 +234,18 @@ const AdminToppersPage = () => {
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Name *" value={form.name ?? ""} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Exam (JEE / NEET / Olympiad)" value={form.exam ?? ""} onChange={(e) => setForm({ ...form, exam: e.target.value })} />
+          <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Exam (CLAT / AILET / IPMAT)" list="topper-exams" value={form.exam ?? ""} onChange={(e) => setForm({ ...form, exam: e.target.value })} />
           <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Rank (AIR 1, Top 100…)" value={form.rank_label ?? ""} onChange={(e) => setForm({ ...form, rank_label: e.target.value })} />
           <input type="number" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Year" value={form.year ?? ("" as any)} onChange={(e) => setForm({ ...form, year: e.target.value ? Number(e.target.value) : (null as any) })} />
-          <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Score (e.g. 360/360)" value={form.score ?? ""} onChange={(e) => setForm({ ...form, score: e.target.value })} />
+          <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Score (e.g. 98/120)" value={form.score ?? ""} onChange={(e) => setForm({ ...form, score: e.target.value })} />
           <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="City" value={form.city ?? ""} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-          <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Category (Engineering / Medical / Foundation)" value={form.category ?? ""} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+          <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Category (stream, e.g. Law UG)" list="topper-categories" value={form.category ?? ""} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+          <datalist id="topper-exams">
+            {examNames.map((x) => <option key={x} value={x} />)}
+          </datalist>
+          <datalist id="topper-categories">
+            {STREAMS.map((x) => <option key={x} value={x} />)}
+          </datalist>
           <input type="number" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Sort order" value={form.sort_order ?? 0} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_published ?? true} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} /> Published</label>
           <textarea className="rounded-lg border border-border bg-background px-3 py-2 text-sm md:col-span-3" rows={2} placeholder="Quote / story (optional)" value={form.quote ?? ""} onChange={(e) => setForm({ ...form, quote: e.target.value })} />
@@ -249,7 +259,7 @@ const AdminToppersPage = () => {
           </label>
           {form.is_alumni && (
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-              <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Current position (e.g. Software Engineer)" value={form.current_position ?? ""} onChange={(e) => setForm({ ...form, current_position: e.target.value })} />
+              <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Current position (e.g. Associate, Law Firm)" value={form.current_position ?? ""} onChange={(e) => setForm({ ...form, current_position: e.target.value })} />
               <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Company / institution" value={form.company ?? ""} onChange={(e) => setForm({ ...form, company: e.target.value })} />
               <input type="number" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="Batch year (e.g. 2015)" value={form.batch_year ?? ("" as any)} onChange={(e) => setForm({ ...form, batch_year: e.target.value ? Number(e.target.value) : (null as any) })} />
             </div>

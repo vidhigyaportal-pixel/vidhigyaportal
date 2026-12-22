@@ -4,6 +4,7 @@
 // AdminCombinedResultPage.tsx does (by roll_number, falling back to user_id).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { prpsmsSend, renderTemplate, toDestNumber } from "../_shared/prpsms.ts";
+import { buildSmsResultField, compareSubjects, subjectCodes } from "../_shared/subjects.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,9 +20,6 @@ type SheetRow = {
   total_score: number | null;
   status: "present" | "absent";
 };
-
-const SUBJECT_ORDER = ["Physics", "Chemistry", "Mathematics", "Maths", "Biology"];
-const subjectCode = (subject: string): string => subject.trim().charAt(0).toUpperCase() || "?";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -96,12 +94,9 @@ Deno.serve(async (req) => {
       if (!subj) return;
       subjectMax.set(subj, (subjectMax.get(subj) ?? 0) + Number(q.marks_correct ?? 0));
     });
-    const subjectsPresent = Array.from(subjectMax.keys()).sort((a, b) => {
-      const ia = SUBJECT_ORDER.indexOf(a);
-      const ib = SUBJECT_ORDER.indexOf(b);
-      if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-      return a.localeCompare(b);
-    });
+    const subjectsPresent = Array.from(subjectMax.keys()).sort(compareSubjects);
+    const codeOf = subjectCodes(subjectsPresent);
+    const subjectCode = (s: string): string => codeOf.get(s) ?? s;
 
     // Merge rosters by roll_number (fallback user_id) — same identity rule
     // AdminCombinedResultPage.tsx uses so the SMS recipient list matches the
@@ -157,14 +152,15 @@ Deno.serve(async (req) => {
       if (m.maxMarks === 0) return "Absent";
       const p1Present = m.p1 && m.p1.status === "present";
       const p2Present = m.p2 && m.p2.status === "present";
-      const parts = subjectsPresent
+      const subjects = subjectsPresent
         .filter((s) => subjectMax.get(s))
-        .map((s) => {
-          const score = num(p1Present ? m.p1!.subjects?.[s] : 0) + num(p2Present ? m.p2!.subjects?.[s] : 0);
-          return `${subjectCode(s)}=${Math.round(score)}/${subjectMax.get(s)}`;
-        });
-      const r = rankOf.get(m.key);
-      return parts.length ? `${parts.join(", ")}, Rank ${r ?? "—"}` : `Score ${m.grandTotal}, Rank ${r ?? "—"}`;
+        .map((s) => ({
+          code: subjectCode(s),
+          score: num(p1Present ? m.p1!.subjects?.[s] : 0) + num(p2Present ? m.p2!.subjects?.[s] : 0),
+          max: subjectMax.get(s) ?? 0,
+        }));
+      // ≤ 30 chars (DLT variable limit): per-subject if it fits, else "Score X/Y, Rank R".
+      return buildSmsResultField({ subjects, total: m.grandTotal, max: m.maxMarks, rank: rankOf.get(m.key) ?? null });
     };
 
     const testName = `${test1.title} + ${test2.title}`;

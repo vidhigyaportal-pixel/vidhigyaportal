@@ -13,11 +13,13 @@ import {
   replaceMarkersWithUrls,
   firstImageForSlot,
 } from "@/lib/docxImport/uploadImages";
-import { SUBJECTS, QUESTION_BANK_CLASSES, STREAMS, TEST_TYPES } from "@/lib/constants";
-import { streamFromExamPattern } from "@/lib/examPattern";
+import { QUESTION_BANK_CLASSES, QUESTION_BANK_CLASS_LABELS, STREAMS, TEST_TYPES, normaliseSubject, subjectsForStream } from "@/lib/constants";
+import { examPatternByCode, streamFromExamPattern } from "@/lib/examPattern";
+import { resolveOptionStyle } from "@/lib/optionLabel";
 import MathRenderer from "@/components/MathRenderer";
 import { syncTestStats } from "@/lib/tests/syncTestStats";
 import MasterImportInstructions from "@/components/MasterImportInstructions";
+import { normaliseWrongMarks } from "@/lib/tests/marks";
 
 type Props = {
   open: boolean;
@@ -29,7 +31,7 @@ type Props = {
   defaultSubject?: string;
   /** Parent test option-label setting. Auto means exam pattern / detected style decides. */
   optionLabelStyle?: "auto" | "numeric" | "alpha";
-  /** Also used to default the bank rows' Stream (jee-main/jee-advanced → "JEE", etc). */
+  /** Target test's exam pattern: defaults the bank rows' Stream (clat → "Law UG", etc), the subject list and marking. */
   examPattern?: string;
   /** When set, question_bank rows created by this import are stamped with this centre_id. */
   centreId?: string | null;
@@ -66,7 +68,12 @@ const DocxBulkImportDialog = ({
   const [questions, setQuestions] = useState<ParsedDocxQuestion[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [imgProgress, setImgProgress] = useState({ done: 0, total: 0 });
-  const [subject, setSubject] = useState<string>(defaultSubject ?? "Physics");
+  const pattern = examPatternByCode(examPattern);
+  // Subject list follows the exam pattern: its sections, else its stream's subjects, else all.
+  const subjectOptions: readonly string[] = pattern && pattern.sections.length > 0
+    ? pattern.sections.map((s) => s.name)
+    : subjectsForStream(pattern?.stream ?? null);
+  const [subject, setSubject] = useState<string>(defaultSubject ?? subjectOptions[0] ?? "");
   const [topic, setTopic] = useState("");
   // Applied to every question_bank row created by this import — a single
   // uploaded paper is almost always one class/stream/test type throughout.
@@ -87,16 +94,16 @@ const DocxBulkImportDialog = ({
   const [imported, setImported] = useState({ ok: 0, failed: 0 });
   const [showInstructions, setShowInstructions] = useState(false);
   const [detectedOptionStyle, setDetectedOptionStyle] = useState<"numeric" | "alpha" | null>(null);
-  const isNeetPattern = (examPattern ?? "").toLowerCase().includes("neet");
-  // JEE Main uses a uniform 4/-1 scheme for every question type — otherwise
-  // numerical/integer questions default to no negative marking below.
-  const isJeeMainPattern = /jee.*main/i.test(examPattern ?? "");
+  // Marking comes from the exam pattern (brochure defaults; null = not printed → +1 / no negative).
+  // MCQ / match rows get the pattern's negative mark; numerical/integer (short-answer) rows get none.
+  const marksCorrect = pattern?.marksCorrect ?? 1;
+  const marksWrongFor = (type: string) =>
+    type === "mcq-single" || type === "mcq-multi" || type === "match-following" ? normaliseWrongMarks(pattern?.marksWrong ?? 0) : 0;
+  // Explicit style wins; on Auto the style detected in the .docx, else the exam pattern's.
   const effectiveOptionStyle: "numeric" | "alpha" =
     optionLabelStyle === "numeric" || optionLabelStyle === "alpha"
       ? optionLabelStyle
-      : isNeetPattern
-        ? "numeric"
-        : detectedOptionStyle ?? "alpha";
+      : detectedOptionStyle ?? resolveOptionStyle({ exam_pattern: examPattern });
 
   // Test picker (only when launched without a fixed testId)
   const [alsoPushToTest, setAlsoPushToTest] = useState(false);
@@ -248,7 +255,7 @@ const DocxBulkImportDialog = ({
     const isValue = !!numericAns && "value" in (numericAns as object);
 
     return {
-      subject: q.subject || subject,
+      subject: normaliseSubject(q.subject) ?? q.subject ?? subject,
       topic: q.topic || topic || null,
       question_text: stemHtml || q.stemText,
       question_image_url: stemHasInlineImg ? null : stemImg,
@@ -348,14 +355,8 @@ const DocxBulkImportDialog = ({
         stream: stream || null,
         test_type: testType || null,
         is_public: true,
-        marks_correct: 4,
-        marks_wrong: isJeeMainPattern
-          ? -1
-          : q.type === "mcq-single" || q.type === "mcq-multi"
-            ? -1
-            : q.type === "match-following"
-              ? -1
-              : 0,
+        marks_correct: marksCorrect,
+        marks_wrong: marksWrongFor(q.type),
         tags: [],
         partial_marking: q.type === "mcq-multi",
         ...base,
@@ -397,12 +398,8 @@ const DocxBulkImportDialog = ({
           return {
             test_id: selectedTestId,
             position: startPos + i,
-            marks_correct: 4,
-            marks_wrong: isJeeMainPattern
-              ? -1
-              : q.type === "mcq-single" || q.type === "mcq-multi" || q.type === "match-following"
-                ? -1
-                : 0,
+            marks_correct: marksCorrect,
+            marks_wrong: marksWrongFor(q.type),
             marks_unanswered: 0,
             partial_marking: q.type === "mcq-multi",
             answer_format:
@@ -430,7 +427,7 @@ const DocxBulkImportDialog = ({
 
         okCount = Math.max(okCount, testRows.length);
         toast.success(`Pushed ${testRows.length} question${testRows.length === 1 ? "" : "s"} into the test.`);
-        // Persist the resolved option label style so NEET + Auto renders 1/2/3/4.
+        // Persist the resolved option label style so a docx written with (1)(2)(3)(4) keeps rendering that way.
         await supabase
           .from("tests")
           .update({ option_label_style: effectiveOptionStyle } as any)
@@ -597,14 +594,14 @@ const DocxBulkImportDialog = ({
                 <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/30 p-3">
                   <div className="flex-1">
                     <label className="text-xs font-semibold text-foreground">
-                      Subject (applied to questions without a topic)
+                      Subject (for questions without a subject header)
                     </label>
                     <select
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none"
                     >
-                      {SUBJECTS.map((s) => (
+                      {subjectOptions.map((s) => (
                         <option key={s} value={s}>
                           {s}
                         </option>
@@ -633,7 +630,7 @@ const DocxBulkImportDialog = ({
                       className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none"
                     >
                       <option value="">Unclassified</option>
-                      {QUESTION_BANK_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      {QUESTION_BANK_CLASSES.map((c) => <option key={c} value={c}>{QUESTION_BANK_CLASS_LABELS[c]}</option>)}
                     </select>
                   </div>
                   <div>

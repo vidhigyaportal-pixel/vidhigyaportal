@@ -1,4 +1,12 @@
 import { create } from 'zustand';
+import { STREAMS } from '@/lib/constants';
+
+/**
+ * A student's goal is one of Vidhigya's streams ("Law UG", "Management", …). Anything else —
+ * e.g. a legacy "IIT JEE" / "NEET" value from the old portal — is treated as unset ('').
+ */
+export const normaliseGoal = (goal: string | null | undefined): string =>
+  goal && (STREAMS as readonly string[]).includes(goal) ? goal : '';
 
 export interface AppUser {
   id: string;
@@ -55,7 +63,11 @@ const loadCachedUser = (): AppUser | null => {
   if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(USER_CACHE_KEY);
-    return raw ? (JSON.parse(raw) as AppUser) : null;
+    if (!raw) return null;
+    const cached = JSON.parse(raw) as AppUser | null;
+    if (!cached || typeof cached !== 'object') return null;
+    // Caches written by the JEE/NEET portal may carry a legacy stream; drop it rather than show it.
+    return { ...cached, target_exam: normaliseGoal(cached.target_exam) };
   } catch {
     return null;
   }
@@ -79,7 +91,7 @@ const persistCart = (cart: CartItem[]) => {
 
 export const useAppStore = create<AppState>((set, get) => ({
   user: loadCachedUser(),
-  currentGoal: 'IIT JEE',
+  currentGoal: '',
   notifications: [],
   unreadCount: 0,
   cart: loadCachedCart(),
@@ -90,7 +102,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
     set({ user });
   },
-  setCurrentGoal: (currentGoal) => set({ currentGoal }),
+  setCurrentGoal: (goal) => set({ currentGoal: normaliseGoal(goal) }),
   setNotifications: (notifications) =>
     set({ notifications, unreadCount: notifications.filter((n) => !n.read_at).length }),
   addNotification: (n) => {

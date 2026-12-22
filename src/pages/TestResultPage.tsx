@@ -10,6 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { calcPercent } from "@/lib/progress";
 import type { AdminStyleReportInput } from "@/lib/tests/generateAdminStyleReportPdf";
+import { examPatternByCode } from "@/lib/examPattern";
+import { sortSubjects } from "@/lib/tests/subjectOrder";
 
 const slugifySubject = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "general";
@@ -185,6 +187,9 @@ const TestResultPage = () => {
           breakdown[subj] = cur;
         });
       } else {
+        // Legacy attempts without per-question metadata: max = questions × the test's
+        // +marks (else its exam pattern's, else 1) when the bundle has no subjects_max.
+        const perQ = Number(t?.correct_marks ?? examPatternByCode(t?.exam_pattern)?.marksCorrect ?? 1);
         const metaSubjects = att?.metadata?.subjects as
           | Record<string, { total?: number; correct?: number; attempted?: number; score?: number }>
           | undefined;
@@ -196,12 +201,15 @@ const TestResultPage = () => {
               correct: Number(s?.correct ?? 0),
               attempted: Number(s?.attempted ?? 0),
               score: Number(s?.score ?? 0),
-              maxScore: Number(subjectsMax[subj]?.max_score ?? Number(s?.total ?? 0) * 4),
+              maxScore: Number(subjectsMax[subj]?.max_score ?? Number(s?.total ?? 0) * perQ),
             };
           });
         }
       }
-      setSubjects(breakdown);
+      // Subjects come from the attempt's own data; order them by the exam pattern's sections.
+      const ordered: Record<string, SubjectStat> = {};
+      sortSubjects(Object.keys(breakdown), t?.exam_pattern).forEach((k) => { ordered[k] = breakdown[k]; });
+      setSubjects(ordered);
       setLoading(false);
     })();
 

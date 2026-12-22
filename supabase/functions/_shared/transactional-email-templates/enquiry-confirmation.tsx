@@ -69,5 +69,5 @@ export const template = {
   component: EnquiryConfirmationEmail,
   subject: `We got your enquiry — ${SITE_NAME}`,
   displayName: 'Enquiry confirmation',
-  previewData: { name: 'Aanya', source: 'website', message: 'Looking for JEE 2027 batch.' },
+  previewData: { name: 'Aanya', source: 'website', message: 'Looking for a CLAT 2027 batch.' },
 } satisfies TemplateEntry

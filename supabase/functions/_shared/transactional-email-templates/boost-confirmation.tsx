@@ -123,7 +123,7 @@ export const template = {
     name: 'Aanya',
     admitCardNumber: 'BOOST-2026-000123',
     classLevel: 'Class 11',
-    targetExam: 'JEE',
-    preferredCentre: 'Kota — Indra Vihar',
+    targetExam: 'Law UG',
+    preferredCentre: 'Indore',
   },
 } satisfies TemplateEntry

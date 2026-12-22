@@ -51,52 +51,52 @@ const COMPETE_HEADERS = [
 
 const QB_SAMPLE_ROWS: string[][] = [
   [
-    "Physics", "Kinematics", "easy", "XI", "JEE", "chapter",
-    "What is the SI unit of acceleration?",
-    "m/s", "m/s^2", "m^2/s", "kg.m/s",
-    "2",
-    "Acceleration = change in velocity per unit time, so units are m/s².",
-    "4", "-1", "units;basics",
+    "English Language", "Vocabulary", "easy", "XII", "Law UG", "sectional",
+    "Choose the word closest in meaning to 'candid'.",
+    "Frank", "Secretive", "Hostile", "Careless",
+    "1",
+    "'Candid' means open and honest, i.e. frank.",
+    "1", "-0.25", "synonyms;vocabulary",
   ],
   [
-    "Mathematics", "Algebra", "medium", "XII", "JEE", "mock",
+    "Quantitative Aptitude", "Linear Equations", "medium", "XII", "Management", "mock",
     "Solve for x: $2x + 6 = 14$",
     "2", "4", "6", "8",
     "2",
     "2x = 8 so x = 4.",
-    "4", "-1", "linear-equations",
+    "4", "-1", "algebra",
   ],
   [
-    "Chemistry", "Periodic Table", "hard", "XI", "NEET", "practice",
-    "Which of the following are noble gases? (Select all that apply)",
-    "Helium", "Nitrogen", "Argon", "Oxygen",
-    "1,3",
-    "Helium and Argon belong to group 18 (noble gases).",
-    "4", "-1", "noble-gases;multi-select",
+    "Logical Reasoning", "Syllogisms", "hard", "XIII", "Law UG", "practice",
+    "All judges are lawyers. Some lawyers are writers. Which of the following must be true? (Select all that apply)",
+    "Every judge is a lawyer", "Some judges are writers", "No lawyer is a judge", "Some lawyers may not be writers",
+    "1,4",
+    "Only the first statement and the possibility in the fourth follow from the premises.",
+    "1", "-0.25", "syllogism;multi-select",
   ],
 ];
 
 const COMPETE_SAMPLE_ROWS: string[][] = [
   [
-    "Physics", "Kinematics", "easy", "JEE (Main)", "11",
-    "What is the SI unit of acceleration?",
-    "m/s", "m/s^2", "m^2/s", "kg.m/s",
-    "2",
-    "Acceleration = change in velocity per unit time, so units are m/s².",
+    "English Language", "Vocabulary", "easy", "CLAT", "Class 12",
+    "Choose the word closest in meaning to 'candid'.",
+    "Frank", "Secretive", "Hostile", "Careless",
+    "1",
+    "'Candid' means open and honest, i.e. frank.",
   ],
   [
-    "Math", "Algebra", "medium", "JEE (Main)", "11",
+    "Quantitative Aptitude", "Linear Equations", "medium", "IPMAT Indore", "Class 11",
     "Solve for x: $2x + 6 = 14$",
     "2", "4", "6", "8",
     "2",
     "Subtracting 6 then dividing by 2 gives x = 4.",
   ],
   [
-    "Chemistry", "Thermodynamics", "hard", "NEET", "12",
-    "For an ideal gas at constant T, $\\Delta U$ equals?",
-    "0", "nRT", "nC_vT", "PV",
+    "Legal Reasoning", "Law of Torts", "hard", "CLAT", "Class 12",
+    "Principle: a person is liable for harm caused by their negligence. A leaves a banana peel on a busy staircase and B slips. Is A liable?",
+    "Yes", "No", "Only if B was injured on purpose", "Cannot be determined",
     "1",
-    "Internal energy of an ideal gas depends only on T; isothermal => ΔU = 0.",
+    "Leaving a hazard on a busy staircase is a careless act that foreseeably causes harm, so A is liable under the stated principle.",
   ],
 ];
 
@@ -176,9 +176,13 @@ type ParsedQuestion = {
 
 type RowError = { row: number; message: string; raw: string[] };
 
-import { SUBJECTS, SUBJECTS_VALID_ANY, CLASS_LEVELS, QUESTION_BANK_CLASSES, STREAMS, TEST_TYPES } from "@/lib/constants";
-const VALID_SUBJECTS_QB: string[] = [...SUBJECTS];
-const VALID_SUBJECTS_COMPETE: string[] = [...SUBJECTS_VALID_ANY];
+import { SUBJECTS, CLASS_LEVELS, QUESTION_BANK_CLASSES, STREAMS, TEST_TYPES, normaliseSubject } from "@/lib/constants";
+import { DEFAULT_EXAM_PATTERN, examPatternByCode } from "@/lib/examPattern";
+import { normaliseWrongMarks } from "@/lib/tests/marks";
+// Blank marks cells fall back to the default exam pattern's scheme (question_bank.marks_* are NOT NULL).
+const DEFAULT_PATTERN = examPatternByCode(DEFAULT_EXAM_PATTERN);
+const DEFAULT_MARKS_CORRECT = DEFAULT_PATTERN?.marksCorrect ?? 1;
+const DEFAULT_MARKS_WRONG = DEFAULT_PATTERN?.marksWrong ?? 0;
 const VALID_DIFFICULTIES = ["easy", "medium", "hard"];
 const VALID_CLASS_LEVELS_QB: string[] = [...QUESTION_BANK_CLASSES];
 const VALID_CLASS_LEVELS_COMPETE: string[] = [...CLASS_LEVELS];
@@ -196,10 +200,11 @@ const parseRow = (
     return idx >= 0 ? (row[idx] ?? "").trim() : "";
   };
 
-  const validSubjects = mode === "compete" ? VALID_SUBJECTS_COMPETE : VALID_SUBJECTS_QB;
-  const subject = get("subject");
-  if (!validSubjects.includes(subject)) {
-    throw new Error(`Invalid subject "${subject}" (allowed: ${validSubjects.join(", ")})`);
+  // Accept case/spacing variants and common short forms ("GK", "Quant", "LRDI", "VA"…).
+  const subjectRaw = get("subject");
+  const subject = normaliseSubject(subjectRaw);
+  if (!subject) {
+    throw new Error(`Invalid subject "${subjectRaw}" (allowed: ${SUBJECTS.join(", ")})`);
   }
 
   const difficulty = (get("difficulty") || "medium").toLowerCase();
@@ -213,8 +218,7 @@ const parseRow = (
   if (mode === "question_bank" && classLevelRaw) {
     const norm = classLevelRaw.replace(/^class\s+/i, "").trim().toUpperCase();
     const map: Record<string, string> = {
-      "4": "IV", "5": "V", "6": "VI", "7": "VII", "8": "VIII", "9": "IX", "10": "X",
-      "11": "XI", "12": "XII", "13": "XIII", "DROPPER": "XIII",
+      "11": "XI", "12": "XII", "13": "XIII", "12 PASSED": "XIII", "RETAKER": "XIII", "LLM": "PG", "LL.M.": "PG",
     };
     if (map[norm]) classLevelRaw = map[norm];
     else if ((VALID_CLASS_LEVELS_QB as readonly string[]).includes(norm)) classLevelRaw = norm;
@@ -268,8 +272,9 @@ const parseRow = (
     options,
     correct_answer,
     explanation: get("explanation") || null,
-    marks_correct: isNaN(marksC) ? 4 : marksC,
-    marks_wrong: isNaN(marksW) ? -1 : marksW,
+    marks_correct: isNaN(marksC) ? DEFAULT_MARKS_CORRECT : marksC,
+    // CSVs often write the penalty as "0.25" — always store it as <= 0.
+    marks_wrong: normaliseWrongMarks(isNaN(marksW) ? DEFAULT_MARKS_WRONG : marksW),
     tags,
     is_public: true,
     created_by: userId,

@@ -13,6 +13,8 @@ import { trackInitiateCheckout, trackCompleteRegistrationOnce } from "@/lib/meta
 import CityAutocompleteInput from "@/components/CityAutocompleteInput";
 import CouponInput from "@/components/CouponInput";
 import { INDIAN_STATES_AND_UTS } from "@/lib/indianStates";
+import { CLASS_LEVELS as VIDHIGYA_CLASS_LEVELS } from "@/lib/constants";
+import { EXAM_PATTERNS } from "@/lib/examPattern";
 
 
 const schema = z.object({
@@ -49,21 +51,9 @@ const schema = z.object({
   exam_slot: z.string().trim().optional().or(z.literal("")),
 });
 
-const CLASS_LEVELS = [
-  "IV to V Moving",
-  "V to VI Moving",
-  "VI to VII Moving",
-  "VII to VIII Moving",
-  "VIII to IX Moving",
-  "IX to X Moving",
-  "X to XI (Engineering) Moving",
-  "X to XI (Medical) Moving",
-  "XI to XII (Engineering) Moving",
-  "XI to XII (Medical) Moving",
-  "XII to XIII (Engineering) Moving",
-  "XII to XIII (Medical) Moving",
-];
-const EXAMS = ["JEE", "NEET", "Olympiad", "Foundation / School"];
+// Taxonomy comes from the shared contract (BOOST's future is undecided — only the options changed).
+const CLASS_LEVELS = [...VIDHIGYA_CLASS_LEVELS];
+const EXAMS = EXAM_PATTERNS.map((p) => p.label);
 const EXAM_MODES = ["Online", "Offline"];
 
 type Props = { open: boolean; onClose: () => void };

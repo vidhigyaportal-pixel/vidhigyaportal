@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
+import { CLASS_LEVELS as VIDHIGYA_CLASS_LEVELS, SUBJECTS as VIDHIGYA_SUBJECTS } from "@/lib/constants";
+import { useExams } from "@/hooks/useExams";
 import {
   DndContext,
   closestCenter,
@@ -57,24 +59,14 @@ type Pack = {
   items?: { book_id: string; book?: { title: string } | null }[];
 };
 
-const SUBJECTS = ["Physics", "Chemistry", "Mathematics", "Biology", "Mental Ability", "Mixed / General"];
-const TARGET_EXAMS = ["JEE", "NEET", "Olympiads", "Foundation", "CBSE / Board", "Mixed"];
-const CLASS_LEVELS = [
-  "Class I",
-  "Class II",
-  "Class III",
-  "Class IV",
-  "Class V",
-  "Class VI",
-  "Class VII",
-  "Class VIII",
-  "Class IX",
-  "Class X",
-  "Class XI",
-  "Class XII",
-  "XI & XII",
-  "Droppers",
-];
+// Subjects/classes come from the shared Vidhigya taxonomy; target exams from the `exams` table (useExams).
+const SUBJECTS: readonly string[] = [...VIDHIGYA_SUBJECTS, "Mixed / General"];
+const CLASS_LEVELS: readonly string[] = [...VIDHIGYA_CLASS_LEVELS, "Class 11–12"];
+const MIXED_EXAM = "Mixed";
+
+/** Keeps a stored value (e.g. a legacy "JEE") selectable so editing a book doesn't silently blank it. */
+const withCurrent = (options: readonly string[], current: string | null | undefined) =>
+  current && !options.includes(current) ? [...options, current] : [...options];
 
 type BookForm = {
   slug: string;
@@ -228,6 +220,7 @@ const CoverUploader = ({ value, onChange }: { value: string; onChange: (url: str
 };
 
 const BookFormFields = ({ form, setForm }: { form: BookForm; setForm: (f: BookForm) => void }) => {
+  const { examNames } = useExams();
   return (
     <div className="space-y-4">
       <CoverUploader value={form.cover_url} onChange={(url) => setForm({ ...form, cover_url: url })} />
@@ -272,7 +265,7 @@ const BookFormFields = ({ form, setForm }: { form: BookForm; setForm: (f: BookFo
               <SelectValue placeholder="Select subject" />
             </SelectTrigger>
             <SelectContent>
-              {SUBJECTS.map((s) => (
+              {withCurrent(SUBJECTS, form.subject).map((s) => (
                 <SelectItem key={s} value={s}>
                   {s}
                 </SelectItem>
@@ -288,7 +281,7 @@ const BookFormFields = ({ form, setForm }: { form: BookForm; setForm: (f: BookFo
               <SelectValue placeholder="Select exam" />
             </SelectTrigger>
             <SelectContent>
-              {TARGET_EXAMS.map((s) => (
+              {withCurrent([...examNames, MIXED_EXAM], form.target_exam).map((s) => (
                 <SelectItem key={s} value={s}>
                   {s}
                 </SelectItem>
@@ -304,7 +297,7 @@ const BookFormFields = ({ form, setForm }: { form: BookForm; setForm: (f: BookFo
               <SelectValue placeholder="Select class" />
             </SelectTrigger>
             <SelectContent>
-              {CLASS_LEVELS.map((s) => (
+              {withCurrent(CLASS_LEVELS, form.class_level).map((s) => (
                 <SelectItem key={s} value={s}>
                   {s}
                 </SelectItem>
@@ -703,6 +696,7 @@ const BooksTab = () => {
 
 
 const PacksTab = () => {
+  const { examNames } = useExams();
   const [packs, setPacks] = useState<Pack[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
@@ -804,15 +798,23 @@ const PacksTab = () => {
           <input
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
             placeholder="Target Exam"
+            list="pack-target-exams"
             value={form.target_exam}
             onChange={(e) => setForm({ ...form, target_exam: e.target.value })}
           />
           <input
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
             placeholder="Class Level"
+            list="pack-class-levels"
             value={form.class_level}
             onChange={(e) => setForm({ ...form, class_level: e.target.value })}
           />
+          <datalist id="pack-target-exams">
+            {[...examNames, MIXED_EXAM].map((x) => <option key={x} value={x} />)}
+          </datalist>
+          <datalist id="pack-class-levels">
+            {CLASS_LEVELS.map((x) => <option key={x} value={x} />)}
+          </datalist>
           <div />
           <input
             type="number"

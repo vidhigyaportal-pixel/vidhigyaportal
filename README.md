@@ -1,7 +1,8 @@
 # Vidhigya Portal
 
 Student learning app, public website and admin back office for Vidhigya (CLAT, AILET, CLAT PG, IPMAT, CUET).
-Vite + React + TypeScript + Supabase. Read `CONTEXT.md` for the domain model before changing anything.
+Vite + React + TypeScript + Supabase. Read `CONTEXT.md` (how the system works) and `PROGRESS.md` (what is done, what is left, what to do next)
+before changing anything, and update `PROGRESS.md` when you finish.
 
 ## Run locally
 

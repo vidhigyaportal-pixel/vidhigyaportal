@@ -23,7 +23,11 @@ const renderMath = (src: string, displayMode: boolean) => {
       displayMode,
       throwOnError: false,
       strict: false,
-      trust: true,
+      // Math comes from question authors (incl. centre staff) and is shown to other users,
+      // so never trust \href/\url/\htmlData/\htmlStyle etc. (javascript: links, overlays).
+      // Only \includegraphics from http(s) is allowed.
+      trust: (ctx: { command: string; protocol?: string }) =>
+        ctx.command === "\\includegraphics" && (ctx.protocol === "http" || ctx.protocol === "https"),
       output: "html",
     });
   } catch {

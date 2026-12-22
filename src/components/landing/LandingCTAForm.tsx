@@ -8,10 +8,14 @@ import { postSubmission } from "@/content/postSubmissionMessages";
 import { sendConfirmation } from "@/lib/sendConfirmation";
 
 import { CLASS_LEVELS } from "@/lib/constants";
+import { EXAM_PATTERNS } from "@/lib/examPattern";
 import { trackMetaEvent } from "@/lib/metaPixel";
 import { getEnquiryAttribution } from "@/lib/enquiryAttribution";
 
-const exams = ["JEE", "NEET", "Foundation", "Olympiad", "Not sure yet"];
+const NOT_SURE = "Not sure yet";
+const exams = [...EXAM_PATTERNS.map((p) => p.label), NOT_SURE];
+// Enquiry category = the exam's Vidhigya stream ("Law UG", "Management", …), same as the welcome popup.
+const categoryFor = (examLabel: string) => EXAM_PATTERNS.find((p) => p.label === examLabel)?.stream ?? "general";
 const classes = [...CLASS_LEVELS];
 
 const LandingCTAForm = () => {
@@ -22,7 +26,7 @@ const LandingCTAForm = () => {
     phone: "",
     email: "",
     classLevel: "Class 11",
-    exam: "JEE",
+    exam: EXAM_PATTERNS[0].label,
     message: "",
   });
 
@@ -42,7 +46,7 @@ const LandingCTAForm = () => {
       message: form.message || `Wants info for ${form.exam} · ${form.classLevel}`,
       source: "landing_page",
       source_type: "website",
-      category: form.exam.toLowerCase(),
+      category: categoryFor(form.exam),
       class_level: form.classLevel,
       priority: "high",
       ...getEnquiryAttribution(window.location.search),

@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { buildCombinedRankMap, rankText, type CombinedRank } from "@/lib/combinedRanks";
+import { sortSubjects } from "@/lib/tests/subjectOrder";
 
 type TestRow = {
   id: string;
@@ -47,14 +48,6 @@ const safeFmt = (d: string | null | undefined, fmt = "dd/MM/yyyy") => {
 
 const num = (n: any) => (n === null || n === undefined ? 0 : Number(n));
 
-const subjectOrder = ["Physics", "Chemistry", "Mathematics", "Maths", "Biology"];
-const sortSubjects = (set: Set<string>) =>
-  Array.from(set).sort((a, b) => {
-    const ia = subjectOrder.indexOf(a);
-    const ib = subjectOrder.indexOf(b);
-    if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-    return a.localeCompare(b);
-  });
 
 type Merged = {
   key: string;
@@ -130,7 +123,7 @@ const AdminCombinedResultPage = () => {
     const set = new Set<string>();
     [test1, test2].forEach((t) => Array.isArray(t?.subjects) && t!.subjects!.forEach((s) => set.add(s)));
     [...rows1, ...rows2].forEach((r) => Object.keys(r.subjects ?? {}).forEach((s) => set.add(s)));
-    return sortSubjects(set);
+    return sortSubjects(set, test1?.exam_pattern ?? test2?.exam_pattern);
   }, [test1, test2, rows1, rows2]);
 
   const merged = useMemo<Merged[]>(() => {

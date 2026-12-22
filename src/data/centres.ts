@@ -38,7 +38,7 @@ export type Center = {
   verified?: boolean;
 };
 
-const PHONE_HQ = "+91 90397 99000";
+export const PHONE_HQ = "+91 90397 99000";
 const PHONE_DEFAULT = PHONE_HQ;
 
 const make = (

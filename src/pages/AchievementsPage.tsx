@@ -10,6 +10,7 @@ import Seo from "@/components/Seo";
 import { useToppers } from "@/hooks/useToppers";
 import { useCentreCount } from "@/hooks/useCenters";
 import { LuMapPin as MapPin } from "react-icons/lu";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 
 export default function AchievementsPage() {
   const { page: cmsPage } = useSitePage("achievements");
@@ -83,7 +84,7 @@ export default function AchievementsPage() {
           <div className="container mx-auto px-4 max-w-3xl">
             <div
               className="prose prose-sm md:prose-base max-w-none prose-headings:font-display prose-headings:text-vidhigya-purple prose-a:text-vidhigya-orange"
-              dangerouslySetInnerHTML={{ __html: cmsPage.content_html }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(cmsPage.content_html) }}
             />
           </div>
         </section>

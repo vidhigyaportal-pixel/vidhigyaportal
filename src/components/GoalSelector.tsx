@@ -3,15 +3,19 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import { STREAMS } from "@/lib/constants";
+import { normaliseGoal } from "@/store/useAppStore";
 
-const goals = ["IIT JEE", "NEET", "Boards", "JEE + NEET"];
+const goals = STREAMS;
 
 interface GoalSelectorProps {
   value?: string;
   onChange?: (val: string) => void;
 }
 
-const GoalSelector = ({ value = "IIT JEE", onChange }: GoalSelectorProps) => {
+const GoalSelector = ({ value: rawValue, onChange }: GoalSelectorProps) => {
+  // Legacy goals (e.g. "IIT JEE") are treated as unset.
+  const value = normaliseGoal(rawValue);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const { user } = useAuth();
@@ -43,11 +47,11 @@ const GoalSelector = ({ value = "IIT JEE", onChange }: GoalSelectorProps) => {
         disabled={saving}
         className="flex items-center gap-2 rounded-pill bg-primary-light px-3 py-1.5 text-sm font-bold font-display text-primary hover:bg-primary/10 transition-colors disabled:opacity-60"
       >
-        <Target className="h-3.5 w-3.5" /> {value}
+        <Target className="h-3.5 w-3.5" /> {value || "Pick your goal"}
         <ChevronDown className="h-3.5 w-3.5" />
       </button>
       {open && (
-        <div className="absolute top-full left-0 mt-1 z-50 w-40 rounded-lg border border-border bg-card shadow-lg py-1">
+        <div className="absolute top-full left-0 mt-1 z-50 w-44 rounded-lg border border-border bg-card shadow-lg py-1">
           {goals.map((g) => (
             <button
               key={g}

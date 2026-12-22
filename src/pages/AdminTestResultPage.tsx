@@ -9,6 +9,7 @@ import { createReportWordmark } from "@/lib/tests/createReportWordmark";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { optionLabel, resolveOptionStyle } from "@/lib/optionLabel";
 import { examPatternLabel } from "@/lib/examPattern";
+import { sortSubjects } from "@/lib/tests/subjectOrder";
 
 type TestRow = {
   id: string;
@@ -267,13 +268,7 @@ const AdminTestResultPage = () => {
     for (const r of rows) {
       Object.keys(r.subjects ?? {}).forEach((s) => set.add(s));
     }
-    const order = ["Physics", "Chemistry", "Mathematics", "Maths", "Biology"];
-    return Array.from(set).sort((a, b) => {
-      const ia = order.indexOf(a);
-      const ib = order.indexOf(b);
-      if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-      return a.localeCompare(b);
-    });
+    return sortSubjects(set, test?.exam_pattern);
   }, [test, rows]);
 
   const presentRows = rows.filter((r) => r.status === "present");
@@ -1230,7 +1225,7 @@ const AdminTestResultPage = () => {
             <div className="flex items-center justify-between p-4 border-b border-border">
               <div>
                 <h3 className="text-base font-bold text-foreground">Combine with another test</h3>
-                <p className="text-xs text-muted-foreground">Pick the partner paper (e.g. JEE Adv Paper 2) to see a merged ranked sheet.</p>
+                <p className="text-xs text-muted-foreground">Pick the partner paper (e.g. Paper 2 of a two-part mock) to see a merged ranked sheet.</p>
               </div>
               <button onClick={() => setCombineOpen(false)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted">
                 <X className="h-4 w-4" />

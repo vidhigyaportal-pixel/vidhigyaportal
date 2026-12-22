@@ -24,8 +24,11 @@ import { classFromBatchCodes } from "@/lib/batchClass";
 import MasterImportInstructions from "@/components/MasterImportInstructions";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import type { BankQuestion } from "@/hooks/useQuestionBank";
-import { useExams } from "@/hooks/useExams";
+import { EXAM_PATTERNS, DEFAULT_EXAM_PATTERN, examPatternByCode } from "@/lib/examPattern";
+import { STREAMS, STREAM_LABELS, TEST_TYPES, subjectsForStream } from "@/lib/constants";
+import { resolveOptionStyle } from "@/lib/optionLabel";
 import { syncTestStats } from "@/lib/tests/syncTestStats";
+import { normaliseWrongMarks, remapQuestionMarks } from "@/lib/tests/marks";
 import MathRenderer from "@/components/MathRenderer";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { formatTestDate } from "@/lib/utils";
@@ -64,10 +67,25 @@ type DraftQuestion = {
   marksWrong: number;          // per-question negative marks
 };
 
-const blankQuestion = (defaults: { correct: number; wrong: number }): DraftQuestion => ({
+// Marking/duration defaults for a brand-new test come from the default exam pattern
+// (brochure values). A null in the pattern means "set per test" — fall back to a
+// neutral value the admin is expected to change.
+const DEFAULT_PATTERN = examPatternByCode(DEFAULT_EXAM_PATTERN);
+const FALLBACK_CORRECT = DEFAULT_PATTERN?.marksCorrect ?? 1;
+const FALLBACK_WRONG = DEFAULT_PATTERN?.marksWrong ?? 0;
+const FALLBACK_DURATION = DEFAULT_PATTERN?.durationMin ?? 120;
+
+/** Section names offered for a question: the pattern's sections, else its stream's subjects. */
+const subjectsForPattern = (code: string | null | undefined): readonly string[] => {
+  const p = examPatternByCode(code);
+  if (!p) return subjectsForStream(null);
+  return p.sections.length > 0 ? p.sections.map((s) => s.name) : subjectsForStream(p.stream);
+};
+
+const blankQuestion = (defaults: { correct: number; wrong: number; subject?: string }): DraftQuestion => ({
   source: "manual",
   type: "mcq-single",
-  subject: "Physics",
+  subject: defaults.subject ?? "",
   topic: "",
   text: "",
   imageUrl: null,
@@ -184,7 +202,6 @@ const DropZone = ({ children, empty }: { children: React.ReactNode; empty: boole
 };
 
 const CreateTestPage = () => {
-  const { exams: examList } = useExams();
   const { user, isCenterAdmin } = useAuth();
   const { primaryCenterId, isHq, loading: centreLoading } = useCenterAdmin();
   const navigate = useNavigate();
@@ -205,11 +222,42 @@ const CreateTestPage = () => {
     (u || "").replace(/\/storage\/v1\/object\/sign\/question-images\/([^?]+)(\?.*)?$/, "/storage/v1/object/public/question-images/$1") || null;
   const [uploadingInstructions, setUploadingInstructions] = useState(false);
   const [testType, setTestType] = useState("mock");
-  const [examPattern, setExamPattern] = useState("jee-main");
+  const [examPattern, setExamPattern] = useState(DEFAULT_EXAM_PATTERN);
   const [optionLabelStyle, setOptionLabelStyle] = useState<"auto" | "numeric" | "alpha">("auto");
-  const [duration, setDuration] = useState(180);
-  const [correctMarks, setCorrectMarks] = useState(4);
-  const [wrongMarks, setWrongMarks] = useState(-1);
+  const [duration, setDuration] = useState(FALLBACK_DURATION);
+  const [correctMarks, setCorrectMarks] = useState(FALLBACK_CORRECT);
+  const [wrongMarks, setWrongMarks] = useState(FALLBACK_WRONG);
+  // Subjects (sections) offered in the per-question picker, in pattern order.
+  const patternSubjects = useMemo(() => subjectsForPattern(examPattern), [examPattern]);
+  const defaultSubject = patternSubjects[0] ?? "";
+  // Only called from the Exam Pattern dropdown's onChange (a user action) — loading an
+  // existing test sets examPattern directly, so stored marks/duration are never overwritten.
+  // Null pattern values ("set per test") leave the admin's current value in place.
+  // Draft questions still on the previous header marks move to the new scheme;
+  // questions whose marks the admin customised are left alone.
+  const applyExamPattern = (code: string) => {
+    setExamPattern(code);
+    const p = examPatternByCode(code);
+    if (!p) return;
+    if (p.durationMin != null) setDuration(p.durationMin);
+    if (p.marksCorrect != null) setCorrectMarks(p.marksCorrect);
+    if (p.marksWrong != null) setWrongMarks(normaliseWrongMarks(p.marksWrong));
+    if (questions.length > 0) {
+      const { questions: remapped, updated } = remapQuestionMarks(
+        questions,
+        { correct: correctMarks, wrong: wrongMarks },
+        { correct: p.marksCorrect, wrong: p.marksWrong },
+      );
+      if (updated > 0) {
+        setQuestions(remapped);
+        const skipped = questions.length - updated;
+        toast.info(
+          `Updated marks on ${updated} question${updated === 1 ? "" : "s"} to the ${p.label} scheme` +
+            (skipped > 0 ? ` (${skipped} with custom marks left unchanged)` : ""),
+        );
+      }
+    }
+  };
   const [maxAnswersInput, setMaxAnswersInput] = useState("1");
 
   const maxAnswers = Math.min(10, Math.max(1, Math.floor(Number(maxAnswersInput)) || 1));
@@ -396,12 +444,12 @@ const CreateTestPage = () => {
         setInstructionsImageUrl(instrUrl);
       }
       setTestType(test.test_type ?? "mock");
-      setExamPattern(test.exam_pattern ?? "jee-main");
+      setExamPattern(test.exam_pattern ?? DEFAULT_EXAM_PATTERN);
       const styleRaw = (test as { option_label_style?: string | null }).option_label_style;
       setOptionLabelStyle(styleRaw === "numeric" || styleRaw === "alpha" ? styleRaw : "auto");
-      setDuration(test.duration_minutes ?? 180);
-      setCorrectMarks(Number(test.correct_marks ?? 4));
-      setWrongMarks(Number(test.wrong_marks ?? -1));
+      setDuration(test.duration_minutes ?? FALLBACK_DURATION);
+      setCorrectMarks(Number(test.correct_marks ?? FALLBACK_CORRECT));
+      setWrongMarks(normaliseWrongMarks(test.wrong_marks ?? FALLBACK_WRONG));
       setMaxAnswersInput(String(Number((test as { max_answers_per_question?: number }).max_answers_per_question ?? 1) || 1));
       setCourseId(test.course_id ?? "");
       const testWithModes = test as { test_mode?: string; allows_digital_mode?: boolean; allows_kiosk_mode?: boolean };
@@ -458,7 +506,7 @@ const CreateTestPage = () => {
             id: q.id,
             imported: Boolean(q.import_batch_id || q.source_filename),
             type,
-            subject: q.subject ?? "Physics",
+            subject: q.subject ?? "",
             topic: q.topic ?? "",
             text: q.question_text ?? "",
             imageUrl: q.question_image_url ?? null,
@@ -483,8 +531,8 @@ const CreateTestPage = () => {
             rangeEnabled: q.answer_range_min != null && q.answer_range_max != null,
             rangeMin: q.answer_range_min != null ? String(q.answer_range_min) : "",
             rangeMax: q.answer_range_max != null ? String(q.answer_range_max) : "",
-            marksCorrect: Number(q.marks_correct ?? test.correct_marks ?? 4),
-            marksWrong: Number(q.marks_wrong ?? test.wrong_marks ?? -1),
+            marksCorrect: Number(q.marks_correct ?? test.correct_marks ?? FALLBACK_CORRECT),
+            marksWrong: normaliseWrongMarks(q.marks_wrong ?? test.wrong_marks ?? FALLBACK_WRONG),
           };
 
         }),
@@ -503,7 +551,7 @@ const CreateTestPage = () => {
   // Inserts a blank manual question right after position `afterIdx` (-1 = insert at the very top).
   const insertQuestionAt = (afterIdx: number) => {
     const next = [...questions];
-    next.splice(afterIdx + 1, 0, blankQuestion({ correct: correctMarks, wrong: wrongMarks }));
+    next.splice(afterIdx + 1, 0, blankQuestion({ correct: correctMarks, wrong: wrongMarks, subject: defaultSubject }));
     setQuestions(next);
     setSelectedIdx((prev) => new Set(Array.from(prev).map((idx) => (idx > afterIdx ? idx + 1 : idx))));
   };
@@ -717,7 +765,7 @@ const CreateTestPage = () => {
         subjects: [],
         duration_minutes: duration,
         correct_marks: correctMarks,
-        wrong_marks: wrongMarks,
+        wrong_marks: normaliseWrongMarks(wrongMarks),
         max_answers_per_question: maxAnswers,
         total_questions: 0,
         total_marks: 0,
@@ -774,9 +822,10 @@ const CreateTestPage = () => {
         .eq("id", tid)
         .maybeSingle();
       const slug = t?.slug ?? createdDraftSlug;
-      const resolvedStyle = optionLabelStyle === "auto"
-        ? (examPattern.toLowerCase().includes("neet") ? "numeric" : "alpha")
-        : optionLabelStyle;
+      const resolvedStyle = resolveOptionStyle({
+        option_label_style: optionLabelStyle === "auto" ? null : optionLabelStyle,
+        exam_pattern: examPattern,
+      });
       setOptionLabelStyle(resolvedStyle);
       if (slug && (!isEditMode || tid !== resolvedTestId)) {
         navigate(`/admin/tests/${slug}/edit`, { replace: true });
@@ -801,7 +850,7 @@ const CreateTestPage = () => {
       question_image_url: q.imageUrl || null,
       question_type: q.type,
       marks_correct: Number(q.marksCorrect ?? correctMarks),
-      marks_wrong: Number(q.marksWrong ?? wrongMarks),
+      marks_wrong: normaliseWrongMarks(q.marksWrong ?? wrongMarks),
       options: [],
       option_images: [],
       correct_answer: null,
@@ -946,8 +995,19 @@ const CreateTestPage = () => {
     return msg || fallback;
   };
 
+  // A published test needs every saved question in a section — a blank subject breaks
+  // sectional timing, section tabs and subject-wise analysis. Drafts may stay incomplete.
+  const missingSubjectError = (): string | null => {
+    const idx = questions.findIndex((q) => (q.id || isComplete(q)) && !(q.subject ?? "").trim());
+    return idx >= 0 ? `Question ${idx + 1} has no subject — choose one before publishing` : null;
+  };
+
   const publishImportedDraft = async (publish = true) => {
     if (!resolvedTestId) return toast.error("Create or import into a test first");
+    if (publish) {
+      const subjectErr = missingSubjectError();
+      if (subjectErr) return toast.error(subjectErr);
+    }
     const schedErr = scheduleError();
     if (schedErr) return toast.error(schedErr);
     if (savingRef.current) return;
@@ -1010,7 +1070,7 @@ const CreateTestPage = () => {
           option_label_style: optionLabelStyle === "auto" ? null : optionLabelStyle,
           duration_minutes: duration,
           correct_marks: correctMarks,
-          wrong_marks: wrongMarks,
+          wrong_marks: normaliseWrongMarks(wrongMarks),
           max_answers_per_question: maxAnswers,
           course_id: courseId || null,
           test_mode: allowsKioskMode && !allowsDigitalMode ? "cbt" : "digital",
@@ -1058,6 +1118,10 @@ const CreateTestPage = () => {
       return toast.error(`Question ${overLimit + 1} asks for ${questions[overLimit].answerCount} answers, but this test allows at most ${maxAnswers}. Raise the limit or reduce the question.`);
     }
     if (!allowsDigitalMode && !allowsKioskMode) return toast.error("Select at least one test mode");
+    if (publish) {
+      const subjectErr = missingSubjectError();
+      if (subjectErr) return toast.error(subjectErr);
+    }
     // Existing questions are updated in place (never deleted and re-created), so students'
     // saved answers keep pointing at the same question ids.
     if (isEditMode && resolvedTestId && questions.some((q) => !!q.id)) {
@@ -1103,7 +1167,7 @@ const CreateTestPage = () => {
       subjects,
       duration_minutes: duration,
       correct_marks: correctMarks,
-      wrong_marks: wrongMarks,
+      wrong_marks: normaliseWrongMarks(wrongMarks),
       max_answers_per_question: maxAnswers,
       total_questions: validQ.length,
       total_marks: validQ.reduce((s, q) => s + Number(q.marksCorrect || 0), 0),
@@ -1374,7 +1438,7 @@ const CreateTestPage = () => {
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Class 11 Maths Practice — Trigonometry"
+            placeholder="e.g. CLAT Sectional — Legal Reasoning 01"
             className={inputCls}
           />
         </div>
@@ -1491,34 +1555,34 @@ const CreateTestPage = () => {
           <div>
             <label className={labelCls}>Test Type</label>
             <select value={testType} onChange={(e) => setTestType(e.target.value)} className={inputCls}>
-              <option value="mock">Mock Test</option>
-              <option value="chapter">Chapter Test</option>
-              <option value="pyq">Previous Year</option>
-              <option value="practice">Practice</option>
-              <option value="review">Review Test</option>
-              <option value="part">Part Test</option>
-              <option value="full_syllabus">Full Syllabus Test</option>
-              <option value="class">Class Test</option>
-              <option value="special">Special Test</option>
+              {TEST_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>{t.label}</option>
+              ))}
+              {/* Keep a legacy stored type (e.g. "part") selectable on edit. */}
+              {testType && !TEST_TYPES.some((t) => t.value === testType) && (
+                <option value={testType}>{testType}</option>
+              )}
             </select>
           </div>
           <div>
             <label className={labelCls}>Exam Pattern</label>
-            <select value={examPattern} onChange={(e) => setExamPattern(e.target.value)} className={inputCls}>
-              {examList.length === 0 && (
-                <>
-                  <option value="jee-main">JEE Main</option>
-                  <option value="jee-advanced">JEE Advanced</option>
-                  <option value="neet">NEET</option>
-                </>
-              )}
-              {examList.map((x) => (
-                <option key={x.id} value={x.code || x.name.toLowerCase().replace(/\s+/g, "-")}>
-                  {x.name}
-                </option>
+            <select value={examPattern} onChange={(e) => applyExamPattern(e.target.value)} className={inputCls}>
+              {STREAMS.map((stream) => (
+                <optgroup key={stream} label={STREAM_LABELS[stream]}>
+                  {EXAM_PATTERNS.filter((p) => p.stream === stream).map((p) => (
+                    <option key={p.code} value={p.code}>{p.label}</option>
+                  ))}
+                </optgroup>
               ))}
+              {/* Legacy/unknown slug on an existing test: show it as stored. */}
+              {examPattern && examPattern !== "custom" && !examPatternByCode(examPattern) && (
+                <option value={examPattern}>{examPattern} (legacy)</option>
+              )}
               <option value="custom">Custom</option>
             </select>
+            {examPatternByCode(examPattern)?.note && (
+              <p className="mt-1.5 text-[11px] text-muted-foreground">{examPatternByCode(examPattern)?.note}</p>
+            )}
           </div>
         </div>
         <div>
@@ -1528,7 +1592,7 @@ const CreateTestPage = () => {
             onChange={(e) => setOptionLabelStyle(e.target.value as "auto" | "numeric" | "alpha")}
             className={inputCls}
           >
-            <option value="auto">Auto (NEET → 1,2,3,4 · others → A,B,C,D)</option>
+            <option value="auto">Auto (from exam pattern: {resolveOptionStyle({ exam_pattern: examPattern }) === "numeric" ? "1,2,3,4" : "A,B,C,D"})</option>
             <option value="numeric">Numeric (1, 2, 3, 4)</option>
             <option value="alpha">Alphabetic (A, B, C, D)</option>
           </select>
@@ -1577,7 +1641,8 @@ const CreateTestPage = () => {
             <input
               type="number"
               value={wrongMarks}
-              onChange={(e) => setWrongMarks(Number(e.target.value) || 0)}
+              onChange={(e) => setWrongMarks(normaliseWrongMarks(e.target.value))}
+              title="Penalty for a wrong answer — always stored as a negative number"
               className={inputCls}
             />
           </div>
@@ -1746,7 +1811,7 @@ const CreateTestPage = () => {
               <FileText className="h-3.5 w-3.5" /> Common import
             </button>
             <button
-              onClick={() => setQuestions([...questions, blankQuestion({ correct: correctMarks, wrong: wrongMarks })])}
+              onClick={() => setQuestions([...questions, blankQuestion({ correct: correctMarks, wrong: wrongMarks, subject: defaultSubject })])}
               className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
             >
               <Plus className="h-3.5 w-3.5" /> Add Manual
@@ -1871,10 +1936,14 @@ const CreateTestPage = () => {
                     onChange={(e) => updateQ(i, { subject: e.target.value })}
                     className="rounded-md border border-border bg-background px-2 py-1 text-xs outline-none"
                   >
-                    <option>Physics</option>
-                    <option>Chemistry</option>
-                    <option>Mathematics</option>
-                    <option>Biology</option>
+                    {/* A stored subject outside the pattern (legacy / imported) stays selectable. */}
+                    {q.subject && !patternSubjects.includes(q.subject) && (
+                      <option value={q.subject}>{q.subject}</option>
+                    )}
+                    {!q.subject && <option value="">Select subject</option>}
+                    {patternSubjects.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
                   </select>
                   <input
                     value={q.topic}
@@ -1908,7 +1977,7 @@ const CreateTestPage = () => {
                       type="number"
                       step="1"
                       value={q.marksWrong}
-                      onChange={(e) => updateQ(i, { marksWrong: Number(e.target.value) })}
+                      onChange={(e) => updateQ(i, { marksWrong: normaliseWrongMarks(e.target.value) })}
                       className="w-12 rounded-md border border-border bg-background px-1 py-1 text-xs text-foreground outline-none tabular-nums"
                       aria-label="Marks for wrong"
                     />

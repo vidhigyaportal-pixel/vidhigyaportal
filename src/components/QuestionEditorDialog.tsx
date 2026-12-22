@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LuLoaderCircle as Loader2, LuX as X, LuSigma as Sigma, LuFlaskConical as FlaskConical, LuUpload as Upload, LuImage as ImageIcon, LuTrash2 as Trash2 } from "react-icons/lu";
+import { LuLoaderCircle as Loader2, LuX as X, LuSigma as Sigma, LuUpload as Upload, LuImage as ImageIcon, LuTrash2 as Trash2 } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
@@ -38,14 +38,21 @@ type Props = {
   centreId?: string | null;
 };
 
-import { SUBJECTS, QUESTION_BANK_CLASSES, STREAMS, TEST_TYPES } from "@/lib/constants";
+import { SUBJECTS, QUESTION_BANK_CLASSES, QUESTION_BANK_CLASS_LABELS, STREAMS, TEST_TYPES, subjectsForStream } from "@/lib/constants";
+import { DEFAULT_EXAM_PATTERN, examPatternByCode } from "@/lib/examPattern";
+import { normaliseWrongMarks } from "@/lib/tests/marks";
+
+// New bank questions start on the default exam pattern's marking (tests re-apply their own scheme on add).
+const DEFAULT_PATTERN = examPatternByCode(DEFAULT_EXAM_PATTERN);
+const DEFAULT_MARKS_CORRECT = DEFAULT_PATTERN?.marksCorrect ?? 1;
+const DEFAULT_MARKS_WRONG = DEFAULT_PATTERN?.marksWrong ?? 0;
 const DIFFICULTIES = ["easy", "medium", "hard"];
 
 type QType = "mcq-single" | "mcq-multi" | "numerical" | "integer" | "assertion-reason";
 
 const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Props) => {
   const { user } = useAuth();
-  const [subject, setSubject] = useState("Physics");
+  const [subject, setSubject] = useState<string>(SUBJECTS[0]);
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
   const [classLevel, setClassLevel] = useState<string>("");
@@ -62,8 +69,8 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
   const [correctMulti, setCorrectMulti] = useState<number[]>([]);
   const [numericalAnswer, setNumericalAnswer] = useState<string>("");
   const [tolerance, setTolerance] = useState<string>("0");
-  const [marksCorrect, setMarksCorrect] = useState<number>(4);
-  const [marksWrong, setMarksWrong] = useState<number>(-1);
+  const [marksCorrect, setMarksCorrect] = useState<number>(DEFAULT_MARKS_CORRECT);
+  const [marksWrong, setMarksWrong] = useState<number>(DEFAULT_MARKS_WRONG);
   const [partial, setPartial] = useState(false);
   const [explanation, setExplanation] = useState("");
   const [saving, setSaving] = useState(false);
@@ -94,12 +101,12 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
       }
       setNumericalAnswer(initial.numerical_answer != null ? String(initial.numerical_answer) : "");
       setTolerance(String(initial.tolerance ?? 0));
-      setMarksCorrect(initial.marks_correct ?? 4);
-      setMarksWrong(initial.marks_wrong ?? -1);
+      setMarksCorrect(initial.marks_correct ?? DEFAULT_MARKS_CORRECT);
+      setMarksWrong(normaliseWrongMarks(initial.marks_wrong ?? DEFAULT_MARKS_WRONG));
       setPartial(!!initial.partial_marking);
       setExplanation(initial.explanation || "");
     } else {
-      setSubject("Physics");
+      setSubject(SUBJECTS[0]);
       setTopic("");
       setDifficulty("medium");
       setClassLevel("");
@@ -114,8 +121,8 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
       setCorrectMulti([]);
       setNumericalAnswer("");
       setTolerance("0");
-      setMarksCorrect(4);
-      setMarksWrong(-1);
+      setMarksCorrect(DEFAULT_MARKS_CORRECT);
+      setMarksWrong(DEFAULT_MARKS_WRONG);
       setPartial(false);
       setExplanation("");
     }
@@ -231,7 +238,7 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
       numerical_answer: isNumeric ? Number(numericalAnswer) : null,
       tolerance: isNumeric ? Number(tolerance || 0) : 0,
       marks_correct: marksCorrect,
-      marks_wrong: marksWrong,
+      marks_wrong: normaliseWrongMarks(marksWrong),
       partial_marking: isMulti ? partial : false,
       explanation: cleanExplanation || null,
     };
@@ -276,12 +283,14 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
             <div>
               <label className="text-xs font-semibold text-foreground">Subject</label>
               <select value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none">
-                {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+                {/* Follows the Stream picker; a stored subject outside it stays selectable. */}
+                {subject && !subjectsForStream(stream).includes(subject) && <option value={subject}>{subject}</option>}
+                {subjectsForStream(stream).map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div>
               <label className="text-xs font-semibold text-foreground">Topic</label>
-              <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. Kinematics" className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none" />
+              <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. Reading Comprehension" className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none" />
             </div>
             <div>
               <label className="text-xs font-semibold text-foreground">Difficulty</label>
@@ -306,7 +315,7 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
               <label className="text-xs font-semibold text-foreground">Class</label>
               <select value={classLevel} onChange={(e) => setClassLevel(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none">
                 <option value="">Unclassified</option>
-                {QUESTION_BANK_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
+                {QUESTION_BANK_CLASSES.map((c) => <option key={c} value={c}>{QUESTION_BANK_CLASS_LABELS[c]}</option>)}
               </select>
             </div>
             <div>
@@ -329,7 +338,6 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
             <span className="font-semibold text-foreground">Equation tips:</span>
             <span className="inline-flex items-center gap-1"><Sigma className="h-3 w-3" /> Inline: <code className="px-1 bg-background rounded">$x^2$</code></span>
             <span className="inline-flex items-center gap-1"><Sigma className="h-3 w-3" /> Block: <code className="px-1 bg-background rounded">$$\frac{`{a}{b}`}$$</code></span>
-            <span className="inline-flex items-center gap-1"><FlaskConical className="h-3 w-3" /> Chemistry: <code className="px-1 bg-background rounded">$\ce{`{H2SO4}`}$</code></span>
           </div>
 
           <div>
@@ -525,7 +533,7 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
                   type="number"
                   step="any"
                   value={marksWrong}
-                  onChange={(e) => setMarksWrong(Number(e.target.value))}
+                  onChange={(e) => setMarksWrong(normaliseWrongMarks(e.target.value))}
                   className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none"
                 />
               </div>
@@ -541,7 +549,7 @@ const QuestionEditorDialog = ({ open, onClose, onSaved, initial, centreId }: Pro
                 <span>
                   <span className="font-semibold">Enable partial marking</span>
                   <span className="block text-muted-foreground mt-0.5">
-                    Proportional credit when a subset of correct options is selected and no wrong picks are made (JEE Advanced multi-correct rule).
+                    Proportional credit when a subset of correct options is selected and no wrong picks are made.
                   </span>
                 </span>
               </label>

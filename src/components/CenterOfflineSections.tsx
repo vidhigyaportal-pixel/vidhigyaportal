@@ -181,7 +181,7 @@ export const AdmissionEnquiryModal = ({
         <textarea
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
-          placeholder="Tell us about your goal (e.g. JEE 2026, Class 11)"
+          placeholder="Tell us about your goal (e.g. CLAT or IPMAT, Class 11)"
           rows={4}
           className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm"
         />

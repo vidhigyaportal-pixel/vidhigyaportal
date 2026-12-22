@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { LuLoaderCircle as Loader2, LuShieldCheck as ShieldCheck, LuSparkles as Sparkles, LuFlame as Flame, LuHash as Hash, LuLock as Lock, LuEye as Eye, LuEyeOff as EyeOff } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { markKioskSession } from "@/lib/cbtKiosk";
 import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 import Seo from "@/components/Seo";
 
@@ -20,7 +21,7 @@ const CbtLoginPage = () => {
     // see assign_roll_number(). Accept both.
     const r = roll.trim();
     const pwd = password;
-    if (!/^[A-Za-z0-9]{2,}$/.test(r)) return toast.error("Enter your roll number (registration no).");
+    if (!/^[A-Za-z0-9][A-Za-z0-9./_ -]{1,159}$/.test(r)) return toast.error("Enter your roll number (registration no).");
     if (!pwd || pwd.length < 4) return toast.error("Enter your password.");
     setSubmitting(true);
     try {
@@ -59,6 +60,7 @@ const CbtLoginPage = () => {
         refresh_token: payload.session.refresh_token,
       });
       if (sErr) throw sErr;
+      markKioskSession();
       toast.success("Welcome, Beta! Best of luck.");
       navigate("/cbt/tests", { replace: true });
     } catch (err) {

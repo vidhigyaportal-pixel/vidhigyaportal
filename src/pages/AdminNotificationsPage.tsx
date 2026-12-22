@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { LuSend as Send, LuBell as Bell, LuClock as Clock, LuUsers as Users, LuEye as Eye } from "react-icons/lu";
+import { CLASS_LEVELS, STREAMS } from "@/lib/constants";
+
+// Audience chips follow the shared taxonomy (streams + class levels).
+const AUDIENCES = ["All Students", ...STREAMS.map((s) => `${s} Students`), ...CLASS_LEVELS, "Free Users", "Pro Users"];
 
 const sentNotifications = [
-  { title: "JEE Mock Test #12 Live Now", target: "JEE Students", sentTo: 4232, openRate: "68%", date: "2026-03-30" },
-  { title: "New Physics Batch Starting", target: "All Students", sentTo: 12847, openRate: "42%", date: "2026-03-28" },
+  { title: "CLAT Mock Test #12 Live Now", target: "Law UG Students", sentTo: 4232, openRate: "68%", date: "2026-03-30" },
+  { title: "New Legal Reasoning Batch Starting", target: "All Students", sentTo: 12847, openRate: "42%", date: "2026-03-28" },
   { title: "Flash Sale: 50% Off Pro Plan", target: "Free Users", sentTo: 8432, openRate: "71%", date: "2026-03-25" },
-  { title: "Live Class Reminder", target: "JEE 2026 Batch A", sentTo: 342, openRate: "89%", date: "2026-03-24" },
+  { title: "Live Class Reminder", target: "CLAT-XII", sentTo: 342, openRate: "89%", date: "2026-03-24" },
   { title: "Test Results Available", target: "Mock Test #11 Takers", sentTo: 1823, openRate: "94%", date: "2026-03-22" },
 ];
 
@@ -23,7 +27,7 @@ const AdminNotificationsPage = () => {
         <div>
           <label className="text-xs font-semibold text-foreground">Target Audience</label>
           <div className="mt-2 flex flex-wrap gap-2">
-            {["All Students", "JEE Students", "NEET Students", "Class 11", "Class 12", "Free Users", "Pro Users"].map((t) => (
+            {AUDIENCES.map((t) => (
               <label key={t} className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs cursor-pointer hover:bg-background">
                 <input type="checkbox" className="rounded" />
                 <span className="text-foreground">{t}</span>

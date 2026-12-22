@@ -78,6 +78,32 @@ async function findAuthUserIdByEmail(
   return match?.id ?? null;
 }
 
+// PostgREST caps a plain select at max_rows (1000 by default): page through with
+// .range() so a large centres / course_batches table is never silently truncated.
+const PAGE_SIZE = 1000;
+type CentreRow = { id: string; slug: string | null; city: string | null; area: string | null; is_hq: boolean | null };
+type BatchRow = {
+  id: string;
+  name: string | null;
+  code: string | null;
+  course_id: string | null;
+  centre_id: string | null;
+  stream: string | null;
+  class_level: string | null;
+};
+async function fetchAllRows<T>(
+  build: () => { range: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }> },
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await build().range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = data ?? [];
+    out.push(...page);
+    if (page.length < PAGE_SIZE) return out;
+  }
+}
+
 async function fetchProfilesByColumn(
   admin: ReturnType<typeof createClient>,
   column: "roll_number" | "phone",
@@ -211,13 +237,16 @@ Deno.serve(async (req) => {
       }
     } else if (kind === "students") {
       // Preload centres + batches for name-based lookups (admin bulk create flow)
-      const { data: centresList } = await admin
-        .from("centres")
-        .select("id, slug, city, area, is_hq");
-      const { data: batchesList } = await admin
-        .from("course_batches")
-        .select("id, name, code, course_id, centre_id, stream, class_level");
-      // Batches backing a test-series-only product (e.g. "AITS NEET"/"AITS JEE",
+      const centresList = await fetchAllRows<CentreRow>(() =>
+        admin.from("centres").select("id, slug, city, area, is_hq").order("id"),
+      );
+      const batchesList = await fetchAllRows<BatchRow>(() =>
+        admin
+          .from("course_batches")
+          .select("id, name, code, course_id, centre_id, stream, class_level")
+          .order("id"),
+      );
+      // Batches backing a test-series-only product (e.g. an "All India Test Series" product,
       // included_services = ["test_series"]) are add-on enrollments, not a
       // student's classroom/home batch. A bulk-import Batch Code column should
       // never be able to point a student's primary batch_id at one of these —
@@ -227,11 +256,12 @@ Deno.serve(async (req) => {
         new Set((batchesList ?? []).map((b: any) => b.course_id).filter((x: any): x is string => !!x)),
       );
       const testSeriesOnlyCourseIds = new Set<string>();
-      if (batchCourseIds.length) {
-        const { data: coursesList } = await admin
+      for (let i = 0; i < batchCourseIds.length; i += 100) {
+        const { data: coursesList, error: coursesErr } = await admin
           .from("courses")
           .select("id, included_services")
-          .in("id", batchCourseIds);
+          .in("id", batchCourseIds.slice(i, i + 100));
+        if (coursesErr) throw coursesErr;
         (coursesList ?? []).forEach((c: any) => {
           const services = Array.isArray(c.included_services) ? c.included_services : [];
           if (services.length === 1 && services[0] === "test_series") testSeriesOnlyCourseIds.add(c.id);
@@ -246,18 +276,41 @@ Deno.serve(async (req) => {
         keys.forEach((k) => centreByKey.set(k, c.id));
         centreIsHqById.set(c.id, !!c.is_hq);
       });
-      const batchByKey = new Map<string, string>();
+      // Every batch a code/name could mean (codes are only unique per centre / per
+      // course, and a name can equal another batch's code), so a lookup can detect
+      // ambiguity instead of silently taking whichever batch was loaded last.
+      const batchesByKey = new Map<string, Set<string>>();
+      const addBatchKey = (key: string, id: string) => {
+        const set = batchesByKey.get(key) ?? new Set<string>();
+        set.add(id);
+        batchesByKey.set(key, set);
+      };
       const batchCourseById = new Map<string, string | null>();
       const batchCentreById = new Map<string, string | null>();
       (batchesList ?? []).forEach((b: any) => {
         const isTestSeriesOnly = b.course_id && testSeriesOnlyCourseIds.has(b.course_id);
         if (!isTestSeriesOnly) {
-          if (b.name) batchByKey.set(String(b.name).toLowerCase().trim(), b.id);
-          if (b.code) batchByKey.set(String(b.code).toLowerCase().trim(), b.id);
+          if (b.name) addBatchKey(String(b.name).toLowerCase().trim(), b.id);
+          if (b.code) addBatchKey(String(b.code).toLowerCase().trim(), b.id);
         }
         batchCourseById.set(b.id, b.course_id ?? null);
         batchCentreById.set(b.id, b.centre_id ?? null);
       });
+      // Resolve a batch code/name for a row: a unique match wins; otherwise prefer the
+      // row's own centre, then a PAN-India batch (centre_id IS NULL). Still several
+      // candidates -> the row fails with "ambiguous batch code".
+      const resolveBatchKey = (raw: string, centreId: string | null): string | null => {
+        const ids = [...(batchesByKey.get(raw.toLowerCase().trim()) ?? [])];
+        if (ids.length <= 1) return ids[0] ?? null;
+        if (centreId) {
+          const own = ids.filter((id) => batchCentreById.get(id) === centreId);
+          if (own.length === 1) return own[0];
+          if (own.length > 1) throw new Error(`Ambiguous batch code: "${raw}" matches ${own.length} batches in this centre. Use batch_id instead.`);
+        }
+        const pan = ids.filter((id) => (batchCentreById.get(id) ?? null) === null);
+        if (pan.length === 1) return pan[0];
+        throw new Error(`Ambiguous batch code: "${raw}" matches ${ids.length} batches. Use batch_id or a unique batch code.`);
+      };
       const rolls = Array.from(
         new Set(rows.map((r) => trimOrNull(r.roll_number ?? r.roll_no)).filter((x): x is string => !!x)),
       );
@@ -290,41 +343,80 @@ Deno.serve(async (req) => {
         }
       };
 
-      // Batches are centralized on the 6 PAN-India batches (course_batches with
+      // Batches are centralized on PAN-India batches (course_batches with
       // centre_id IS NULL) rather than per-centre placeholders — every franchise
       // centre resolves the SAME batch for a given stream+class, keyed by its
-      // fixed code (mirrors the codes create_standard_batches used to auto-create
-      // per centre, now retired).
-      const PAN_BATCH_CODE_BY_STREAM_CLASS: Record<string, string> = {
-        "JEE|Class 11": "J-XI",
-        "JEE|Class 12": "J-XII",
-        "JEE|Dropper": "J-XIII",
-        "NEET|Class 11": "M-XI",
-        "NEET|Class 12": "M-XII",
-        "NEET|Dropper": "M-XIII",
+      // fixed code "<prefix>-<class>" (e.g. "CLAT-XII", "CLATPG-PG").
+      // Deno can't import from src/: this duplicates STREAM_BATCH_PREFIX,
+      // STREAM_CLASSES and CLASS_LEVEL_TO_CODE in src/lib/constants.ts — keep in sync.
+      const STREAM_BATCH_PREFIX: Record<string, string> = {
+        "Law UG": "CLAT",
+        "Law PG": "CLATPG",
+        "Management": "IPM",
+        "CUET": "CUET",
+        "Judiciary": "JUD",
       };
+      const STREAM_CLASSES: Record<string, string[]> = {
+        "Law UG": ["XI", "XII", "XIII"],
+        "Law PG": ["PG"],
+        "Management": ["XI", "XII", "XIII"],
+        "CUET": ["XII", "XIII"],
+        "Judiciary": ["PG"],
+      };
+      const CLASS_LEVEL_TO_CODE: Record<string, string> = {
+        "Class 11": "XI",
+        "Class 12": "XII",
+        "Class 12 Passed": "XIII",
+        "Graduate / LL.B. Final Year": "PG",
+        "LL.B. Graduate": "PG",
+        "Working Professional": "PG",
+      };
+      const panBatchCodeFor = (stream: string, cls: string): string | null => {
+        const prefix = STREAM_BATCH_PREFIX[stream];
+        const code = CLASS_LEVEL_TO_CODE[cls] ?? (["XI", "XII", "XIII", "PG"].includes(cls.toUpperCase()) ? cls.toUpperCase() : null);
+        if (!prefix || !code || !(STREAM_CLASSES[stream] ?? []).includes(code)) return null;
+        return `${prefix}-${code}`;
+      };
+      // PAN-India batches only (centre_id IS NULL), so a centre batch that happens
+      // to share a code can never be picked by the stream+class fallback.
+      // Two PAN-India batches with the same code (the DB forbids this via
+      // course_batches_pan_code_uniq, but older data may predate it) are ambiguous.
+      const panBatchByCode = new Map<string, string>();
+      const ambiguousPanCodes = new Set<string>();
+      (batchesList ?? []).forEach((b: { id: string; code: string | null; centre_id: string | null }) => {
+        if (b.centre_id != null || !b.code) return;
+        const key = String(b.code).toLowerCase().trim();
+        if (panBatchByCode.has(key) && panBatchByCode.get(key) !== b.id) ambiguousPanCodes.add(key);
+        else panBatchByCode.set(key, b.id);
+      });
 
+      // Maps free text (stream name or an exam name) to a stream in STREAMS.
       const normStream = (v: any): string | null => {
         const s = trimOrNull(v);
         if (!s) return null;
-        const u = s.toUpperCase();
-        if (u.includes("NEET")) return "NEET";
-        if (u.includes("JEE")) return "JEE";
+        const u = s.toUpperCase().replace(/[^A-Z]/g, "");
+        if (u === "LAWPG" || u.includes("CLATPG") || u.includes("AILETPG") || u.includes("CUETPG") || u.includes("LLM")) return "Law PG";
+        if (u === "LAWUG" || u === "LAW" || u.includes("CLAT") || u.includes("AILET") || u.includes("SLAT") || u.includes("MHCET")) return "Law UG";
+        if (u.includes("MANAGEMENT") || u.includes("IPM") || u.includes("JIPMAT") || u.includes("NPAT") || u === "SET" || u === "BBA") return "Management";
+        if (u.includes("CUET")) return "CUET";
+        if (u.includes("JUDICIARY") || u.includes("CIVILJUDGE") || u.includes("PCSJ")) return "Judiciary";
         return s;
       };
+      // Maps free text to a class level in CLASS_LEVELS (src/lib/constants.ts).
       const normClass = (v: any): string | null => {
         const s = trimOrNull(v);
         if (!s) return null;
-        const u = s.toUpperCase().replace(/CLASS\s*/i, "").trim();
+        const u = s.toUpperCase().replace(/CLASS\s*/i, "").replace(/[^A-Z0-9]/g, "");
         const map: Record<string, string> = {
           "XI": "Class 11", "11": "Class 11", "11TH": "Class 11",
           "XII": "Class 12", "12": "Class 12", "12TH": "Class 12",
-          "XIII": "Dropper", "DROPPER": "Dropper",
-          "IX": "Class 9", "9": "Class 9",
-          "X": "Class 10", "10": "Class 10",
-          "VIII": "Class 8", "8": "Class 8",
-          "VII": "Class 7", "7": "Class 7",
-          "VI": "Class 6", "6": "Class 6",
+          "XIII": "Class 12 Passed", "12PASSED": "Class 12 Passed", "12THPASSED": "Class 12 Passed",
+          "XIIPASSED": "Class 12 Passed", "RETAKER": "Class 12 Passed", "REPEATER": "Class 12 Passed",
+          "DROPPER": "Class 12 Passed",
+          "GRADUATE": "Graduate / LL.B. Final Year", "LLBFINALYEAR": "Graduate / LL.B. Final Year",
+          "GRADUATELLBFINALYEAR": "Graduate / LL.B. Final Year",
+          "LLBGRADUATE": "LL.B. Graduate",
+          "WORKINGPROFESSIONAL": "Working Professional",
         };
         return map[u] ?? s;
       };
@@ -397,12 +489,14 @@ Deno.serve(async (req) => {
           const batchRaw = trimOrNull(r.batch_code ?? r.batch);
           if (r.batch_id) batchId = String(r.batch_id);
           else if (batchRaw) {
-            const key = batchRaw.toLowerCase();
-            batchId = batchByKey.get(key) ?? null;
+            batchId = resolveBatchKey(batchRaw, centreId);
             if (!batchId) throw new Error(`Batch code not found: ${batchRaw}. Create it under Batches & CBT Setup first.`);
           } else if (isFranchise && stream && cls) {
-            const panCode = PAN_BATCH_CODE_BY_STREAM_CLASS[`${stream}|${cls}`];
-            batchId = panCode ? (batchByKey.get(panCode.toLowerCase()) ?? null) : null;
+            const panCode = panBatchCodeFor(stream, cls);
+            if (panCode && ambiguousPanCodes.has(panCode.toLowerCase())) {
+              throw new Error(`Ambiguous batch code: several PAN-India batches use "${panCode}". Provide a batch_id.`);
+            }
+            batchId = panCode ? (panBatchByCode.get(panCode.toLowerCase()) ?? null) : null;
             if (!batchId) throw new Error(`No PAN-India batch for ${stream} ${cls}. Provide a batch_code.`);
           }
           // Centre staff (non-admin) may assign batches that belong to their own
@@ -442,7 +536,7 @@ Deno.serve(async (req) => {
           };
 
           // Auto-assign a roll number for NEW franchise students without one
-          // (format {CITY}{CENTRE}{0001}). HQ/Kota keeps manual rolls. Existing
+          // (format {CITY}{CENTRE}{0001}). HQ keeps manual rolls. Existing
           // students keep their roll. Dry-run does not consume the sequence.
           let effectiveRoll = roll;
           if (!target && !effectiveRoll && isFranchise && centreId && !dryRun) {

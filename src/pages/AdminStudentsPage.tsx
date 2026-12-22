@@ -11,6 +11,7 @@ import BulkCsvDialog, { type BulkServerResult } from "@/components/BulkCsvDialog
 import TablePagination from "@/components/TablePagination";
 import { TABLE_PAGE_SIZE_ALL } from "@/lib/tablePageSize";
 import { fetchStaffUserIds, supabaseErrorMessage } from "@/lib/studentListQuery";
+import { CLASS_LEVELS, CLASS_LEVEL_TO_CODE, STREAMS, panIndiaBatchCode } from "@/lib/constants";
 
 type StudentRow = {
   user_id: string;
@@ -45,8 +46,10 @@ type CentreLite = { id: string; city: string; area: string | null; slug: string 
 type BatchLite = { id: string; name: string; code: string | null; centre_id: string | null; visibility: BatchVisibility };
 type CourseLite = { id: string; name: string };
 
-const STREAM_OPTIONS = ["JEE", "NEET", "Foundation", "Olympiad"];
-const CLASS_OPTIONS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "Dropper"];
+// Stored in profiles.target_exam ("Stream") and profiles.class_level. bulk-import maps a
+// stream + class pair to its PAN-India batch, e.g. "Law UG" + "Class 11" → CLAT-XI.
+const STREAM_OPTIONS: string[] = [...STREAMS];
+const CLASS_OPTIONS: string[] = [...CLASS_LEVELS];
 
 const errorMessage = (e: unknown) => supabaseErrorMessage(e);
 
@@ -872,19 +875,19 @@ const AdminStudentsPage = () => {
         open={bulkOpen}
         onClose={() => setBulkOpen(false)}
         title="Bulk import students"
-        description="Upload a CSV/XLSX with one row per student. Existing students (matched by roll number or phone) are updated; new students are created automatically. Centre is matched by city name."
+        description={`Upload a CSV/XLSX with one row per student. Existing students (matched by roll number or phone) are updated; new students are created automatically. Centre is matched by city name. Stream: ${STREAMS.join(", ")}. Class: ${CLASS_LEVELS.join(", ")}. Without a batch code, franchise students join the PAN-India batch for their stream and class (e.g. Law UG + Class 11 → ${panIndiaBatchCode("Law UG", CLASS_LEVEL_TO_CODE["Class 11"])}).`}
         fileBase="students"
         fields={(() => {
           const base = [
             { key: "roll_number", label: "Roll No", required: true, example: "1001" },
             { key: "full_name", label: "Student Name", required: true, example: "Aviral Singh" },
             { key: "father_name", label: "Father's Name", required: true, example: "Ashok Kumar Singh" },
-            { key: "phone", label: "Contact No.", example: "7857852344" },
-            { key: "parent_phone", label: "Parent No.", example: "7909075201" },
+            { key: "phone", label: "Contact No.", example: "9000000001" },
+            { key: "parent_phone", label: "Parent No.", example: "9000000002" },
             { key: "dob", label: "DOB", required: true, example: "2008-05-12" },
-            { key: "target_exam", label: "Stream", required: true, example: "JEE" },
-            { key: "class_level", label: "Class", required: true, example: "XI" },
-            { key: "batch_code", label: "Batch Code", example: "XI-J1" },
+            { key: "target_exam", label: "Stream", required: true, example: "Law UG" },
+            { key: "class_level", label: "Class", required: true, example: "Class 11" },
+            { key: "batch_code", label: "Batch Code", example: panIndiaBatchCode("Law UG", "XI") },
           ];
           if (!isCenterAdmin) {
             base.push({ key: "centre", label: "Centre", required: true, example: "Jamshedpur" });
@@ -924,8 +927,8 @@ const AdminStudentsPage = () => {
                 { k: "roll_number", l: "Roll No *", ph: "1001", type: "text" },
                 { k: "full_name", l: "Student Name *", ph: "Aviral Singh", type: "text" },
                 { k: "father_name", l: "Father's Name *", ph: "Ashok Kumar Singh", type: "text" },
-                { k: "phone", l: "Contact No.", ph: "7857852344", type: "text" },
-                { k: "parent_phone", l: "Parent No.", ph: "7909075201", type: "text" },
+                { k: "phone", l: "Contact No.", ph: "9000000001", type: "text" },
+                { k: "parent_phone", l: "Parent No.", ph: "9000000002", type: "text" },
                 { k: "dob", l: "DOB *", ph: "", type: "date" },
                 { k: "target_exam", l: "Stream *", ph: "Select stream", type: "select", options: STREAM_OPTIONS },
                 { k: "class_level", l: "Class *", ph: "Select class", type: "select", options: CLASS_OPTIONS },
@@ -1041,7 +1044,7 @@ const AdminStudentsPage = () => {
           className="rounded-lg border border-border bg-background py-2 px-3 text-sm outline-none focus:border-primary min-w-[140px]"
         >
           <option value="">All Classes</option>
-          {CLASS_OPTIONS.map((cls) => <option key={cls} value={cls}>Class {cls}</option>)}
+          {CLASS_OPTIONS.map((cls) => <option key={cls} value={cls}>{cls}</option>)}
         </select>
         <BatchesMultiSelect
           batches={batches}
@@ -1221,8 +1224,8 @@ const AdminStudentsPage = () => {
                 { k: "roll_number", l: "Roll No", ph: "1001", type: "text" },
                 { k: "full_name", l: "Student Name", ph: "Aviral Singh", type: "text" },
                 { k: "father_name", l: "Father's Name", ph: "Ashok Kumar Singh", type: "text" },
-                { k: "phone", l: "Contact No.", ph: "7857852344", type: "text" },
-                { k: "parent_phone", l: "Parent No.", ph: "7909075201", type: "text" },
+                { k: "phone", l: "Contact No.", ph: "9000000001", type: "text" },
+                { k: "parent_phone", l: "Parent No.", ph: "9000000002", type: "text" },
                 { k: "dob", l: "DOB", ph: "", type: "date" },
                 { k: "target_exam", l: "Stream", ph: "Select stream", type: "select", options: STREAM_OPTIONS.map((o) => ({ value: o, label: o })) },
                 { k: "class_level", l: "Class", ph: "Select class", type: "select", options: CLASS_OPTIONS.map((o) => ({ value: o, label: o })) },

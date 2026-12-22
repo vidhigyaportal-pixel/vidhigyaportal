@@ -8,6 +8,7 @@ import { createCashfreeOrder, openCashfreeCheckout } from "@/lib/cashfree";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import CityAutocompleteInput from "@/components/CityAutocompleteInput";
 import CouponInput from "@/components/CouponInput";
+import { CLASS_LEVELS } from "@/lib/constants";
 
 const schema = z.object({
   full_name: z.string().trim().min(2, "Enter your full name").max(120),
@@ -31,8 +32,8 @@ const schema = z.object({
     .or(z.literal("")),
 });
 
-const CLASS_LEVELS = ["IX", "X", "XI", "XII", "Dropper"];
-const SEHSS_CLASS_LEVELS = ["VIII", "IX", "X"];
+// Shared Vidhigya class levels; a prefilled legacy value (e.g. "Dropper") is not in the list and is left unset.
+const CLASS_LEVEL_OPTIONS: readonly string[] = CLASS_LEVELS;
 
 type TestSeriesInfo = { id: string; title: string; target_exam: string | null; price: number };
 type Props = { open: boolean; onClose: () => void; testSeries: TestSeriesInfo };
@@ -70,7 +71,6 @@ export default function TestSeriesRegistrationModal({ open, onClose, testSeries 
   const [coupon, setCoupon] = useState<{ code: string; discount: number } | null>(null);
   const basePrice = Number(testSeries.price);
   const discount = coupon ? Math.max(0, Math.min(coupon.discount, basePrice - 1)) : 0;
-  const classLevels = /sehss/i.test(testSeries.title) ? SEHSS_CLASS_LEVELS : CLASS_LEVELS;
 
   useEffect(() => {
     if (!open || !user) return;
@@ -93,7 +93,7 @@ export default function TestSeriesRegistrationModal({ open, onClose, testSeries 
         full_name: realName(p?.full_name, prior?.full_name, boost?.full_name, user.full_name) ?? "",
         email: first(realEmail, prior?.email, boost?.email) ?? "",
         phone: first(p?.phone, prior?.phone, boost?.phone) ?? "",
-        class_level: classLevels.includes(prefilledClass) ? prefilledClass : "",
+        class_level: CLASS_LEVEL_OPTIONS.includes(prefilledClass) ? prefilledClass : "",
         school_name: first(p?.school_name, prior?.school_name, boost?.school_name) ?? "",
         city: first(p?.city, prior?.city, boost?.city) ?? "",
         state: first(p?.state, prior?.state, boost?.state) ?? "",
@@ -218,7 +218,7 @@ export default function TestSeriesRegistrationModal({ open, onClose, testSeries 
               <label className="text-xs font-semibold text-muted-foreground">Class *</label>
               <select name="class_level" required value={form.class_level} onChange={(e) => updateField("class_level", e.target.value)} className={inputClass}>
                 <option value="" disabled>Select class</option>
-                {classLevels.map((c) => (
+                {CLASS_LEVEL_OPTIONS.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>

@@ -13,10 +13,12 @@ import {
   replaceMarkersWithUrls,
   firstImageForSlot,
 } from "@/lib/docxImport/uploadImages";
-import { SUBJECTS, QUESTION_BANK_CLASSES, STREAMS, TEST_TYPES } from "@/lib/constants";
-import { streamFromExamPattern } from "@/lib/examPattern";
+import { QUESTION_BANK_CLASSES, QUESTION_BANK_CLASS_LABELS, STREAMS, TEST_TYPES, subjectsForStream } from "@/lib/constants";
+import { examPatternByCode, streamFromExamPattern, type ExamPattern } from "@/lib/examPattern";
+import { resolveOptionStyle } from "@/lib/optionLabel";
 import MathRenderer from "@/components/MathRenderer";
 import { syncTestStats } from "@/lib/tests/syncTestStats";
+import { normaliseWrongMarks } from "@/lib/tests/marks";
 
 type Props = {
   open: boolean;
@@ -27,8 +29,8 @@ type Props = {
   defaultSubject?: string;
   /** "test" (default) imports into test_questions; "bank" imports into question_bank. */
   target?: "test" | "bank";
-  /** Exam pattern of the target test, used to restrict subject choices (e.g. jee-main → no Biology)
-   * and to default the bank rows' Stream (jee-main/jee-advanced → "JEE", etc). */
+  /** Exam pattern of the target test: restricts subject choices to its sections (e.g. clat → the five
+   * CLAT sections), seeds marking, and defaults the bank rows' Stream (clat → "Law UG", etc). */
   examPattern?: string;
   /** Parent test option-label setting. Auto means exam pattern / detected style decides. */
   optionLabelStyle?: "auto" | "numeric" | "alpha";
@@ -43,13 +45,21 @@ type Props = {
 type Step = "upload" | "preview" | "uploading" | "saving" | "done";
 type TestRow = { id: string; title: string; slug: string };
 
-// Default marking scheme requested by the user for Common-method.
-const DEFAULT_MARKS: Record<ParsedQuestionType, { c: number; w: number; u: number; partial: boolean }> = {
-  "mcq-single": { c: 4, w: -1, u: 0, partial: false },
-  "mcq-multi": { c: 4, w: -2, u: 0, partial: true },
-  integer: { c: 4, w: 0, u: 0, partial: false },
-  numerical: { c: 4, w: 0, u: 0, partial: false },
-  "match-following": { c: 4, w: -1, u: 0, partial: false },
+// Default marking per question type, from the target test's exam pattern (brochure values).
+// A null in the pattern ("set per test") falls back to +1 / no negative; the admin can
+// override with marks-by-range. Numerical/integer (short-answer) questions carry no negative.
+const defaultMarksFor = (
+  pattern: ExamPattern | null,
+): Record<ParsedQuestionType, { c: number; w: number; u: number; partial: boolean }> => {
+  const c = pattern?.marksCorrect ?? 1;
+  const w = normaliseWrongMarks(pattern?.marksWrong ?? 0);
+  return {
+    "mcq-single": { c, w, u: 0, partial: false },
+    "mcq-multi": { c, w, u: 0, partial: true },
+    integer: { c, w: 0, u: 0, partial: false },
+    numerical: { c, w: 0, u: 0, partial: false },
+    "match-following": { c, w, u: 0, partial: false },
+  };
 };
 
 // A question already in the target test, as the replace is about to delete it.
@@ -94,14 +104,13 @@ const DocxCommonImportDialog = ({
   const { user } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Pattern-aware subject pool
-  const patternSubjects = (() => {
-    const p = (examPattern ?? "").toLowerCase();
-    if (p.includes("neet")) return ["Physics", "Chemistry", "Biology"];
-    if (p.includes("jee")) return ["Physics", "Chemistry", "Mathematics"];
-    return [...SUBJECTS];
-  })();
-  const allowedSubjects = patternSubjects;
+  // Pattern-aware subject pool: the pattern's sections (in paper order), else its
+  // stream's subjects, else every subject (custom / legacy pattern).
+  const pattern = examPatternByCode(examPattern);
+  const DEFAULT_MARKS = defaultMarksFor(pattern);
+  const allowedSubjects: string[] = pattern && pattern.sections.length > 0
+    ? pattern.sections.map((s) => s.name)
+    : [...subjectsForStream(pattern?.stream ?? null)];
   const [step, setStep] = useState<Step>("upload");
   const [fileName, setFileName] = useState("");
   const [parsing, setParsing] = useState(false);
@@ -128,7 +137,7 @@ const DocxCommonImportDialog = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [imported, setImported] = useState({ ok: 0, failed: 0 });
 
-  // Subject-by-range tagging: e.g. [{from:1,to:30,subject:"Physics"}, ...]
+  // Subject-by-range tagging: e.g. [{from:1,to:24,subject:"English Language"}, ...]
   type SubjectRange = { from: number; to: number; subject: string };
   const [subjectRanges, setSubjectRanges] = useState<SubjectRange[]>([]);
 
@@ -210,17 +219,11 @@ const DocxCommonImportDialog = ({
   }, [parseToken, existingQs]);
   const [tests, setTests] = useState<TestRow[]>([]);
   const [detectedOptionStyle, setDetectedOptionStyle] = useState<"numeric" | "alpha" | null>(null);
-  const isNeetPattern = (examPattern ?? "").toLowerCase().includes("neet");
-  // JEE Main uses a uniform 4/-1 scheme for every question type (unlike the
-  // per-type defaults below, where integer/numerical questions default to no
-  // negative marking).
-  const isJeeMainPattern = /jee.*main/i.test(examPattern ?? "");
+  // Explicit style wins; on Auto the style detected in the .docx, else the exam pattern's.
   const effectiveOptionStyle: "numeric" | "alpha" =
     optionLabelStyle === "numeric" || optionLabelStyle === "alpha"
       ? optionLabelStyle
-      : isNeetPattern
-        ? "numeric"
-        : detectedOptionStyle ?? "alpha";
+      : detectedOptionStyle ?? resolveOptionStyle({ exam_pattern: examPattern });
 
   const subjectForNumber = (n: number): string => {
     // Iterate in reverse so the most-recently-added (typically narrower / more
@@ -238,9 +241,8 @@ const DocxCommonImportDialog = ({
   const marksForNumber = (n: number, type: ParsedQuestionType): { c: number; w: number } => {
     for (let i = marksRanges.length - 1; i >= 0; i--) {
       const r = marksRanges[i];
-      if (n >= r.from && n <= r.to) return { c: r.marksCorrect, w: r.marksWrong };
+      if (n >= r.from && n <= r.to) return { c: r.marksCorrect, w: normaliseWrongMarks(r.marksWrong) };
     }
-    if (isJeeMainPattern) return { c: 4, w: -1 };
     const d = DEFAULT_MARKS[type];
     return { c: d.c, w: d.w };
   };
@@ -399,7 +401,7 @@ const DocxCommonImportDialog = ({
       if (!hit) uncovered.push(q.number);
     }
     if (uncovered.length) {
-      return `Tag a subject for question${uncovered.length === 1 ? "" : "s"} ${uncovered.slice(0, 8).join(", ")}${uncovered.length > 8 ? "…" : ""}. Use "Add range" or "Auto-split equally".`;
+      return `Tag a subject for question${uncovered.length === 1 ? "" : "s"} ${uncovered.slice(0, 8).join(", ")}${uncovered.length > 8 ? "…" : ""}. Use "Add range" or "Auto-split".`;
     }
     for (const q of questions) {
       if (!q.stemHtml && !q.stemText) return `Q${q.number} has no question content`;
@@ -419,15 +421,23 @@ const DocxCommonImportDialog = ({
     const minN = Math.min(...nums);
     const maxN = Math.max(...nums);
     const total = maxN - minN + 1;
-    const k = allowedSubjects.length;
-    const per = Math.ceil(total / k);
-    const ranges = allowedSubjects.map((s, i) => ({
-      from: minN + i * per,
-      to: Math.min(maxN, minN + (i + 1) * per - 1),
-      subject: s,
-    })).filter((r) => r.from <= r.to);
+    // When the pattern's section question counts add up to this paper, split by them
+    // (e.g. CLAT 24/30/30/24/12); otherwise split equally.
+    const counts = pattern?.sections.map((s) => s.questions) ?? [];
+    const byPattern = counts.length === allowedSubjects.length && counts.every((c): c is number => c != null && c > 0)
+      && counts.reduce((a, b) => a + (b ?? 0), 0) === total;
+    let start = minN;
+    const per = Math.ceil(total / allowedSubjects.length);
+    const ranges = allowedSubjects.map((s, i) => {
+      const size = byPattern ? (counts[i] as number) : per;
+      const r = { from: start, to: Math.min(maxN, start + size - 1), subject: s };
+      start += size;
+      return r;
+    }).filter((r) => r.from <= r.to);
     setSubjectRanges(ranges);
-    toast.success(`Split into ${ranges.length} subjects equally`);
+    toast.success(byPattern
+      ? `Split into ${ranges.length} sections by the ${pattern?.label} pattern`
+      : `Split into ${ranges.length} subjects equally`);
   };
 
   const OPTION_SLOTS: DocxImage["slot"][] = ["optionA", "optionB", "optionC", "optionD"];
@@ -595,7 +605,7 @@ const DocxCommonImportDialog = ({
           }
         }
 
-        // Mark the test as common-method; pin the resolved option label style so NEET + Auto renders 1/2/3/4.
+        // Mark the test as common-method; pin the resolved option label style so a docx written with (1)(2)(3)(4) keeps that style.
         // (Done only after the pre-flight above, so a refused import never touches the live test.)
         {
           const update: Record<string, unknown> = {
@@ -917,7 +927,7 @@ const DocxCommonImportDialog = ({
                     className="mt-1 w-full rounded-md border border-border bg-background p-2 text-xs"
                   >
                     <option value="">Unclassified</option>
-                    {QUESTION_BANK_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    {QUESTION_BANK_CLASSES.map((c) => <option key={c} value={c}>{QUESTION_BANK_CLASS_LABELS[c]}</option>)}
                   </select>
                 </div>
                 <div>
@@ -953,7 +963,7 @@ const DocxCommonImportDialog = ({
                   <div>
                     <p className="text-xs font-bold text-foreground">Subject tagging by question range</p>
                     <p className="text-[11px] text-muted-foreground">
-                      e.g. Q1–30 Physics, Q31–60 Chemistry, Q61–90 Maths. Required for subject-wise results.
+                      e.g. Q1–24 English Language, Q25–54 Current Affairs & GK, Q55–84 Legal Reasoning. Required for subject-wise results.
                     </p>
                   </div>
                   <div className="flex gap-2 flex-wrap">
@@ -962,7 +972,7 @@ const DocxCommonImportDialog = ({
                       onClick={autoSplitSubjects}
                       className="rounded-md border border-primary/40 bg-primary/5 px-2 py-1 text-[11px] font-bold text-primary hover:bg-primary/10"
                     >
-                      Auto-split equally
+                      Auto-split
                     </button>
                     <button
                       type="button"
@@ -1160,10 +1170,11 @@ const DocxCommonImportDialog = ({
                       <span className="text-[11px] text-muted-foreground">/</span>
                       <input
                         type="number"
-                        step={1}
+                        step="any"
                         value={r.marksWrong}
                         onChange={(e) => {
-                          const v = parseInt(e.target.value || "0", 10);
+                          // Fractional penalties (CLAT −0.25) must be allowed; always stored as <= 0.
+                          const v = normaliseWrongMarks(e.target.value);
                           setMarksRanges((prev) => prev.map((x, j) => (j === i ? { ...x, marksWrong: v } : x)));
                         }}
                         className="w-16 rounded-md border border-border bg-background px-2 py-1 text-[11px] font-semibold"

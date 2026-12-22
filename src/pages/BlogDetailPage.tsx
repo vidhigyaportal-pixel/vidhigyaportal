@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { LuLoaderCircle as Loader2, LuArrowLeft as ArrowLeft } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo, { SITE_URL } from "@/components/Seo";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 
 type Post = {
   id: string;
@@ -81,7 +82,7 @@ const BlogDetailPage = () => {
       )}
       <div
         className="prose prose-neutral max-w-none prose-headings:font-black prose-img:rounded-xl"
-        dangerouslySetInnerHTML={{ __html: post.content_html }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content_html) }}
       />
       {post.tags?.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-8">

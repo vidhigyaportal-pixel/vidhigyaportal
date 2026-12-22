@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { TestImage } from "@/components/test/TestImage";
 import { optionLabel, resolveOptionStyle, type OptionLabelStyle } from "@/lib/optionLabel";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 
 type ResponseQuestion = {
   id: string;
@@ -256,7 +257,7 @@ const TestResponseSheetPage = () => {
                 </div>
 
                 {q.question_text && (
-                  <div className="prose prose-sm max-w-none text-foreground" dangerouslySetInnerHTML={{ __html: q.question_text }} />
+                  <div className="prose prose-sm max-w-none text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeHtml(q.question_text) }} />
                 )}
                 {q.question_image_url && (
                   <TestImage src={q.question_image_url} alt={`Question ${data.questions.indexOf(q) + 1}`} className="mt-3 max-h-[400px] rounded-lg border border-border" />
@@ -300,7 +301,7 @@ const TestResponseSheetPage = () => {
                             {optionLetter(idx)}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="text-sm text-foreground" dangerouslySetInnerHTML={{ __html: typeof opt === "string" ? opt : opt?.text ?? optionLetter(idx) }} />
+                            <div className="text-sm text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeHtml(typeof opt === "string" ? opt : opt?.text ?? optionLetter(idx)) }} />
                             {q.option_images?.[idx] && (
                               <TestImage src={q.option_images[idx]!} alt={`Option ${optionLetter(idx)}`} className="mt-2 max-h-40 rounded border border-border" />
                             )}
@@ -329,7 +330,7 @@ const TestResponseSheetPage = () => {
                 {data.released && q.explanation && (
                   <details className="mt-4 rounded-lg border border-border bg-muted/30 p-3">
                     <summary className="cursor-pointer text-xs font-bold text-foreground">Solution / Explanation</summary>
-                    <div className="prose prose-sm mt-2 max-w-none text-foreground" dangerouslySetInnerHTML={{ __html: q.explanation }} />
+                    <div className="prose prose-sm mt-2 max-w-none text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeHtml(q.explanation) }} />
                     {q.solution_image_url && (
                       <TestImage src={q.solution_image_url} alt="Solution" className="mt-2 max-h-[400px] rounded border border-border" />
                     )}

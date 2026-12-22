@@ -1,6 +1,7 @@
 import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 import { useSitePage } from "@/hooks/useSitePage";
 import Seo from "@/components/Seo";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 
 type Props = {
   slug: string;
@@ -40,7 +41,7 @@ const SitePageContent = ({ slug, fallbackTitle, badge = "Legal" }: Props) => {
           ) : (
             <div
               className="prose prose-sm md:prose-base max-w-none prose-headings:font-display prose-headings:text-vidhigya-purple prose-a:text-vidhigya-orange"
-              dangerouslySetInnerHTML={{ __html: html }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
             />
           )}
         </div>

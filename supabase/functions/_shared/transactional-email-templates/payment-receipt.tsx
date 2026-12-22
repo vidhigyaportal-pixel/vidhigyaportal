@@ -108,7 +108,7 @@ export const template = {
   displayName: 'Payment receipt',
   previewData: {
     customerName: 'Aanya',
-    itemName: 'JEE Advanced Crash Course',
+    itemName: 'CLAT Crash Course',
     amount: '₹4,999',
     paymentMethod: 'Razorpay (UPI)',
     transactionId: 'pay_NqXyZ123abc',

@@ -41,12 +41,13 @@
 
 import mammoth from "mammoth";
 import JSZip from "jszip";
+import { normaliseSubject } from "@/lib/constants";
 
 // ---------------------------------------------------------------------------
 // OMML → LaTeX preprocessor
 // ---------------------------------------------------------------------------
 // Word's native equation editor stores formulas as OMML (<m:oMath>). mammoth
-// drops these entirely. In the JEE master files the OMML <m:t> text nodes
+// drops these entirely. In equation-heavy master files the OMML <m:t> text nodes
 // already hold raw LaTeX source (`\frac`, `\sqrt`, `\left(`, `_0`, …), so we
 // concatenate every <m:t> inside each <m:oMath> / <m:oMathPara>, wrap with
 // `$…$` (inline) or `$$…$$` (display), and rewrite the docx XML in place
@@ -295,7 +296,7 @@ const extractTypeTag = (text: string): ParsedQuestionType | null => {
 };
 
 // Extract `Answer: ...` / `Ans. (A)` / `Ans 18` payload. Separator is optional
-// (the JEE master papers use just a space after `Ans.`). Returns raw value or null.
+// (some master papers use just a space after `Ans.`). Returns raw value or null.
 const extractAnswerLine = (text: string): string | null => {
   const m = text.match(/^\s*(?:answer|ans|correct)\s*\.?\s*[:\-–]?\s*(.+?)\s*$/i);
   if (!m) return null;
@@ -318,7 +319,7 @@ const parseAnswer = (raw: string): {
   const wrap = trimmed.match(/^[\(\[]\s*(.+?)\s*[\)\]]$/);
   if (wrap) trimmed = wrap[1].trim();
 
-  // Match-the-column (JEE): "(A) q (B) p, r (C) p, s (D) q, s"
+  // Match-the-column: "(A) q (B) p, r (C) p, s (D) q, s"
   //   → groups keyed by A/B/C/D, each value is the list of lowercase row keys.
   const mcGroups = Array.from(
     raw.matchAll(/\(\s*([A-Da-d])\s*\)\s*([^()]+?)(?=\s*\(\s*[A-Da-d]\s*\)|\s*$)/g),
@@ -398,8 +399,30 @@ const parseAnswer = (raw: string): {
   return { type: "mcq-single", correctAnswer: null };
 };
 
+// Subject/section header: a short standalone line such as "Legal Reasoning",
+// "SECTION A: English Language", "Part C – Current Affairs & GK" or
+// "QUANTITATIVE TECHNIQUES (Q. 109–120)". Matched through normaliseSubject(),
+// so only canonical Vidhigya subjects (and their aliases) count.
+const subjectFromHeader = (text: string): string | null => {
+  const t = text.trim();
+  if (!t || t.length > 80) return null;
+  const rest = t
+    .replace(/^(?:section|part)\s*[-–:]?\s*(?:(?:[a-h]|\d{1,2}|[ivx]{1,4})\b)?\s*[-–:.)]*\s*/i, "")
+    .replace(/\s*[([].*[)\]]\s*$/, "")
+    .trim();
+  return normaliseSubject(rest);
+};
+
+// Passage / comprehension group header that is not a SECTION line, e.g.
+// "Passage 1", "Passage – II", "Comprehension 3", "Read the following passage …".
+const isPassageHeader = (text: string): boolean => {
+  const t = text.trim();
+  return /^(?:passage|comprehension)\s*[-–:]?\s*(?:\d{1,2}|[ivx]{1,4})?\s*[:.)]?\s*$/i.test(t) ||
+    /^(?:directions?\b.*\b|read\s+the\s+(?:following\s+)?)(?:passage|paragraph|extract)\b/i.test(t);
+};
+
 // Map a section heading to a question type. Supports both classic
-// "SECTION I (Single Correct Choice)" labels and JEE exam-paper bracket
+// "SECTION I (Single Correct Choice)" labels and exam-paper bracket
 // headings like "[SINGLE CORRECT CHOICE TYPE]", "[MULTIPLE CORRECT CHOICE TYPE]",
 // "[MATCHING LIST TYPE]", "MATCH THE COLUMN", "PARAGRAPH TYPE",
 // "Integer answer Type", "Numerical answer Type", "[True and False TYPE]".
@@ -528,6 +551,8 @@ type Buffer = {
   optionBlocks: { key: string; html: string }[];
   /** Shared paragraph/comprehension passage prepended to the stem. */
   passage: string | null;
+  /** Subject/section from the nearest subject header (e.g. "SECTION A: Legal Reasoning"). */
+  subject: string | null;
   /** True when we should synthesize "True"/"False" options if none exist. */
   synthesizeTrueFalse: boolean;
 };
@@ -549,6 +574,7 @@ const newBuffer = (
   forcedType: null,
   optionBlocks: [],
   passage: carryPassage ?? null,
+  subject: null,
   synthesizeTrueFalse: !!carryTrueFalse,
 });
 
@@ -705,6 +731,7 @@ const flushBuffer = (
     solutionHtml: solutionHtml || undefined,
     solutionText: solutionText || undefined,
     topic: buf.topic ?? undefined,
+    subject: buf.subject ?? undefined,
     images: collected,
     correctAnswer,
     correctRaw: buf.answer,
@@ -774,7 +801,8 @@ export const parseDocxQuestionsFromHtml = (
   let currentIsReasoning = false;
   let currentStandardOptions: { key: string; html: string }[] = [];
   let currentPassage: string | null = null;
-  let collectingPassage = false; // true between a Paragraph section header and its first Q.N
+  let collectingPassage = false; // true between a Paragraph/Passage header and its first Q.N
+  let currentSubject: string | null = null;
 
   const isInstructionBullet = (text: string) => {
     const t = text.trim();
@@ -880,18 +908,46 @@ export const parseDocxQuestionsFromHtml = (
     const { html, text, style } = b;
     if (!text && !/<img\b/i.test(html)) continue;
 
+    // Headers that are not SECTION lines only count between questions — never
+    // while a numbered question is still waiting for its options/answer, so a
+    // stem line like "Read the passage below…" stays part of that question.
+    const betweenQuestions = buf.number == null || buf.answer != null || buf.options.length > 0;
+
+    // Subject header ("Legal Reasoning", "SECTION B: Quantitative Techniques").
+    // A SECTION line may name both a subject and a type; the type is still read below.
+    const headerSubject = !isOptionLine(text) && !startsNewQuestionAtAny(text) ? subjectFromHeader(text) : null;
+    if (headerSubject && (betweenQuestions || isSectionHeader(text))) {
+      currentSubject = headerSubject;
+      if (!isSectionHeader(text)) {
+        // A plain subject heading closes any open passage group.
+        collectingPassage = false;
+        currentPassage = null;
+        continue;
+      }
+    }
+
+    // Passage group header (CLAT-style "Passage 1" followed by several MCQs):
+    // collect the following paragraphs as the shared passage until the next Q.N.
+    if (betweenQuestions && isPassageHeader(text)) {
+      collectingPassage = true;
+      currentPassage = "";
+      continue;
+    }
+
     // SECTION heading → set current section type (header wins over auto-detect)
     if (isSectionHeader(text)) {
-      const st = sectionType(text);
+      // "Logical/Legal Reasoning" is a subject name, not the Reasoning (assertion) question type.
+      const typeText = headerSubject ? text.replace(/reasoning/gi, "") : text;
+      const st = sectionType(typeText);
       currentTrueFalse = isTrueFalseSection(text);
       // Matching List is SCQ where each option lists a mapping — NOT a match table.
       const isMatchingList = /matching\s+list/i.test(text);
       currentIsMatchSection = !isMatchingList && /(match\s+the\s+column|matching\s+type|match\s+the\s+following)/i.test(text);
-      currentIsReasoning = /reasoning|assertion/i.test(text);
+      currentIsReasoning = /reasoning|assertion/i.test(typeText);
       // Reset standard options when entering a new section.
       currentStandardOptions = [];
       // Reset passage collection mode whenever a new section starts.
-      collectingPassage = /paragraph|comprehension/i.test(text) && !currentIsReasoning;
+      collectingPassage = /paragraph|comprehension|passage/i.test(text) && !currentIsReasoning;
       currentPassage = collectingPassage ? "" : null;
       if (st) {
         currentSection = st;
@@ -943,6 +999,7 @@ export const parseDocxQuestionsFromHtml = (
       seenFirstNumber = true;
       buf.sectionType = currentSection;
       buf.passage = currentPassage || null;
+      buf.subject = currentSubject;
       buf.synthesizeTrueFalse = currentTrueFalse;
       if (pendingTopic) {
         buf.topic = pendingTopic;
@@ -986,6 +1043,12 @@ export const parseDocxQuestionsFromHtml = (
     //     options to be cloned into every reasoning question.
     //   - if we're inside a Paragraph section, accumulate as shared passage
     //   - otherwise skip decorative cover text
+    // A passage header between questions (CLAT: Passage 2 after Q5) also
+    // collects here, instead of leaking into the previous question's solution.
+    if (seenFirstNumber && collectingPassage) {
+      currentPassage = (currentPassage ? currentPassage + "<br/>" : "") + html;
+      continue;
+    }
     if (!seenFirstNumber) {
       if (currentIsReasoning && isOptionLine(text)) {
         const stripped = stripOptionPrefix(html);
@@ -1033,7 +1096,7 @@ export const parseDocxQuestionsFromHtml = (
     }
 
     // If we already have an answer, capture additional paragraphs as solution
-    // continuation (the JEE format has Sol. followed by many equations/images
+    // continuation (master papers often have Sol. followed by many equations/images
     // without re-stating "Sol." on each line).
     if (buf.answer) {
       if (buf.solution.length > 0 || /<img\b/i.test(html)) {

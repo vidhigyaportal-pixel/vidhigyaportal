@@ -44,17 +44,13 @@ const CbtLiveTestsPage = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/cbt", { replace: true }); return; }
       // Enforce student accounts only (login itself is already gated by roll number + password via cbt-login).
-      const isKnownKioskEmail = user.email?.endsWith("@cbt.vidhigya.local") || user.email === "it-testing@vidhigya.internal";
-      let isStudent = isKnownKioskEmail;
-      if (!isStudent) {
-        const { data: roleRow } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id)
-          .eq("role", "student")
-          .maybeSingle();
-        isStudent = !!roleRow;
-      }
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "student")
+        .maybeSingle();
+      const isStudent = !!roleRow;
       if (!isStudent) {
         toast.error("This area is for CBT kiosk users only.");
         await supabase.auth.signOut();

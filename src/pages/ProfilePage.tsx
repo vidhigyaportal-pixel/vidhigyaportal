@@ -7,11 +7,12 @@ import { toast } from "sonner";
 import CityAutocompleteInput from "@/components/CityAutocompleteInput";
 import { onlyPublishedAttempts } from "@/lib/publishedAttempts";
 import { INDIAN_STATES_AND_UTS } from "@/lib/indianStates";
+import { CLASS_LEVELS, STREAMS, STREAM_LABELS } from "@/lib/constants";
 
 const tabItems = ["Personal Info"];
 
-const CLASSES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "Dropper"];
-const STREAMS = ["IIT-JEE", "NEET", "Pre Foundation"];
+// Values saved before the Vidhigya taxonomy (e.g. "11", "IIT-JEE") count as unset so the student re-picks.
+const knownOr = (v: string | null | undefined, allowed: readonly string[]) => (v && allowed.includes(v) ? v : "");
 
 const ProfilePage = () => {
   const { user } = useAppStore();
@@ -56,8 +57,8 @@ const ProfilePage = () => {
           father_name: p.father_name || "",
           city: p.city || "",
           state: p.state || "",
-          class_level: p.class_level || "",
-          target_exam: p.target_exam || "",
+          class_level: knownOr(p.class_level, CLASS_LEVELS),
+          target_exam: knownOr(p.target_exam, STREAMS),
           avatar_url: p.avatar_url || "",
         });
         if (p.school_id) {
@@ -190,7 +191,7 @@ const ProfilePage = () => {
           <h2 className="text-xl font-black font-display mt-3 text-white drop-shadow-sm">{form.full_name || "Student"}</h2>
           <div className="flex items-center justify-center gap-2 mt-2">
             {form.target_exam && <span className="rounded-full bg-white/25 backdrop-blur px-2.5 py-0.5 text-[10px] font-bold text-white">{form.target_exam}</span>}
-            {form.class_level && <span className="rounded-full bg-white/25 backdrop-blur px-2.5 py-0.5 text-[10px] font-bold text-white">Class {form.class_level}</span>}
+            {form.class_level && <span className="rounded-full bg-white/25 backdrop-blur px-2.5 py-0.5 text-[10px] font-bold text-white">{form.class_level}</span>}
             {schoolName && <span className="inline-flex items-center gap-1 rounded-full bg-white/25 backdrop-blur px-2.5 py-0.5 text-[10px] font-bold text-white"><School className="h-3 w-3" />{schoolName}</span>}
           </div>
           <p className="text-xs text-white/90 mt-2 font-medium">{[form.city, form.state].filter(Boolean).join(", ") || user?.email}</p>
@@ -232,8 +233,8 @@ const ProfilePage = () => {
               <Field label="Phone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
               <Field label="Parent's Phone" value={form.parent_phone} onChange={(v) => setForm({ ...form, parent_phone: v })} />
               <Field label="Father's Name" value={form.father_name} onChange={(v) => setForm({ ...form, father_name: v })} />
-              <SelectField label="Class" value={form.class_level} options={CLASSES} onChange={(v) => setForm({ ...form, class_level: v })} />
-              <SelectField label="Stream" value={form.target_exam} options={STREAMS} onChange={(v) => setForm({ ...form, target_exam: v })} />
+              <SelectField label="Class" value={form.class_level} options={CLASS_LEVELS} onChange={(v) => setForm({ ...form, class_level: v })} />
+              <SelectField label="Stream" value={form.target_exam} options={STREAMS} labels={STREAM_LABELS} onChange={(v) => setForm({ ...form, target_exam: v })} />
               <div>
                 <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">City</label>
                 <CityAutocompleteInput
@@ -287,11 +288,13 @@ const SelectField = ({
   label,
   value,
   options,
+  labels,
   onChange,
 }: {
   label: string;
   value: string;
-  options: string[];
+  options: readonly string[];
+  labels?: Record<string, string>;
   onChange: (v: string) => void;
 }) => (
   <div>
@@ -303,7 +306,7 @@ const SelectField = ({
     >
       <option value="">Select...</option>
       {options.map((o) => (
-        <option key={o} value={o}>{o}</option>
+        <option key={o} value={o}>{labels?.[o] ?? o}</option>
       ))}
     </select>
   </div>

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { LuArrowLeft as ArrowLeft, LuFlame as Flame, LuMail as Mail, LuEye as Eye, LuEyeOff as EyeOff, LuPhone as Phone, LuUser as User, LuMapPin as MapPin, LuCheck as Check, LuSparkles as Sparkles, LuLoaderCircle as Loader2, LuBuilding2 as Building2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
+import { CLASS_LEVELS, STREAMS, STREAM_LABELS } from "@/lib/constants";
 
 const SignupPage = () => {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ const SignupPage = () => {
     phone: "",
     email: "",
     password: "",
-    target_exam: "IIT JEE",
+    target_exam: "Law UG",
     class_level: "Class 11",
     city: "",
     country: "India",
@@ -131,7 +132,7 @@ const SignupPage = () => {
             </div>
           </div>
           <div className="space-y-5 mt-12">
-            {["Live classes from top educators", "JEE/NEET test series with rank", "AI doubt solver — available 24/7"].map((t) => (
+            {["Live classes from top educators", "CLAT, AILET, IPMAT & CUET mock tests with rank", "AI doubt solver — available 24/7"].map((t) => (
               <div key={t} className="flex items-center gap-3">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary/30">
                   <Check className="h-4 w-4 text-white" />
@@ -206,30 +207,19 @@ const SignupPage = () => {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-sm font-medium text-foreground">Target Exam</label>
+                <label className="text-sm font-medium text-foreground">Stream</label>
                 <select value={form.target_exam} onChange={(e) => update("target_exam", e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground">
-                  <option>IIT JEE</option>
-                  <option>NEET</option>
-                  <option>Boards</option>
-                  <option>JEE + NEET</option>
+                  {STREAMS.map((s) => (
+                    <option key={s} value={s}>{STREAM_LABELS[s]}</option>
+                  ))}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium text-foreground">Class</label>
                 <select value={form.class_level} onChange={(e) => update("class_level", e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground">
-                  <option>Class 1</option>
-                  <option>Class 2</option>
-                  <option>Class 3</option>
-                  <option>Class 4</option>
-                  <option>Class 5</option>
-                  <option>Class 6</option>
-                  <option>Class 7</option>
-                  <option>Class 8</option>
-                  <option>Class 9</option>
-                  <option>Class 10</option>
-                  <option>Class 11</option>
-                  <option>Class 12</option>
-                  <option>Dropper</option>
+                  {CLASS_LEVELS.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
                 </select>
               </div>
             </div>

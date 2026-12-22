@@ -4,10 +4,12 @@ const VALID_CLASSES = new Set<string>(QUESTION_BANK_CLASSES);
 
 /**
  * Extracts a Question Bank Class from a `course_batches.code` value (e.g.
- * "J-XI" → "XI", "BOOST-XII-E" → "XII", "XIII-V2" → "XIII"). Codes are
- * hyphen-separated; exactly one segment must match a known class for this to
- * be unambiguous. Codes with zero or multiple matching segments (e.g. "demo",
- * "DE-JEE", "TEST") return null rather than guessing.
+ * "CLAT-XI" → "XI", "CLATPG-PG" → "PG", "IPM-XIII" → "XIII", "CUET-XII-E" → "XII").
+ * Codes are hyphen-separated; exactly one segment must match a known class
+ * (QUESTION_BANK_CLASSES) for this to be unambiguous. Codes with zero or
+ * multiple matching segments (e.g. "demo", "CLAT", "XI-XII", "TEST") return
+ * null rather than guessing. Matching is per whole segment, so the "PG" inside
+ * the "CLATPG" prefix never counts.
  */
 export const parseClassFromBatchCode = (code: string | null | undefined): string | null => {
   if (!code) return null;

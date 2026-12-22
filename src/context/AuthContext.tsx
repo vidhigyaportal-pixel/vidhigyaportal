@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { clearKioskSession, isKioskSession } from "@/lib/cbtKiosk";
 import { useAppStore } from "@/store/useAppStore";
 import { useSingleDeviceLogin } from "@/hooks/useSingleDeviceLogin";
 import { SessionKickedModal } from "@/components/SessionKickedModal";
@@ -65,9 +66,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isStudent = role === "student";
 
   // Single-device login enforcement — claims the slot and signs out other devices.
-  // Admins, super_admins, and CBT kiosk students (@cbt.vidhigya.local) are exempt so
+  // Admins, super_admins, and CBT kiosk sessions (tab flagged by CbtLoginPage) are exempt so
   // they can be active on multiple devices / kiosks without being kicked mid-test.
-  const isCbtKioskUser = (session?.user?.email ?? "").endsWith("@cbt.vidhigya.local");
+  const isCbtKioskUser = !!session?.user && isKioskSession();
   const enforceSingleDevice = !(isAdmin || isSuperAdmin || isCbtKioskUser);
   const singleDevice = useSingleDeviceLogin(enforceSingleDevice ? session?.user?.id ?? null : null);
 
@@ -174,6 +175,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (event === "SIGNED_OUT") clearKioskSession();
       setSession(newSession);
       const newUserId = newSession?.user?.id ?? null;
 

@@ -3,7 +3,8 @@
 An education platform (Vite + React + TypeScript + Supabase) for **Vidhigya**: a public
 marketing site, a student learning app, and an admin back office (super-admin, admin,
 and centre-admin all operate within/around it). This document captures the shared
-language of the domain so changes stay consistent.
+language of the domain so changes stay consistent. Work status and the remaining
+roadmap live in `PROGRESS.md` — update it after every change.
 
 **Who Vidhigya is.** A test-prep institute founded in 2014 (head office: Indore, M.P.)
 for law (CLAT, AILET, CLAT PG / LLM — sub-brand *Vidhigya AfterCollege*), management
@@ -122,7 +123,7 @@ the source of truth for every "is this student in batch X" check (CBT targeting,
 result sheets, batch counts, SMS audiences). `profiles.batch_id` is **deprecated** but
 kept as the *primary* (classroom) batch; `trg_sync_primary_batch` mirrors it into
 `student_batches`, and a primary change moves only that one row, so single-batch
-writers (bulk-import, cbt-bulk-setup, center-create-student) never strip an additional
+writers (bulk-import, center-create-student) never strip an additional
 batch. The Students edit modal saves the full set through `manage-student`
 (`batch_ids`). Centre scoping of centreless students reads the primary batch.
 
@@ -208,9 +209,10 @@ toggle visible. Shared logic: `src/lib/centreOwnership.ts` (`resolveContentOwner
 **CBT passwords:** `admin-set-cbt-password` / `admin-bulk-cbt-passwords` verify the
 target student belongs to a centre the caller staffs (shared
 `supabase/functions/_shared/authz.ts` → `resolveCallerAccess()`), returning
-`forbidden_wrong_centre` per out-of-scope row. CBT kiosk accounts use synthetic
-`@cbt.vidhigya.local` emails (`cbt-bulk-setup`); `AuthContext` exempts them from
-single-device enforcement.
+`forbidden_wrong_centre` per out-of-scope row. CBT kiosk students are ordinary
+student accounts that sign in with roll number + password through `cbt-login`;
+`CbtLoginPage` flags the browser tab as a kiosk session (`src/lib/cbtKiosk.ts`), which
+exempts it from single-device enforcement and sends students to `/cbt/submitted`.
 
 **Enquiry routing:** `AdminEnquiriesPage` excludes `source='center_support'` so Centre
 Support tickets never double-appear; both pages have the admin/super_admin centre filter.

@@ -100,9 +100,9 @@ export const template = {
   displayName: 'Live class reminder',
   previewData: {
     studentName: 'Aanya',
-    classTitle: 'Rotational Motion — Problem Solving',
-    educatorName: 'Vikram Thapar',
-    subject: 'Physics',
+    classTitle: 'Legal Reasoning — Practice Session',
+    educatorName: 'Vidhigya Faculty',
+    subject: 'Legal Reasoning',
     startsAt: 'Today, 6:00 PM IST',
   },
 } satisfies TemplateEntry

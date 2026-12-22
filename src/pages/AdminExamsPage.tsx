@@ -5,6 +5,7 @@ import { LuGraduationCap as GraduationCap, LuPlus as Plus, LuPenLine as Edit3, L
 import { useExams, type Exam } from "@/hooks/useExams";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
+import { EXAM_PATTERNS, examPatternByCode } from "@/lib/examPattern";
 
 type EditDraft = Partial<Exam> & { name: string };
 
@@ -95,7 +96,11 @@ const AdminExamsPage = () => {
                 <tr key={e.id} className="border-t border-border">
                   <td className="px-3 py-2 text-muted-foreground">{e.sort_order}</td>
                   <td className="px-3 py-2 font-bold text-foreground">{e.name}</td>
-                  <td className="px-3 py-2 text-muted-foreground">{e.code || "—"}</td>
+                  <td className="px-3 py-2 text-muted-foreground">
+                    {e.code || "—"}
+                    {/* A code that matches a built-in pattern gives tests its default sections & marking. */}
+                    {e.code && !examPatternByCode(e.code) && <span className="ml-1 text-[10px] text-amber-600" title="No built-in exam pattern for this code">(no pattern)</span>}
+                  </td>
                   <td className="px-3 py-2 text-muted-foreground max-w-md truncate">{e.description || "—"}</td>
                   <td className="px-3 py-2">
                     {e.is_active
@@ -129,11 +134,14 @@ const AdminExamsPage = () => {
             </div>
 
             <Field label="Name *">
-              <input value={editing.name ?? ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="e.g. JEE (Main)" className="exam-input" />
+              <input value={editing.name ?? ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="e.g. CLAT" className="exam-input" />
             </Field>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Code">
-                <input value={editing.code ?? ""} onChange={(e) => setEditing({ ...editing, code: e.target.value })} placeholder="e.g. jee-main" className="exam-input" />
+                <input value={editing.code ?? ""} onChange={(e) => setEditing({ ...editing, code: e.target.value })} placeholder="e.g. clat" list="exam-pattern-codes" className="exam-input" />
+                <datalist id="exam-pattern-codes">
+                  {EXAM_PATTERNS.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
+                </datalist>
               </Field>
               <Field label="Sort Order">
                 <input type="number" value={editing.sort_order ?? 0} onChange={(e) => setEditing({ ...editing, sort_order: Number(e.target.value) })} className="exam-input" />

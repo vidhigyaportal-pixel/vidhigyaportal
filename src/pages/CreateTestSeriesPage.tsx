@@ -10,14 +10,17 @@ import { RichTextEditor } from "@/components/RichTextEditor";
 import { SERVICE_OPTIONS } from "@/pages/CourseDetailPage";
 import AspectRatioHint from "@/components/admin/AspectRatioHint";
 import TestSeriesImagesEditor from "@/components/admin/TestSeriesImagesEditor";
+import { STREAMS, STREAM_LABELS, subjectsForStream } from "@/lib/constants";
+import { EXAM_PATTERNS } from "@/lib/examPattern";
 
 const MODE_OPTIONS = ["Online", "Offline", "Hybrid"];
 const LANGUAGE_OPTIONS = ["English", "Hindi", "English / Hindi"];
-// Must match the filter chips on TestSeriesCatalogPage (matched on target_exam).
-const EXAM_OPTIONS = ["JEE (Main)", "JEE Advanced", "NEET", "Foundation", "Other"];
-// Series saved before the JEE split carry "IIT-JEE"; map them onto a current option.
-const normalizeExam = (v: string | null | undefined) =>
-  !v || v === "IIT-JEE" ? "JEE (Main)" : v;
+// `test_series.target_exam` stores the exam's display label (e.g. "CLAT", "IPMAT Indore").
+// TestSeriesCatalogPage's filter chips match on this value (catalog copy is Phase 3).
+const DEFAULT_EXAM = EXAM_PATTERNS[0].label;
+const OTHER_EXAM = "Other";
+const isKnownExam = (v: string) => v === OTHER_EXAM || EXAM_PATTERNS.some((p) => p.label === v);
+const normalizeExam = (v: string | null | undefined) => (v && v.trim() ? v : DEFAULT_EXAM);
 
 const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
@@ -35,7 +38,9 @@ const CreateTestSeriesPage = () => {
   const [shortDesc, setShortDesc] = useState("");
   const [description, setDescription] = useState("");
   const [descriptionHtml, setDescriptionHtml] = useState("");
-  const [exam, setExam] = useState("JEE (Main)");
+  const [exam, setExam] = useState(DEFAULT_EXAM);
+  // Subject suggestions follow the selected exam's stream (every subject for "Other"/legacy).
+  const examSubjects = subjectsForStream(EXAM_PATTERNS.find((p) => p.label === exam)?.stream ?? null);
   const [subject, setSubject] = useState("");
   const [subjectInput, setSubjectInput] = useState("");
   const [subjectsCovered, setSubjectsCovered] = useState<string[]>([]);
@@ -230,7 +235,7 @@ const CreateTestSeriesPage = () => {
         <h2 className="text-sm font-bold text-foreground">Basic Information</h2>
         <div>
           <label className="text-xs font-semibold text-foreground">Title</label>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" placeholder="e.g. JEE (Main) 2027 AIR Test Series" />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" placeholder="e.g. CLAT Full-Length Mock Series" />
         </div>
         <div>
           <label className="text-xs font-semibold text-foreground">Short Description</label>
@@ -240,12 +245,19 @@ const CreateTestSeriesPage = () => {
           <div>
             <label className="text-xs font-semibold text-foreground">Target Exam</label>
             <select value={exam} onChange={(e) => setExam(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none">
-              {EXAM_OPTIONS.map((x) => <option key={x}>{x}</option>)}
+              {STREAMS.map((s) => (
+                <optgroup key={s} label={STREAM_LABELS[s]}>
+                  {EXAM_PATTERNS.filter((p) => p.stream === s).map((p) => <option key={p.code} value={p.label}>{p.label}</option>)}
+                </optgroup>
+              ))}
+              <option value={OTHER_EXAM}>{OTHER_EXAM}</option>
+              {/* Legacy stored value (e.g. a pre-rebrand exam): keep it selectable as stored. */}
+              {!isKnownExam(exam) && <option value={exam}>{exam}</option>}
             </select>
           </div>
           <div>
             <label className="text-xs font-semibold text-foreground">Primary Subject</label>
-            <input value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none" placeholder="e.g. PCM / Biology" />
+            <input value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none" placeholder="e.g. Legal Reasoning" />
           </div>
         </div>
         <div>
@@ -273,8 +285,12 @@ const CreateTestSeriesPage = () => {
               }
             }}
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-            placeholder="e.g. Physics — press Enter"
+            placeholder="e.g. Legal Reasoning — press Enter"
+            list="test-series-subjects"
           />
+          <datalist id="test-series-subjects">
+            {examSubjects.filter((s) => !subjectsCovered.includes(s)).map((s) => <option key={s} value={s} />)}
+          </datalist>
         </div>
       </div>
 

@@ -351,16 +351,16 @@ BEGIN
   END IF;
 
   -- ---- books by the former brand's author: delete unless an order refers to
-  --      them (orders.item_id has no FK), in which case unpublish and scrub.
+  --      them (order_items.item_id has no FK), in which case unpublish and scrub.
   IF to_regclass('public.books') IS NOT NULL THEN
-    IF to_regclass('public.orders') IS NOT NULL THEN
+    IF to_regclass('public.order_items') IS NOT NULL THEN
       UPDATE public.books bk
       SET is_published = false,
           author = 'Unknown',
           slug = 'archived-book-' || left(bk.id::text, 8),
           description = pg_temp.vg_rebrand(bk.description)
       WHERE (bk.author ~* b OR bk.slug ~* b)
-        AND EXISTS (SELECT 1 FROM public.orders o WHERE o.item_type = 'book' AND o.item_id = bk.id);
+        AND EXISTS (SELECT 1 FROM public.order_items oi WHERE oi.item_type = 'book' AND oi.item_id = bk.id);
     END IF;
     DELETE FROM public.books WHERE author ~* b OR slug ~* b;
   END IF;

@@ -58,7 +58,8 @@ const MasterImportInstructions = ({ open, onClose }: Props) => {
           <section className="space-y-2">
             <h3 className="font-bold">Block layout (one per question)</h3>
             <pre className="rounded-lg border border-border bg-muted/40 p-3 text-[11px] leading-5 text-foreground overflow-x-auto">
-{`Topic: Kinematics            (optional — carries to next questions)
+{`Legal Reasoning              (optional subject header — applies until the next one)
+Topic: Law of Torts          (optional — carries to next questions)
 Type:  SCQ                   (SCQ | MCQ | Integer | Numerical | Match)
 
 1. Question stem text. Equations: $x^2$ inline or $$\\frac{a}{b}$$ display.
@@ -73,6 +74,7 @@ Answer: B
 Solution: Optional explanation (supports LaTeX and images).`}
             </pre>
             <p className="text-[11px] text-muted-foreground">Separate each question with a blank line. Re-number from <Code>1.</Code> if you like — the importer uses your numbers verbatim.</p>
+            <p className="text-[11px] text-muted-foreground">Subject headers are matched to the portal's sections, e.g. <Code>English Language</Code>, <Code>Current Affairs &amp; GK</Code>, <Code>Legal Reasoning</Code>, <Code>Logical Reasoning</Code>, <Code>Quantitative Techniques</Code>, <Code>Quantitative Aptitude</Code>, <Code>Verbal Ability</Code> (also <Code>SECTION A: Legal Reasoning</Code>, <Code>Part C – GK</Code>). Questions without a header use the subject picked in the import dialog.</p>
             <p className="text-[11px] text-muted-foreground">Class, Stream and Test Type aren't written in the .docx — pick them once for the whole file from the dropdowns in the import dialog, since one uploaded paper is almost always a single class/stream/test type.</p>
           </section>
 
@@ -121,15 +123,17 @@ Solution: Optional explanation (supports LaTeX and images).`}
 
           {/* Exam-paper format (auto-detected) */}
           <section className="space-y-2">
-            <h3 className="font-bold flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary" /> JEE exam-paper format (also auto-detected)</h3>
+            <h3 className="font-bold flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary" /> Exam-paper format (also auto-detected)</h3>
             <p className="text-xs text-muted-foreground">
-              Master import also reads real JEE Advanced / JEE (Main) papers as-is. Use section bracket
-              headers and standard JEE markers — no template required.
+              Master import also reads typeset mock papers (CLAT, AILET, IPMAT and similar) as-is: subject / section headers,
+              passage headers, <Code>Q.N</Code> numbering and <Code>Ans.</Code> / <Code>Sol.</Code> markers — no template required.
             </p>
             <pre className="rounded-lg border border-border bg-muted/40 p-3 text-[11px] leading-5 text-foreground overflow-x-auto">
-{`[SINGLE CORRECT CHOICE TYPE]      ← section header (also: MULTIPLE CORRECT, INTEGER, NUMERICAL, MATCH THE COLUMN, MATCHING LIST, PARAGRAPH, TRUE AND FALSE)
+{`SECTION C: Legal Reasoning        ← subject header (sets the subject of the questions below)
+Passage 1                          ← passage header (also: Comprehension 2, "Read the following passage…")
+The passage text, one or more paragraphs…
 
-Q.1 Question stem with LaTeX $x^2$, $$\\int_0^1 x\\,dx$$ and inline images.
+Q.1 Question stem with LaTeX $x^2$ and inline images.
 (A) Option A
 (B) Option B
 (C) Option C
@@ -141,7 +145,8 @@ Sol. Explanation paragraphs, equations and images continue here
             <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
               <li>Answer formats supported: <Code>Ans. (A)</Code>, <Code>Ans. (A, C)</Code>, <Code>Ans. 18</Code>, <Code>Ans. [25000]</Code>, <Code>Ans. (04.25)</Code>, <Code>Ans. (A) q (B) p, r (C) p, s (D) q, s</Code>.</li>
               <li><b>True and False</b> sections auto-generate the True / False options — answer <Code>(A)</Code> = True, <Code>(B)</Code> = False.</li>
-              <li><b>Paragraph</b> sections: the passage text between the section header and the first <Code>Q.N</Code> is automatically prepended to every question in that block.</li>
+              <li><b>Passages</b> (CLAT-style): the text between a <Code>Passage N</Code> / <Code>Comprehension</Code> / <Code>[PARAGRAPH TYPE]</Code> header and the next <Code>Q.N</Code> is prepended to every question until the next passage, subject or section header. Start each passage with its own header.</li>
+              <li><b>Question-type headers</b> also work: <Code>[SINGLE CORRECT CHOICE TYPE]</Code>, <Code>[MULTIPLE CORRECT CHOICE TYPE]</Code>, <Code>[INTEGER TYPE]</Code>, <Code>[NUMERICAL ANSWER TYPE]</Code> (e.g. IPMAT short-answer QA), <Code>MATCH THE COLUMN</Code>, <Code>TRUE AND FALSE</Code>.</li>
               <li><b>Match the Column / Matching List</b>: the importer reads any 2-column table that appears inside the section.</li>
               <li><b>Sol.</b>, <b>Sol:</b> or <b>Solution:</b> all work; everything until the next <Code>Q.N</Code> or section header is captured as the solution.</li>
             </ul>

@@ -18,7 +18,7 @@ type Props = {
 };
 
 /**
- * NTA/JEE CBT shapes:
+ * NTA-style CBT palette shapes:
  *  - answered           = green pentagon (point down)
  *  - not-answered       = red inverted pentagon (point up)
  *  - marked             = violet circle

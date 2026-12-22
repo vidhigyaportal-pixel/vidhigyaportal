@@ -3,6 +3,7 @@ import { LuArrowLeft as ArrowLeft, LuArrowRight as ArrowRight, LuFlag as Flag, L
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { isKioskSession } from "@/lib/cbtKiosk";
 import { useAuth } from "@/context/AuthContext";
 import MathRenderer from "@/components/MathRenderer";
 import PaletteShape, { type PaletteStatus } from "@/components/test/PaletteShape";
@@ -11,6 +12,7 @@ import MatchFollowing, { type MatchItem } from "@/components/test/MatchFollowing
 import ReportQuestionButton from "@/components/test/ReportQuestionButton";
 import TestImage from "@/components/test/TestImage";
 import { optionLabel, resolveOptionStyle } from "@/lib/optionLabel";
+import { sortSubjects } from "@/lib/tests/subjectOrder";
 import { getStudentAttemptGate, isAlreadyAttemptedError } from "@/lib/testAttemptGuard";
 
 type QuestionType =
@@ -848,15 +850,8 @@ const TestTakingPage = () => {
           cur.max += Number(q.max_marks ?? 0);
           bySubject.set(subj, cur);
         });
-        const SUBJECT_ORDER = ["Physics", "Chemistry", "Mathematics", "Maths", "Biology"];
-        const subjects = Array.from(bySubject.entries())
-          .map(([subject, v]) => ({ subject, ...v }))
-          .sort((a, b) => {
-            const ia = SUBJECT_ORDER.indexOf(a.subject);
-            const ib = SUBJECT_ORDER.indexOf(b.subject);
-            if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-            return a.subject.localeCompare(b.subject);
-          });
+        const subjects = sortSubjects(bySubject.keys(), test?.exam_pattern)
+          .map((subject) => ({ subject, ...bySubject.get(subject)! }));
         setSubmittedSubjects(subjects);
         setSubmittedTotal({
           score: subjects.reduce((s, x) => s + x.score, 0),
@@ -868,7 +863,7 @@ const TestTakingPage = () => {
       localStorage.removeItem(`attempt:${attemptId}:answers`);
       localStorage.removeItem(`attempt:${attemptId}:statuses`);
     } catch { /* ignore */ }
-    successTargetRef.current = user?.email?.endsWith("@cbt.vidhigya.local")
+    successTargetRef.current = isKioskSession()
       ? "/cbt/submitted"
       : `/tests/${slug}/result/${attemptId}`;
     // When blocked by window-switch we show a dedicated modal instead of success

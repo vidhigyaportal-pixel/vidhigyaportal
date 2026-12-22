@@ -3,6 +3,7 @@ import { LuArrowLeft as ArrowLeft, LuBookOpen as BookOpen, LuLoaderCircle as Loa
 import { useBookDetail } from "@/hooks/useBooks";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "sonner";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 
 const BookDetailPage = () => {
   const { slug } = useParams();
@@ -94,7 +95,7 @@ const BookDetailPage = () => {
             {book.description && (
               <div
                 className="prose prose-sm sm:prose-base mt-6 max-w-none text-muted-foreground [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1"
-                dangerouslySetInnerHTML={{ __html: book.description }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(book.description) }}
               />
             )}
 

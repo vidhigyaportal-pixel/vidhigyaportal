@@ -12,9 +12,10 @@ import { consumePendingEnrollment } from "@/lib/pendingEnrollment";
 import { startCashfreeCheckout } from "@/lib/cashfree";
 import { trackCompleteRegistrationOnce, trackInitiateCheckout } from "@/lib/metaPixel";
 import { INDIAN_STATES_AND_UTS } from "@/lib/indianStates";
+import { CLASS_LEVELS, STREAMS, STREAM_LABELS } from "@/lib/constants";
 
-const CLASSES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "Dropper"];
-const STREAMS = ["IIT-JEE", "NEET", "Pre Foundation"];
+// Values saved before the Vidhigya taxonomy (e.g. "11", "IIT-JEE") count as unset so the student re-picks.
+const knownOr = (v: string | null | undefined, allowed: readonly string[]) => (v && allowed.includes(v) ? v : "");
 
 const phoneRegex = /^[0-9+\-\s()]{7,20}$/;
 
@@ -28,8 +29,8 @@ const schema = z.object({
     if (Number.isNaN(d.getTime())) return false;
     return d < new Date();
   }, "Enter a valid date of birth"),
-  class_level: z.string().min(1, "Select your class"),
-  target_exam: z.string().min(1, "Select your stream"),
+  class_level: z.string().refine((v) => (CLASS_LEVELS as readonly string[]).includes(v), "Select your class"),
+  target_exam: z.string().refine((v) => (STREAMS as readonly string[]).includes(v), "Select your stream"),
   city: z.string().trim().min(2, "Enter your city").max(100),
   state: z.string().min(1, "Select your state"),
 });
@@ -118,8 +119,8 @@ const ProfileCompletionDialog = () => {
           parent_phone: p?.parent_phone ?? "",
           father_name: p?.father_name ?? "",
           dob: p?.dob ?? "",
-          class_level: p?.class_level ?? "",
-          target_exam: p?.target_exam ?? "",
+          class_level: knownOr(p?.class_level, CLASS_LEVELS),
+          target_exam: knownOr(p?.target_exam, STREAMS),
           city: p?.city ?? "",
           state: p?.state ?? "",
         });
@@ -198,8 +199,8 @@ const ProfileCompletionDialog = () => {
             />
             {errors.dob && <p className="mt-0.5 text-[10px] text-destructive">{errors.dob}</p>}
           </div>
-          <Select label="Class" value={form.class_level} options={CLASSES} onChange={(v) => setForm({ ...form, class_level: v })} error={errors.class_level} />
-          <Select label="Stream" value={form.target_exam} options={STREAMS} onChange={(v) => setForm({ ...form, target_exam: v })} error={errors.target_exam} />
+          <Select label="Class" value={form.class_level} options={CLASS_LEVELS} onChange={(v) => setForm({ ...form, class_level: v })} error={errors.class_level} />
+          <Select label="Stream" value={form.target_exam} options={STREAMS} labels={STREAM_LABELS} onChange={(v) => setForm({ ...form, target_exam: v })} error={errors.target_exam} />
           <div>
             <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">City</label>
             <CityAutocompleteInput
@@ -243,8 +244,8 @@ const Field = ({
 );
 
 const Select = ({
-  label, value, options, onChange, error,
-}: { label: string; value: string; options: string[]; onChange: (v: string) => void; error?: string }) => (
+  label, value, options, labels, onChange, error,
+}: { label: string; value: string; options: readonly string[]; labels?: Record<string, string>; onChange: (v: string) => void; error?: string }) => (
   <div>
     <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{label}</label>
     <select
@@ -253,7 +254,7 @@ const Select = ({
       className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
     >
       <option value="">Select...</option>
-      {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      {options.map((o) => <option key={o} value={o}>{labels?.[o] ?? o}</option>)}
     </select>
     {error && <p className="mt-0.5 text-[10px] text-destructive">{error}</p>}
   </div>

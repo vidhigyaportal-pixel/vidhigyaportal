@@ -6,6 +6,7 @@ import { calcPercent } from "@/lib/progress";
 import MathRenderer from "@/components/MathRenderer";
 import MatchFollowing, { type MatchItem } from "@/components/test/MatchFollowing";
 import { optionLabel, resolveOptionStyle, type OptionLabelStyle } from "@/lib/optionLabel";
+import { examPatternByCode } from "@/lib/examPattern";
 
 const slugifySubject = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "general";
@@ -97,6 +98,8 @@ const TestSubjectBreakdownPage = () => {
   const [subjectName, setSubjectName] = useState<string>(subject ?? "");
   const [testName, setTestName] = useState<string>("");
   const [optStyle, setOptStyle] = useState<OptionLabelStyle>("alpha");
+  // Fallback marking for a question row without marks: the test's exam pattern, else +1 / 0.
+  const [fallbackMarks, setFallbackMarks] = useState({ correct: 1, wrong: 0 });
 
   useEffect(() => {
     if (!attemptId || !subject) return;
@@ -123,6 +126,8 @@ const TestSubjectBreakdownPage = () => {
         supabase.from("tests").select("option_label_style, exam_pattern").eq("id", att.test_id).maybeSingle(),
       ]);
       setOptStyle(resolveOptionStyle(testRes.data as any));
+      const pat = examPatternByCode((testRes.data as { exam_pattern?: string | null } | null)?.exam_pattern);
+      setFallbackMarks({ correct: pat?.marksCorrect ?? 1, wrong: pat?.marksWrong ?? 0 });
       if (cancelled) return;
       const ansMap = new Map<string, { correct_answer: any; explanation: string | null }>(
         ((ansRes.data ?? []) as any[]).map((a) => [a.id, { correct_answer: a.correct_answer, explanation: a.explanation }]),
@@ -168,14 +173,14 @@ const TestSubjectBreakdownPage = () => {
       const cm = q.correct_answer as Record<string, string>;
       const ans = sel as Record<string, string>;
       const allCorrect = Object.keys(cm).every((k) => ans[k] === cm[k]);
-      if (allCorrect) { correct += 1; score += Number(q.marks_correct ?? 4); }
-      else { wrong += 1; score += Number(q.marks_wrong ?? -1); }
+      if (allCorrect) { correct += 1; score += Number(q.marks_correct ?? fallbackMarks.correct); }
+      else { wrong += 1; score += Number(q.marks_wrong ?? fallbackMarks.wrong); }
     } else if (isAnswerCorrect(sel, q.correct_answer, q.question_type)) {
       correct += 1;
-      score += Number(q.marks_correct ?? 4);
+      score += Number(q.marks_correct ?? fallbackMarks.correct);
     } else {
       wrong += 1;
-      score += Number(q.marks_wrong ?? -1);
+      score += Number(q.marks_wrong ?? fallbackMarks.wrong);
     }
   });
   const acc = calcPercent(correct, correct + wrong);

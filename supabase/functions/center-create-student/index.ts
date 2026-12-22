@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     let roll_number = body?.roll_number ? String(body.roll_number).trim() : null;
 
     // Auto-assign a roll number for franchise centres when none is provided.
-    // HQ (Kota) keeps manual rolls (assign_roll_number returns NULL for HQ).
+    // HQ keeps manual rolls (assign_roll_number returns NULL for HQ).
     if (!roll_number) {
       const { data: gen } = await admin.rpc("assign_roll_number", { _centre_id: centre_id });
       if (gen) roll_number = gen as string;

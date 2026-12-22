@@ -332,7 +332,7 @@ const AdminCentersPage = () => {
     { key: "state", label: "State", required: true, example: "Rajasthan" },
     { key: "region", label: "Region", example: "North" },
     { key: "address", label: "Address", example: "Tulsi Tower, Indore" },
-    { key: "phone", label: "Phone", example: "+91 7442436001" },
+    { key: "phone", label: "Phone", example: "+91 90000 00000" },
     { key: "email", label: "Email", example: "indore@vidhigya.in" },
     { key: "established", label: "Established", parse: (v) => Number(v), example: "1991" },
     { key: "theme", label: "Theme", example: "metro" },

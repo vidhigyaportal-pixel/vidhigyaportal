@@ -7,6 +7,8 @@ import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
+import { SUBJECTS } from "@/lib/constants";
+import { useExams } from "@/hooks/useExams";
 
 type AdminLive = {
   id: string;
@@ -91,6 +93,7 @@ const toLocalInput = (iso: string) => {
 };
 
 const AdminLiveClassesPage = () => {
+  const { examNames } = useExams();
   const { confirm, ConfirmDialog } = useConfirm();
   const [classes, setClasses] = useState<AdminLive[]>([]);
   const [educators, setEducators] = useState<Educator[]>([]);
@@ -668,8 +671,12 @@ const AdminLiveClassesPage = () => {
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                     className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-                    placeholder="Physics"
+                    placeholder="Legal Reasoning"
+                    list="live-class-subjects"
                   />
+                  <datalist id="live-class-subjects">
+                    {SUBJECTS.map((s) => <option key={s} value={s} />)}
+                  </datalist>
                 </div>
               </div>
 
@@ -705,8 +712,12 @@ const AdminLiveClassesPage = () => {
                     value={form.target_exam}
                     onChange={(e) => setForm({ ...form, target_exam: e.target.value })}
                     className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-                    placeholder="JEE (Main)"
+                    placeholder="CLAT"
+                    list="live-class-exams"
                   />
+                  <datalist id="live-class-exams">
+                    {examNames.map((x) => <option key={x} value={x} />)}
+                  </datalist>
                 </div>
                 <div>
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Meeting URL</label>
@@ -789,7 +800,7 @@ const AdminLiveClassesPage = () => {
               autoFocus
               value={templateName}
               onChange={(e) => setTemplateName(e.target.value)}
-              placeholder="e.g. Weekly Physics Doubt Class"
+              placeholder="e.g. Weekly Legal Reasoning Doubt Class"
               className="mt-3 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
             />
             <div className="mt-4 flex gap-2">

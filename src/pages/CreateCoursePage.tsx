@@ -10,28 +10,19 @@ import { RichTextEditor } from "@/components/RichTextEditor";
 import { SERVICE_OPTIONS } from "@/pages/CourseDetailPage";
 import { LuX as X } from "react-icons/lu";
 import AspectRatioHint from "@/components/admin/AspectRatioHint";
+import { CLASS_LEVELS, subjectsForStream } from "@/lib/constants";
+import { EXAM_PATTERNS, streamFromExamPattern } from "@/lib/examPattern";
+import { useExams } from "@/hooks/useExams";
 
-const EDUCATION_LEVELS = [
-  "Class 1",
-  "Class 2",
-  "Class 3",
-  "Class 4",
-  "Class 5",
-  "Class 6",
-  "Class 7",
-  "Class 8",
-  "Class 9",
-  "Class 10",
-  "Class 11",
-  "Class 12",
-  "Class 9th–10th",
-  "Class 11th–12th",
-  "Droppers",
-];
+// Who the course is for; values match the admission class levels used across the portal.
+const DEFAULT_EDUCATION_LEVEL = "Class 11–12";
+const EDUCATION_LEVELS: string[] = [...CLASS_LEVELS, DEFAULT_EDUCATION_LEVEL];
 const DURATION_OPTIONS = ["6 Months", "1 Year", "2 Years", "Up to 12 Months", "Up to 24 Months"];
 const MODE_OPTIONS = ["Online", "Offline", "Hybrid", "Residential"];
 const LANGUAGE_OPTIONS = ["English", "Hindi", "English / Hindi"];
-const EXAM_OPTIONS = ["JEE", "NEET", "Foundation"];
+/** Keeps a stored value (e.g. a legacy "JEE") selectable when editing so saving doesn't silently change it. */
+const withCurrent = (options: readonly string[], current: string) =>
+  current && !options.includes(current) ? [...options, current] : [...options];
 
 
 const slugify = (s: string) =>
@@ -58,7 +49,8 @@ const CreateCoursePage = () => {
   const [shortDesc, setShortDesc] = useState("");
   const [description, setDescription] = useState("");
   const [descriptionHtml, setDescriptionHtml] = useState("");
-  const [exam, setExam] = useState("JEE");
+  const { exams: examRows, examNames } = useExams();
+  const [exam, setExam] = useState(EXAM_PATTERNS[0].label);
   const [educatorName, setEducatorName] = useState("");
   const [subjectInput, setSubjectInput] = useState("");
   const [price, setPrice] = useState<number>(0);
@@ -74,11 +66,17 @@ const CreateCoursePage = () => {
   const [learnInput, setLearnInput] = useState("");
   const [reqItems, setReqItems] = useState<string[]>([]);
   const [reqInput, setReqInput] = useState("");
-  const [educationLevel, setEducationLevel] = useState<string>("Class 11th–12th");
+  const [educationLevel, setEducationLevel] = useState<string>(DEFAULT_EDUCATION_LEVEL);
   const [durationLabel, setDurationLabel] = useState<string>("1 Year");
   const [modeValue, setModeValue] = useState<string>(isCenterAdmin ? "Offline" : "Online");
   const [language, setLanguage] = useState<string>("English / Hindi");
   const [subjectsCovered, setSubjectsCovered] = useState<string[]>([]);
+  // Section chips for the chosen exam's stream (exams.code → pattern stream, or a pattern label match).
+  const examStream =
+    streamFromExamPattern(examRows.find((e) => e.name === exam)?.code) ??
+    EXAM_PATTERNS.find((p) => p.label === exam)?.stream ??
+    null;
+  const suggestedSubjects = examStream ? subjectsForStream(examStream).filter((s) => !subjectsCovered.includes(s)) : [];
   const [includedServices, setIncludedServices] = useState<string[]>([]);
   const [endDate, setEndDate] = useState<string>("");       // course validity end date (access revoked after)
   // Franchise centres can only ever create centre-local, offline courses —
@@ -116,12 +114,12 @@ const CreateCoursePage = () => {
       setShortDesc((c.short_description as string | null) ?? "");
       setDescription(course.description ?? "");
       setDescriptionHtml((c.description_html as string | null) ?? "");
-      setExam(course.target_exam ?? "JEE");
+      setExam(course.target_exam ?? EXAM_PATTERNS[0].label);
       setEducatorName(course.educator_name ?? "");
       setPrice(Number(course.price ?? 0));
       setOriginalPrice(Number(course.original_price ?? 0));
       setExistingThumbnail(course.thumbnail_url ?? null);
-      setEducationLevel((c.education_level as string | null) ?? "Class 11th–12th");
+      setEducationLevel((c.education_level as string | null) ?? DEFAULT_EDUCATION_LEVEL);
       setDurationLabel((c.duration_label as string | null) ?? "1 Year");
       setModeValue((c.mode as string | null) ?? "Online");
       setLanguage((c.language as string | null) ?? "English / Hindi");
@@ -339,7 +337,7 @@ const CreateCoursePage = () => {
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-            placeholder="e.g. JEE Physics Booster 2027"
+            placeholder="e.g. CLAT Target — 1 Year Classroom Program"
           />
         </div>
         <div>
@@ -348,14 +346,14 @@ const CreateCoursePage = () => {
             value={shortDesc}
             onChange={(e) => setShortDesc(e.target.value)}
             className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none"
-            placeholder="Shown below the course name (e.g. Online course for Class XII PCM students)"
+            placeholder="Shown below the course name (e.g. Classroom program for Class 12 CLAT aspirants)"
             rows={3}
           />
         </div>
         <div>
           <label className="text-xs font-semibold text-foreground">Exam</label>
           <select value={exam} onChange={(e) => setExam(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none">
-            {EXAM_OPTIONS.map((x) => <option key={x}>{x}</option>)}
+            {withCurrent(examNames, exam).map((x) => <option key={x}>{x}</option>)}
           </select>
         </div>
         <div>
@@ -392,8 +390,23 @@ const CreateCoursePage = () => {
               }
             }}
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-            placeholder="e.g. Physics — press Enter"
+            placeholder="e.g. Legal Reasoning — press Enter"
           />
+          {suggestedSubjects.length > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-muted-foreground">Sections for {exam}:</span>
+              {suggestedSubjects.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSubjectsCovered([...subjectsCovered, s])}
+                  className="rounded-full border border-dashed border-border px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground hover:border-primary hover:text-primary"
+                >
+                  + {s}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -404,7 +417,7 @@ const CreateCoursePage = () => {
           <div>
             <label className="text-xs font-semibold text-foreground">Education Level</label>
             <select value={educationLevel} onChange={(e) => setEducationLevel(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none">
-              {EDUCATION_LEVELS.map((x) => <option key={x}>{x}</option>)}
+              {withCurrent(EDUCATION_LEVELS, educationLevel).map((x) => <option key={x}>{x}</option>)}
             </select>
           </div>
           <div>
