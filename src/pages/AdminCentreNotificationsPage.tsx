@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Megaphone, Send, Trash2, Loader2, AlertTriangle, Info, Flame, ChevronDown, Building2 } from "lucide-react";
+import { LuMegaphone as Megaphone, LuSend as Send, LuTrash2 as Trash2, LuLoaderCircle as Loader2, LuTriangleAlert as AlertTriangle, LuInfo as Info, LuFlame as Flame, LuChevronDown as ChevronDown, LuBuilding2 as Building2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useCentreNotifications, type CentreNotification } from "@/hooks/useCentreNotifications";
@@ -18,7 +18,7 @@ const PRIORITIES: { value: CentreNotification["priority"]; label: string }[] = [
 
 const priorityBadge = (p: CentreNotification["priority"]) => {
   if (p === "urgent") return "bg-destructive/10 text-destructive";
-  if (p === "important") return "bg-bansal-orange/10 text-bansal-orange";
+  if (p === "important") return "bg-vidhigya-orange/10 text-vidhigya-orange";
   return "bg-muted text-muted-foreground";
 };
 

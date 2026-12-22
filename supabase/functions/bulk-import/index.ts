@@ -473,7 +473,7 @@ Deno.serve(async (req) => {
           if (effectiveRoll) payload.roll_number = effectiveRoll;
           if (trimOrNull(r.city)) payload.city = trimOrNull(r.city);
           if (status) payload.student_status = status;
-          payload.is_bansal_offline_student = true;
+          payload.is_offline_student = true;
           payload.onboarding_completed = true;
 
           let resolvedUid: string | null = null;
@@ -511,8 +511,8 @@ Deno.serve(async (req) => {
             const emailSeed = effectiveRoll
               ? `roll-${effectiveRoll}`
               : `phone-${phone}`;
-            const email = `${emailSeed}@bansal.ac.in`.toLowerCase().replace(/[^a-z0-9@.\-]/g, "");
-            const password = `Bansal@${Math.random().toString(36).slice(2, 10)}`;
+            const email = `${emailSeed}@students.vidhigya.local`.toLowerCase().replace(/[^a-z0-9@.\-]/g, "");
+            const password = `Vidhigya@${Math.random().toString(36).slice(2, 10)}`;
 
             let newUid: string | null = null;
             const { data: created, error: cErr } = await withAuthRetry(() =>

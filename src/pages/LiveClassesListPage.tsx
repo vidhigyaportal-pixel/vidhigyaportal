@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Video, Calendar, Clock, Users, Play, Loader2 } from "lucide-react";
+import { LuVideo as Video, LuCalendar as Calendar, LuClock as Clock, LuUsers as Users, LuPlay as Play, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { useLiveClasses } from "@/hooks/useLiveClasses";
 import LiveBadge from "@/components/LiveBadge";

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Play, Pause, Loader2, Lock, CheckCircle2, ChevronDown } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuPlay as Play, LuPause as Pause, LuLoaderCircle as Loader2, LuLock as Lock, LuCircleCheck as CheckCircle2, LuChevronDown as ChevronDown } from "react-icons/lu";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";

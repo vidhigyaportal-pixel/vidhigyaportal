@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight } from "react-icons/lu";
 import { TABLE_PAGE_SIZE_ALL, TABLE_PAGE_SIZE_OPTIONS } from "@/lib/tablePageSize";
 
 export { TABLE_PAGE_SIZE_ALL, TABLE_PAGE_SIZE_OPTIONS };

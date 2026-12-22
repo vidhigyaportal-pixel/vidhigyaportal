@@ -48,8 +48,8 @@ interface AppState {
   clearCart: () => void;
 }
 
-const USER_CACHE_KEY = 'bansal-user-cache';
-const CART_CACHE_KEY = 'bansal-cart-v1';
+const USER_CACHE_KEY = 'vidhigya-user-cache';
+const CART_CACHE_KEY = 'vidhigya-cart-v1';
 
 const loadCachedUser = (): AppUser | null => {
   if (typeof window === 'undefined') return null;

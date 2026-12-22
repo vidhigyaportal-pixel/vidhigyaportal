@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Copy, KeyRound, Loader2, Pencil, Plus, Save, Trash2, Upload, X, Users, FileSpreadsheet } from "lucide-react";
+import { LuBuilding2 as Building2, LuCopy as Copy, LuKeyRound as KeyRound, LuLoaderCircle as Loader2, LuPencil as Pencil, LuPlus as Plus, LuSave as Save, LuTrash2 as Trash2, LuUpload as Upload, LuX as X, LuUsers as Users, LuFileSpreadsheet as FileSpreadsheet } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { toast } from "sonner";
@@ -112,7 +112,7 @@ const AdminCentersPage = () => {
       .limit(500);
     if (error) toast.error(error.message);
     const list = (data ?? []) as Center[];
-    // Alphabetical by city with pinned (incl. HQ / Kota) first
+    // Alphabetical by city with pinned (incl. HQ) first
     list.sort((a, b) => {
       const aPin = (a as any).is_pinned || a.is_hq || a.city.toLowerCase() === "kota" ? 0 : 1;
       const bPin = (b as any).is_pinned || b.is_hq || b.city.toLowerCase() === "kota" ? 0 : 1;
@@ -315,7 +315,7 @@ const AdminCentersPage = () => {
   };
 
   const resetLogin = async (email: string, centreId: string) => {
-    const tempPw = `Bansal@${Math.random().toString(36).slice(2, 8)}${Math.floor(Math.random() * 90 + 10)}`;
+    const tempPw = `Vidhigya@${Math.random().toString(36).slice(2, 8)}${Math.floor(Math.random() * 90 + 10)}`;
     const { data, error } = await supabase.functions.invoke("admin-create-center-user", {
       body: { action: "reset_password", email, password: tempPw, centre_id: centreId },
     });
@@ -327,13 +327,13 @@ const AdminCentersPage = () => {
 
   const parseBool = (v: string) => /^(true|yes|y|1)$/i.test(v.trim());
   const csvFields: CsvField[] = [
-    { key: "city", label: "City", required: true, example: "Kota" },
+    { key: "city", label: "City", required: true, example: "Indore" },
     { key: "area", label: "Area", example: "Rajeev Gandhi Nagar" },
     { key: "state", label: "State", required: true, example: "Rajasthan" },
     { key: "region", label: "Region", example: "North" },
-    { key: "address", label: "Address", example: "Gaurav Tower, Kota" },
+    { key: "address", label: "Address", example: "Tulsi Tower, Indore" },
     { key: "phone", label: "Phone", example: "+91 7442436001" },
-    { key: "email", label: "Email", example: "kota@bansal.com" },
+    { key: "email", label: "Email", example: "indore@vidhigya.in" },
     { key: "established", label: "Established", parse: (v) => Number(v), example: "1991" },
     { key: "theme", label: "Theme", example: "metro" },
     { key: "image_url", label: "Image URL", example: "" },
@@ -413,7 +413,7 @@ const AdminCentersPage = () => {
 
         {/* Centre-level details */}
         <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4">
-          <p className="mb-3 text-sm font-bold text-bansal-black">Centre details (shown on detail page)</p>
+          <p className="mb-3 text-sm font-bold text-vidhigya-ink">Centre details (shown on detail page)</p>
           <div className="grid gap-3 md:grid-cols-3">
             <input
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
@@ -469,8 +469,8 @@ const AdminCentersPage = () => {
                     }
                     className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                       active
-                        ? "border-bansal-blue bg-bansal-blue text-white"
-                        : "border-border bg-background text-muted-foreground hover:border-bansal-blue/40"
+                        ? "border-vidhigya-purple bg-vidhigya-purple text-white"
+                        : "border-border bg-background text-muted-foreground hover:border-vidhigya-purple/40"
                     }`}
                   >
                     {f}
@@ -502,7 +502,7 @@ const AdminCentersPage = () => {
                   .map((f) => (
                     <span
                       key={f}
-                      className="inline-flex items-center gap-1 rounded-full bg-bansal-blue/10 px-3 py-1 text-xs font-semibold text-bansal-blue"
+                      className="inline-flex items-center gap-1 rounded-full bg-vidhigya-purple/10 px-3 py-1 text-xs font-semibold text-vidhigya-purple"
                     >
                       {f}
                       <button
@@ -513,7 +513,7 @@ const AdminCentersPage = () => {
                             facilities: ((form.facilities as string[]) ?? []).filter((x) => x !== f),
                           })
                         }
-                        className="text-bansal-blue/60 hover:text-bansal-blue"
+                        className="text-vidhigya-purple/60 hover:text-vidhigya-purple"
                       >
                         ×
                       </button>

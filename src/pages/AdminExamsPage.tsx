@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { GraduationCap, Plus, Edit3, Trash2, Loader2, Eye, EyeOff, X } from "lucide-react";
+import { LuGraduationCap as GraduationCap, LuPlus as Plus, LuPenLine as Edit3, LuTrash2 as Trash2, LuLoaderCircle as Loader2, LuEye as Eye, LuEyeOff as EyeOff, LuX as X } from "react-icons/lu";
 import { useExams, type Exam } from "@/hooks/useExams";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";

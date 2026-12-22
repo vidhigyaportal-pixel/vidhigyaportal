@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { onlyPublishedAttempts } from "@/lib/publishedAttempts";
-import { Target, Trophy, ClipboardCheck, BookOpen, Inbox, LineChart as LineChartIcon, BarChart3, Filter } from "lucide-react";
+import { LuTarget as Target, LuTrophy as Trophy, LuClipboardCheck as ClipboardCheck, LuBookOpen as BookOpen, LuInbox as Inbox, LuChartLine as LineChartIcon, LuChartColumn as BarChart3, LuFilter as Filter } from "react-icons/lu";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";

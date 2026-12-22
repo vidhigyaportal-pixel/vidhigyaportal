@@ -199,7 +199,7 @@ WITH CHECK (
   AND NOT (centre_id IS DISTINCT FROM (SELECT f.centre_id FROM public.get_profile_lock_fields(profiles.user_id) f))
   AND NOT (school_id IS DISTINCT FROM (SELECT f.school_id FROM public.get_profile_lock_fields(profiles.user_id) f))
   AND NOT (roll_number IS DISTINCT FROM (SELECT f.roll_number FROM public.get_profile_lock_fields(profiles.user_id) f))
-  AND NOT (is_bansal_offline_student IS DISTINCT FROM (SELECT f.is_bansal_offline_student FROM public.get_profile_lock_fields(profiles.user_id) f))
+  AND NOT (is_offline_student IS DISTINCT FROM (SELECT f.is_offline_student FROM public.get_profile_lock_fields(profiles.user_id) f))
 );
 
 CREATE OR REPLACE FUNCTION public.centre_update_student_batch(_user_id uuid, _batch_id uuid)

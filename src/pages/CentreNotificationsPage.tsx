@@ -1,4 +1,4 @@
-import { Bell, AlertTriangle, Info, Flame } from "lucide-react";
+import { LuBell as Bell, LuTriangleAlert as AlertTriangle, LuInfo as Info, LuFlame as Flame } from "react-icons/lu";
 import { useCentreNotifications, type CentreNotification } from "@/hooks/useCentreNotifications";
 
 // Centre admin's read-only view of the super admin's broadcast feed.
@@ -7,7 +7,7 @@ import { useCentreNotifications, type CentreNotification } from "@/hooks/useCent
 
 const priorityBadge = (p: CentreNotification["priority"]) => {
   if (p === "urgent") return "bg-destructive/10 text-destructive";
-  if (p === "important") return "bg-bansal-orange/10 text-bansal-orange";
+  if (p === "important") return "bg-vidhigya-orange/10 text-vidhigya-orange";
   return "bg-muted text-muted-foreground";
 };
 

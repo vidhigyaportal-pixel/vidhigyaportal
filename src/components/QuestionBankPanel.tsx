@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Search, Plus, Edit2, Trash2, GripVertical, BookMarked, Upload, FileText, ArrowUp, ArrowDown, ArrowUpDown, X, Download, Check, CheckSquare } from "lucide-react";
+import { LuSearch as Search, LuPlus as Plus, LuPen as Edit2, LuTrash2 as Trash2, LuGripVertical as GripVertical, LuBookMarked as BookMarked, LuUpload as Upload, LuFileText as FileText, LuArrowUp as ArrowUp, LuArrowDown as ArrowDown, LuArrowUpDown as ArrowUpDown, LuX as X, LuDownload as Download, LuCheck as Check, LuSquareCheckBig as CheckSquare } from "react-icons/lu";
 import { useDraggable } from "@dnd-kit/core";
 import { useQuestionBank, type BankQuestion } from "@/hooks/useQuestionBank";
 import QuestionEditorDialog from "./QuestionEditorDialog";

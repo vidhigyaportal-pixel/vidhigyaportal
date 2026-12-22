@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { Inbox, Search, Loader2, Download, Archive, Trash2, CheckCircle2, CreditCard, Clock, AlertCircle } from "lucide-react";
+import { LuInbox as Inbox, LuSearch as Search, LuLoaderCircle as Loader2, LuDownload as Download, LuArchive as Archive, LuTrash2 as Trash2, LuCircleCheck as CheckCircle2, LuCreditCard as CreditCard, LuClock as Clock, LuCircleAlert as AlertCircle } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useAuth } from "@/context/AuthContext";

@@ -47,7 +47,7 @@ VALUES (
   'default',
   jsonb_build_object(
     'banner_url', '',
-    'title', 'Bansal Crash Course 2026',
+    'title', 'Vidhigya Crash Course 2026',
     'subtitle', 'Crack JEE / NEET with India''s most trusted classroom legacy.',
     'start_date', 'Starts 1 July 2026',
     'seats_left', 50,
@@ -56,7 +56,7 @@ VALUES (
     'early_bird_enabled', false,
     'cta_label', 'Register Now'
   ),
-  'A focused, exam-oriented program designed by Bansal''s most experienced faculty to maximise your score in the shortest time.',
+  'A focused, exam-oriented program designed by Vidhigya''s most experienced faculty to maximise your score in the shortest time.',
   '[
     {"icon":"Zap","title":"Top Faculty","text":"Learn from the same teachers who have shaped IIT toppers for decades."},
     {"icon":"Target","title":"Exam-Focused","text":"Every lecture, DPP and test mirrors the latest JEE / NEET pattern."},
@@ -79,8 +79,8 @@ VALUES (
   jsonb_build_object(
     'phone', '+91 90000 00000',
     'whatsapp', '+91 90000 00000',
-    'email', 'admissions@bansalclasses.com',
-    'address', 'Bansal Classes, Kota, Rajasthan'
+    'email', 'info@vidhigya.in',
+    'address', 'Vidhigya, Indore (M.P.)'
   ),
   jsonb_build_object(
     'show_city', true,

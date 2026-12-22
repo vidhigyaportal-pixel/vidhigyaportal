@@ -3,10 +3,8 @@
 ALTER TABLE public.leadership_profiles
   ADD COLUMN IF NOT EXISTS honorific TEXT DEFAULT '';
 
-UPDATE public.leadership_profiles SET honorific = 'Sir'
-  WHERE slug IN ('vk-bansal','sameer-bansal') AND COALESCE(honorific,'') = '';
-UPDATE public.leadership_profiles SET honorific = 'Ma''am'
-  WHERE slug IN ('neelam-bansal','mahima-bansal') AND COALESCE(honorific,'') = '';
+-- Honorifics for the seeded founders are left blank; admins set them in the
+-- leadership editor.
 
 -- 2) Built-In Advantages
 CREATE TABLE IF NOT EXISTS public.landing_advantages (

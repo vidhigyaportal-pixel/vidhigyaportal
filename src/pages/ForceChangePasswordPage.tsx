@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Flame, Lock, Loader2, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { LuFlame as Flame, LuLock as Lock, LuLoaderCircle as Loader2, LuEye as Eye, LuEyeOff as EyeOff, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 

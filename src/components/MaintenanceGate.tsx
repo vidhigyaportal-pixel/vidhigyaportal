@@ -1,5 +1,5 @@
 import { useLocation } from "react-router-dom";
-import { Wrench } from "lucide-react";
+import { LuWrench as Wrench } from "react-icons/lu";
 import { useAuth } from "@/context/AuthContext";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 

@@ -1,4 +1,4 @@
-import { Settings, Globe, Loader2, Save, Phone, Mail, MessageCircle, Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
+import { LuSettings as Settings, LuGlobe as Globe, LuLoaderCircle as Loader2, LuSave as Save, LuPhone as Phone, LuMail as Mail, LuMessageCircle as MessageCircle, LuPlus as Plus, LuTrash2 as Trash2, LuArrowUp as ArrowUp, LuArrowDown as ArrowDown } from "react-icons/lu";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
@@ -349,7 +349,7 @@ const AdminSettingsPage = () => {
               {franchise.map((c) => (
                 <div key={c.id} className={`rounded-lg border border-border p-3 flex items-center gap-2 flex-wrap ${!c.is_active ? "opacity-50" : ""}`}>
                   {([
-                    ["region", "Region (e.g. Kota H.O.)", "min-w-[150px]"],
+                    ["region", "Region (e.g. Indore H.O.)", "min-w-[150px]"],
                     ["name", "Name", "min-w-[140px]"],
                     ["role", "Designation", "min-w-[130px]"],
                     ["phone", "10-digit phone", "min-w-[120px]"],

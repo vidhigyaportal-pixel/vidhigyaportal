@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Save, Loader2, Upload, Megaphone, Calendar } from "lucide-react";
+import { LuPlus as Plus, LuTrash2 as Trash2, LuSave as Save, LuLoaderCircle as Loader2, LuUpload as Upload, LuMegaphone as Megaphone, LuCalendar as Calendar } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useCenterAdmin } from "@/hooks/useCenterAdmin";
 import { toast } from "sonner";

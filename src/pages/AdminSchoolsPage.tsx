@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { toast } from "sonner";
 import { copyToClipboard } from "@/lib/clipboard";
-import { School, Plus, Edit3, Trash2, Loader2, X, Upload, Users, ChevronRight, Copy, Download, FileText } from "lucide-react";
+import { LuSchool as School, LuPlus as Plus, LuPenLine as Edit3, LuTrash2 as Trash2, LuLoaderCircle as Loader2, LuX as X, LuUpload as Upload, LuUsers as Users, LuChevronRight as ChevronRight, LuCopy as Copy, LuDownload as Download, LuFileText as FileText } from "react-icons/lu";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 

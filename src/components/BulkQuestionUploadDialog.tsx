@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Upload, Download, X, FileText, CheckCircle2, AlertCircle, Loader2, ArrowLeft, Check, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { LuUpload as Upload, LuDownload as Download, LuX as X, LuFileText as FileText, LuCircleCheck as CheckCircle2, LuCircleAlert as AlertCircle, LuLoaderCircle as Loader2, LuArrowLeft as ArrowLeft, LuCheck as Check, LuSearch as Search, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";

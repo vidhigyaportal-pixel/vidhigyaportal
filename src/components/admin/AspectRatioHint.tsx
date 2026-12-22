@@ -1,4 +1,4 @@
-import { ImageIcon } from "lucide-react";
+import { LuImage as ImageIcon } from "react-icons/lu";
 
 interface Props {
   ratio: string;

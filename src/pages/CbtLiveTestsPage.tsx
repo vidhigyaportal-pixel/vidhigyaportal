@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2, Clock, FileText, LogOut, PlayCircle, LayoutDashboard } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuClock as Clock, LuFileText as FileText, LuLogOut as LogOut, LuCirclePlay as PlayCircle, LuLayoutDashboard as LayoutDashboard } from "react-icons/lu";
 import { toast } from "sonner";
-import BansalButton from "@/components/bansal/BansalButton";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import { supabase } from "@/integrations/supabase/client";
 import { formatTestDateTime } from "@/lib/utils";
 
@@ -44,7 +44,7 @@ const CbtLiveTestsPage = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/cbt", { replace: true }); return; }
       // Enforce student accounts only (login itself is already gated by roll number + password via cbt-login).
-      const isKnownKioskEmail = user.email?.endsWith("@cbt.bansal.local") || user.email === "it-testing@bansal.internal";
+      const isKnownKioskEmail = user.email?.endsWith("@cbt.vidhigya.local") || user.email === "it-testing@vidhigya.internal";
       let isStudent = isKnownKioskEmail;
       if (!isStudent) {
         const { data: roleRow } = await supabase
@@ -157,9 +157,9 @@ const CbtLiveTestsPage = () => {
           </div>
           <div className="flex items-center gap-2">
             <Link to="/dashboard">
-              <BansalButton variant="primary" className="px-4 py-2 text-xs">
+              <VidhigyaButton variant="primary" className="px-4 py-2 text-xs">
                 <LayoutDashboard className="h-3.5 w-3.5" /> Dashboard
-              </BansalButton>
+              </VidhigyaButton>
             </Link>
             <button onClick={signOut} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted">
               <LogOut className="h-3.5 w-3.5" /> Sign out

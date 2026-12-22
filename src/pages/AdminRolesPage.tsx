@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Loader2, Pencil, Trash2, Shield, Users, UserPlus } from "lucide-react";
+import { LuPlus as Plus, LuLoaderCircle as Loader2, LuPencil as Pencil, LuTrash2 as Trash2, LuShield as Shield, LuUsers as Users, LuUserPlus as UserPlus } from "react-icons/lu";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";

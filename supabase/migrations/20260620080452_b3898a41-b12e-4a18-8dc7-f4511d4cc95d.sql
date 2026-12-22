@@ -14,5 +14,5 @@ WITH CHECK (
   AND school_id IS NOT DISTINCT FROM (SELECT p.school_id FROM public.profiles p WHERE p.user_id = auth.uid())
   AND batch_id  IS NOT DISTINCT FROM (SELECT p.batch_id  FROM public.profiles p WHERE p.user_id = auth.uid())
   AND roll_number IS NOT DISTINCT FROM (SELECT p.roll_number FROM public.profiles p WHERE p.user_id = auth.uid())
-  AND is_bansal_offline_student IS NOT DISTINCT FROM (SELECT p.is_bansal_offline_student FROM public.profiles p WHERE p.user_id = auth.uid())
+  AND is_offline_student IS NOT DISTINCT FROM (SELECT p.is_offline_student FROM public.profiles p WHERE p.user_id = auth.uid())
 );

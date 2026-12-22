@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X, PartyPopper, AlertCircle, Loader2, ShieldCheck, CreditCard } from "lucide-react";
+import { LuX as X, LuPartyPopper as PartyPopper, LuCircleAlert as AlertCircle, LuLoaderCircle as Loader2, LuShieldCheck as ShieldCheck, LuCreditCard as CreditCard } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
@@ -143,7 +143,7 @@ const EnrollmentModal = ({ open, onClose, courseId, courseName, coursePrice, onE
             <button
               onClick={handlePay}
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[hsl(var(--bansal-orange))] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[hsl(var(--vidhigya-orange))] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
               Pay ₹{payable.toLocaleString()} with Cashfree

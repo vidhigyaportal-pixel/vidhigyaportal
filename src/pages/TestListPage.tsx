@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, ChevronRight, Clock, FileText, Loader2, BookOpen } from "lucide-react";
+import { LuSearch as Search, LuChevronRight as ChevronRight, LuClock as Clock, LuFileText as FileText, LuLoaderCircle as Loader2, LuBookOpen as BookOpen } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";

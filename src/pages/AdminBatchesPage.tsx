@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Users, Trash2, Globe, Copy, Pencil, Info, X, Search, Ban } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPlus as Plus, LuUsers as Users, LuTrash2 as Trash2, LuGlobe as Globe, LuCopy as Copy, LuPencil as Pencil, LuInfo as Info, LuX as X, LuSearch as Search, LuBan as Ban } from "react-icons/lu";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,7 +29,7 @@ const CLASS_OPTIONS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "
 const centreLabel = (centre: { city: string; area: string | null; is_hq: boolean } | null) =>
   centre
     ? centre.is_hq
-      ? "Kota HQ"
+      ? "HQ"
       : `${centre.city}${centre.area && centre.area !== centre.city ? " — " + centre.area : ""}`
     : "No centre";
 
@@ -314,10 +314,10 @@ const AdminBatchesPage = () => {
       </div>
 
       {isSuperAdmin && (
-        <div className="rounded-2xl border border-bansal-navy/30 bg-bansal-navy/5 p-5">
+        <div className="rounded-2xl border border-vidhigya-plum/30 bg-vidhigya-plum/5 p-5">
           <div className="flex items-center gap-2 mb-2">
-            <Globe className="h-4 w-4 text-bansal-navy" />
-            <p className="text-xs font-bold uppercase tracking-wider text-bansal-navy">Secret Admin URL · super_admin only</p>
+            <Globe className="h-4 w-4 text-vidhigya-plum" />
+            <p className="text-xs font-bold uppercase tracking-wider text-vidhigya-plum">Secret Admin URL · super_admin only</p>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex-1 min-w-0">
@@ -326,7 +326,7 @@ const AdminBatchesPage = () => {
             </div>
             <button
               onClick={() => copyToClipboard(SECRET_ADMIN_URL, "Secret URL copied")}
-              className="rounded-lg bg-bansal-navy px-3 py-2 text-xs font-bold text-white hover:opacity-90 inline-flex items-center gap-1.5 shrink-0">
+              className="rounded-lg bg-vidhigya-plum px-3 py-2 text-xs font-bold text-white hover:opacity-90 inline-flex items-center gap-1.5 shrink-0">
               <Copy className="h-3.5 w-3.5" /> Copy
             </button>
           </div>

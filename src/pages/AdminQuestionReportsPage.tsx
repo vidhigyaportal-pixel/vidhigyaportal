@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, AlertTriangle, CheckCircle2, Archive, ExternalLink, Filter } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuTriangleAlert as AlertTriangle, LuCircleCheck as CheckCircle2, LuArchive as Archive, LuExternalLink as ExternalLink, LuFilter as Filter } from "react-icons/lu";
 import { toast } from "sonner";
 import MathRenderer from "@/components/MathRenderer";
 

@@ -8,16 +8,16 @@ SET search_path TO 'public'
 AS $function$
 BEGIN
   IF TG_OP = 'UPDATE' AND ROW(
-       NEW.is_bansal_offline_student, NEW.onboarding_completed, NEW.full_name, NEW.father_name,
+       NEW.is_offline_student, NEW.onboarding_completed, NEW.full_name, NEW.father_name,
        NEW.dob, NEW.target_exam, NEW.class_level, NEW.centre_id, NEW.phone, NEW.roll_number
      ) IS NOT DISTINCT FROM ROW(
-       OLD.is_bansal_offline_student, OLD.onboarding_completed, OLD.full_name, OLD.father_name,
+       OLD.is_offline_student, OLD.onboarding_completed, OLD.full_name, OLD.father_name,
        OLD.dob, OLD.target_exam, OLD.class_level, OLD.centre_id, OLD.phone, OLD.roll_number
      ) THEN
     RETURN NEW;
   END IF;
 
-  IF NEW.is_bansal_offline_student IS TRUE
+  IF NEW.is_offline_student IS TRUE
      AND NEW.onboarding_completed IS TRUE THEN
     IF NULLIF(trim(NEW.full_name), '') IS NULL
        OR NULLIF(trim(NEW.father_name), '') IS NULL

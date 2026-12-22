@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Image as ImageIcon, Megaphone, Calendar } from "lucide-react";
+import { LuImage as ImageIcon, LuMegaphone as Megaphone, LuCalendar as Calendar } from "react-icons/lu";
 
 type GalleryItem = {
   id: string;
@@ -53,8 +53,8 @@ export default function CenterGalleryAndUpdates({ centerId, slug }: { centerId: 
       <div className="container mx-auto px-4 max-w-5xl space-y-12">
         {gallery.length > 0 && (
           <div>
-            <h2 className="font-display text-2xl font-bold text-bansal-black mb-2 flex items-center gap-2">
-              <ImageIcon className="h-5 w-5 text-bansal-orange" />
+            <h2 className="font-display text-2xl font-bold text-vidhigya-ink mb-2 flex items-center gap-2">
+              <ImageIcon className="h-5 w-5 text-vidhigya-orange" />
               Centre gallery
             </h2>
             <p className="text-sm text-muted-foreground mb-5">
@@ -77,7 +77,7 @@ export default function CenterGalleryAndUpdates({ centerId, slug }: { centerId: 
                       {g.caption}
                     </figcaption>
                   )}
-                  <span className="absolute top-2 left-2 rounded-full bg-bansal-orange text-white text-[10px] font-bold uppercase px-2 py-0.5">
+                  <span className="absolute top-2 left-2 rounded-full bg-vidhigya-orange text-white text-[10px] font-bold uppercase px-2 py-0.5">
                     {g.kind}
                   </span>
                 </figure>
@@ -88,8 +88,8 @@ export default function CenterGalleryAndUpdates({ centerId, slug }: { centerId: 
 
         {updates.length > 0 && (
           <div>
-            <h2 className="font-display text-2xl font-bold text-bansal-black mb-2 flex items-center gap-2">
-              <Megaphone className="h-5 w-5 text-bansal-orange" />
+            <h2 className="font-display text-2xl font-bold text-vidhigya-ink mb-2 flex items-center gap-2">
+              <Megaphone className="h-5 w-5 text-vidhigya-orange" />
               Centre updates & feeds
             </h2>
             <p className="text-sm text-muted-foreground mb-5">
@@ -102,7 +102,7 @@ export default function CenterGalleryAndUpdates({ centerId, slug }: { centerId: 
                   className="rounded-xl border border-border bg-card p-5 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-                    <Calendar className="h-3.5 w-3.5 text-bansal-orange" />
+                    <Calendar className="h-3.5 w-3.5 text-vidhigya-orange" />
                     {new Date(u.posted_at).toLocaleDateString("en-IN", {
                       day: "numeric",
                       month: "short",
@@ -112,12 +112,12 @@ export default function CenterGalleryAndUpdates({ centerId, slug }: { centerId: 
                   {slug ? (
                     <Link
                       to={`/centres/${slug}/updates/${u.id}`}
-                      className="font-display text-lg font-bold text-bansal-black mb-1 hover:text-bansal-orange transition-colors block"
+                      className="font-display text-lg font-bold text-vidhigya-ink mb-1 hover:text-vidhigya-orange transition-colors block"
                     >
                       {u.title}
                     </Link>
                   ) : (
-                    <h3 className="font-display text-lg font-bold text-bansal-black mb-1">{u.title}</h3>
+                    <h3 className="font-display text-lg font-bold text-vidhigya-ink mb-1">{u.title}</h3>
                   )}
                   <p className="text-sm text-muted-foreground whitespace-pre-line">{u.body}</p>
                   {u.image_url && (

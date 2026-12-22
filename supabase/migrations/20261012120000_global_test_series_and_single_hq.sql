@@ -1,12 +1,12 @@
 -- Kota is the only HQ; Pune Swargate was flagged HQ by mistake.
 UPDATE public.centres SET is_hq = false WHERE slug = 'pune-swargate';
 
--- The three national test series (BAITS JEE/NEET, SEHSS) must be visible to every centre.
+-- The three national test series (VAITS JEE/NEET, SEHSS) must be visible to every centre.
 UPDATE public.test_series SET is_global = true
 WHERE title IN (
   'SEHSS TEST SERIES - 2027 (For Class VIII, IX & X)',
-  'BANSAL ALL INDIA TEST SERIES (BAITS) - JEE (Main) 2027',
-  'BANSAL ALL INDIA TEST SERIES (BAITS) - NEET 2027'
+  'VIDHIGYA ALL INDIA TEST SERIES (VAITS) - JEE (Main) 2027',
+  'VIDHIGYA ALL INDIA TEST SERIES (VAITS) - NEET 2027'
 );
 
 -- Global is now signalled by is_global (every row has an owning centre_id), so

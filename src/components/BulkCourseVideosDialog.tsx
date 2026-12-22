@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { extractYouTubeId, getYouTubeThumbnail } from "@/lib/youtube";
-import { Download, Upload } from "lucide-react";
+import { LuDownload as Download, LuUpload as Upload } from "react-icons/lu";
 
 type Row = {
   subject: string; topic: string; subtopic_label?: string; subtopic?: string;

@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { Check, X, Sparkles, Crown, Rocket, Shield, Zap, HelpCircle, ChevronDown, IndianRupee } from "lucide-react";
+import { LuCheck as Check, LuX as X, LuSparkles as Sparkles, LuCrown as Crown, LuRocket as Rocket, LuShield as Shield, LuZap as Zap, LuCircleHelp as HelpCircle, LuChevronDown as ChevronDown, LuIndianRupee as IndianRupee } from "react-icons/lu";
 import { useState } from "react";
 import pricingHero from "@/assets/pricing-hero.webp";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
 
 const PricingPage = () => {
@@ -98,7 +98,7 @@ const PricingPage = () => {
     { q: "Do you offer scholarships?", a: "Absolutely. We run a monthly scholarship test giving up to 100% off Elite plans for top performers and need-based students." },
     { q: "What payment methods do you accept?", a: "UPI, debit/credit cards, net banking, and EMI options on UPI/cards via Razorpay." },
     { q: "Can my parents pay for me?", a: "Yes, anyone can pay using your account. We also send GST-compliant invoices for parents and employer reimbursements." },
-    { q: "Is there a refund policy?", a: "We refund course fees only till the 7th day from the date of course commencement — applicable to every course and phase, with no exceptions.\n\nIf you join late, miss classes, or never attend a single session, the refund window still closes on the 7th day. Refunds are only possible out of the First Installment and before the dates stated in the Information Bulletin. No refund is allowed from the Second Installment, and no refund is given if you leave after the last refund date.\n\nRequests must be submitted in hard copy (fax, phone, SMS, or mobile requests are not accepted) personally or by post to: Account Manager, Vidhigya, A-11(a), IPIA, Road No. 1, Kota, Rajasthan. Include your name, roll number, course, original receipt, ID card, and full bank details (bank name, account number, branch, and account holder name). Once the application is received and verified, refund is initiated within 10–15 working days. For any legal dispute, jurisdiction is Kota (Rajasthan) only." },
+    { q: "Is there a refund policy?", a: "We refund course fees only till the 7th day from the date of course commencement — applicable to every course and phase, with no exceptions.\n\nIf you join late, miss classes, or never attend a single session, the refund window still closes on the 7th day. Refunds are only possible out of the First Installment and before the dates stated in the Information Bulletin. No refund is allowed from the Second Installment, and no refund is given if you leave after the last refund date.\n\nRequests must be submitted in hard copy (fax, phone, SMS, or mobile requests are not accepted) personally or by post to: Account Manager, Vidhigya, Tulsi Tower, Geeta Bhawan Sq., A.B. Road, Indore (M.P.). Include your name, roll number, course, original receipt, ID card, and full bank details (bank name, account number, branch, and account holder name). Once the application is received and verified, refund is initiated within 10–15 working days. For any legal dispute, jurisdiction is Indore (Madhya Pradesh) only." },
   ];
 
   return (
@@ -119,7 +119,7 @@ const PricingPage = () => {
             <IndianRupee className="h-3.5 w-3.5" /> Transparent pricing · No hidden fees
           </span>
           <h1 className="mt-6 text-4xl font-black font-display text-white md:text-6xl">
-            Simple plans for <span className="text-[hsl(var(--bansal-orange))]">every aspirant</span>
+            Simple plans for <span className="text-[hsl(var(--vidhigya-orange))]">every aspirant</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-white/85 md:text-lg">
             Start free, upgrade only when you're ready. Every plan is built to help you crack JEE, NEET, and Board exams without breaking the bank.
@@ -138,7 +138,7 @@ const PricingPage = () => {
               className={`rounded-pill px-5 py-2 text-sm font-bold transition-colors ${billing === "yearly" ? "bg-white text-[hsl(var(--navy))]" : "text-white/80 hover:text-white"}`}
             >
               Yearly
-              <span className="ml-2 rounded-pill bg-[hsl(var(--bansal-orange))]/30 px-2 py-0.5 text-[10px] font-black text-white">
+              <span className="ml-2 rounded-pill bg-[hsl(var(--vidhigya-orange))]/30 px-2 py-0.5 text-[10px] font-black text-white">
                 Save 20%
               </span>
             </button>

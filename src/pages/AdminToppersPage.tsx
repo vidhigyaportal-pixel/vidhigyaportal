@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { FileSpreadsheet, Loader2, Plus, Save, Trash2, Trophy, Upload, X, GraduationCap } from "lucide-react";
+import { LuFileSpreadsheet as FileSpreadsheet, LuLoaderCircle as Loader2, LuPlus as Plus, LuSave as Save, LuTrash2 as Trash2, LuTrophy as Trophy, LuUpload as Upload, LuX as X, LuGraduationCap as GraduationCap } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import BulkCsvDialog, { type CsvField } from "@/components/BulkCsvDialog";
@@ -153,7 +153,7 @@ const AdminToppersPage = () => {
     { key: "score", label: "score", example: "295/300" },
     { key: "photo_url", label: "photo_url", example: "https://..." },
     { key: "quote", label: "quote", example: "Vidhigya shaped my journey." },
-    { key: "city", label: "city", example: "Kota" },
+    { key: "city", label: "city", example: "Indore" },
     { key: "category", label: "category", example: "Engineering" },
     { key: "sort_order", label: "sort_order", parse: (v) => (v ? Number(v) : 0), example: "0" },
     {
@@ -242,10 +242,10 @@ const AdminToppersPage = () => {
         </div>
 
         <div className="mt-4 rounded-xl border border-dashed border-border bg-muted/20 p-4">
-          <label className="flex items-center gap-2 text-sm font-bold text-bansal-blue">
+          <label className="flex items-center gap-2 text-sm font-bold text-vidhigya-purple">
             <GraduationCap className="h-4 w-4" />
             <input type="checkbox" checked={form.is_alumni ?? false} onChange={(e) => setForm({ ...form, is_alumni: e.target.checked })} />
-            Show on Alumni page (Bansalite)
+            Show on Alumni page (Vidhigyan)
           </label>
           {form.is_alumni && (
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -313,7 +313,7 @@ const AdminToppersPage = () => {
                           <div className="font-semibold flex items-center gap-1.5">
                             {t.name}
                             {t.is_alumni && (
-                              <span title="Alumni" className="rounded-full bg-bansal-orange/10 px-1.5 py-0.5 text-[9px] font-bold text-bansal-orange uppercase tracking-wide">
+                              <span title="Alumni" className="rounded-full bg-vidhigya-orange/10 px-1.5 py-0.5 text-[9px] font-bold text-vidhigya-orange uppercase tracking-wide">
                                 Alumni
                               </span>
                             )}

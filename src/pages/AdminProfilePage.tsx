@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Loader2, KeyRound, ShieldCheck, User as UserIcon } from "lucide-react";
+import { LuCamera as Camera, LuLoaderCircle as Loader2, LuKeyRound as KeyRound, LuShieldCheck as ShieldCheck, LuUser as UserIcon } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";

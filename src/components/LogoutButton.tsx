@@ -1,4 +1,4 @@
-import { LogOut } from "lucide-react";
+import { LuLogOut as LogOut } from "react-icons/lu";
 import {
   AlertDialog,
   AlertDialogAction,

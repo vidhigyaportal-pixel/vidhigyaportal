@@ -6,7 +6,7 @@ import {
   resolveIcon,
   isSpanRow,
 } from "./useBoostContent";
-import { Trophy } from "lucide-react";
+import { LuTrophy as Trophy } from "react-icons/lu";
 
 describe("applyPriceToken", () => {
   it("replaces {price} with the numeric price", () => {

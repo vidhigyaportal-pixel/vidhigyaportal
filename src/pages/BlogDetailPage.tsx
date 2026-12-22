@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuArrowLeft as ArrowLeft } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo, { SITE_URL } from "@/components/Seo";
 

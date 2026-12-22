@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, RotateCw, ImageOff } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuRotateCw as RotateCw, LuImageOff as ImageOff } from "react-icons/lu";
 
 interface TestImageProps {
   src: string;

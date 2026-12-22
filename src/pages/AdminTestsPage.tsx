@@ -1,6 +1,6 @@
 import { useTestImageHealth } from "@/hooks/useTestImageHealth";
 import { useEffect, useMemo, useState } from "react";
-import { Search, Check, X, Eye, Loader2, Plus, Pencil, Trash2, FileSpreadsheet, Copy, AlertTriangle } from "lucide-react";
+import { LuSearch as Search, LuCheck as Check, LuX as X, LuEye as Eye, LuLoaderCircle as Loader2, LuPlus as Plus, LuPencil as Pencil, LuTrash2 as Trash2, LuFileSpreadsheet as FileSpreadsheet, LuCopy as Copy, LuTriangleAlert as AlertTriangle } from "react-icons/lu";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";

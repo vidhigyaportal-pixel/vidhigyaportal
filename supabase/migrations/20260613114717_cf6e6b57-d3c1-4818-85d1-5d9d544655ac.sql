@@ -11,12 +11,12 @@ BEGIN
   BEGIN
     v_center_id := NULLIF(NEW.raw_user_meta_data ->> 'center_id', '')::uuid;
   EXCEPTION WHEN OTHERS THEN v_center_id := NULL; END;
-  v_is_offline := COALESCE((NEW.raw_user_meta_data ->> 'is_bansal_offline_student')::boolean, false);
+  v_is_offline := COALESCE((NEW.raw_user_meta_data ->> 'is_offline_student')::boolean, false);
 
   INSERT INTO public.profiles (
     user_id, full_name, phone, avatar_url,
     target_exam, class_level, city, country,
-    center_id, is_bansal_offline_student
+    center_id, is_offline_student
   )
   VALUES (
     NEW.id,

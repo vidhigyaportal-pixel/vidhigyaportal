@@ -1,7 +1,8 @@
-import { LucideIcon } from "lucide-react";
+import type { IconType } from "react-icons";
+
 
 interface StatCardProps {
-  icon: LucideIcon;
+  icon: IconType;
   value: string;
   label: string;
   trend?: string;

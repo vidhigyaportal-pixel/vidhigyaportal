@@ -117,9 +117,7 @@ async function main() {
     (centres ?? []).forEach((c) => entries.push(urlEntry(`/centres/${c.slug}`, c.updated_at, 0.7, "weekly")));
     (series ?? []).forEach((s) => entries.push(urlEntry(`/test-series/${s.slug}`, s.updated_at, 0.7, "weekly")));
     (posts ?? []).forEach((p) => entries.push(urlEntry(`/blog/${p.slug}`, p.updated_at, 0.5, "monthly")));
-    const previousLeadershipSlugs = new Set(["vk-bansal", "sameer-bansal", "neelam-bansal", "mahima-bansal"]);
-    (leaders ?? []).filter((l) => !previousLeadershipSlugs.has(l.slug))
-      .forEach((l) => entries.push(urlEntry(`/about/${l.slug}`, l.updated_at, 0.5, "monthly")));
+    (leaders ?? []).forEach((l) => entries.push(urlEntry(`/about/${l.slug}`, l.updated_at, 0.5, "monthly")));
     if (campaign) entries.push(urlEntry("/new", campaign.updated_at, 0.8, "weekly"));
 
     console.log(

@@ -43,11 +43,5 @@ CREATE TRIGGER contact_channels_updated_at
 CREATE INDEX contact_channels_display_order_idx ON public.contact_channels (display_order);
 
 INSERT INTO public.contact_channels (kind, label, value, href, display_order) VALUES
-  ('phone', 'Admissions', '+91 9773343246', 'tel:+919773343246', 0),
-  ('phone', 'Admissions Alt.', '+91 8003045222', 'tel:+918003045222', 1),
-  ('phone', 'HR', '+91 8375015384', 'tel:+918375015384', 2),
-  ('phone', 'Franchise', '+91 9119321345', 'tel:+919119321345', 3),
-  ('phone', 'Franchise Alt.', '+91 9001822790', 'tel:+919001822790', 4),
-  ('phone', 'BFTP', '+91 8003046222', 'tel:+918003046222', 5),
-  ('email', 'Email', 'admin@bansal.ac.in', 'mailto:admin@bansal.ac.in', 6),
-  ('whatsapp', 'WhatsApp', 'Chat with us', 'https://wa.me/919773343246', 7);
+  ('phone', 'Admissions', '+91 9039799000', 'tel:+919039799000', 0),
+  ('email', 'Email', 'info@vidhigya.in', 'mailto:info@vidhigya.in', 1);

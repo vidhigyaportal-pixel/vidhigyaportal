@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ClipboardList, Loader2, Search, Download, X as XIcon, Trash2 } from "lucide-react";
+import { LuClipboardList as ClipboardList, LuLoaderCircle as Loader2, LuSearch as Search, LuDownload as Download, LuX as XIcon, LuTrash2 as Trash2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
@@ -358,7 +358,7 @@ const AdminTestSeriesRegistrationsPage = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <ClipboardList className="h-6 w-6 text-bansal-orange" /> Test Series Registrations
+            <ClipboardList className="h-6 w-6 text-vidhigya-orange" /> Test Series Registrations
           </h1>
           <p className="text-sm text-muted-foreground">Leads captured before Test Series checkout</p>
         </div>
@@ -479,7 +479,7 @@ const AdminTestSeriesRegistrationsPage = () => {
                     </span>
                   </td>
                   <td className="p-3">
-                    <span className="inline-flex rounded-full bg-bansal-blue/10 text-bansal-blue px-2 py-0.5 text-[10px] font-bold">{r.status}</span>
+                    <span className="inline-flex rounded-full bg-vidhigya-purple/10 text-vidhigya-purple px-2 py-0.5 text-[10px] font-bold">{r.status}</span>
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("en-IN")}</td>
                   {isStaff && (

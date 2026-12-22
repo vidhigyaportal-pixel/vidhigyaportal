@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CheckCircle2, XCircle, Loader2, Flame } from "lucide-react";
+import { LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuLoaderCircle as Loader2, LuFlame as Flame } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 

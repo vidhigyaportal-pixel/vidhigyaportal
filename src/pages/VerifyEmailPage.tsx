@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Mail, RefreshCw, CheckCircle2, ArrowLeft, Flame } from "lucide-react";
+import { LuMail as Mail, LuRefreshCw as RefreshCw, LuCircleCheck as CheckCircle2, LuArrowLeft as ArrowLeft, LuFlame as Flame } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 

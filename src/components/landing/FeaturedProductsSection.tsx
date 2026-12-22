@@ -1,4 +1,4 @@
-import { ArrowRight, Loader2, GraduationCap, BookOpen, FileText } from "lucide-react";
+import { LuArrowRight as ArrowRight, LuLoaderCircle as Loader2, LuGraduationCap as GraduationCap, LuBookOpen as BookOpen, LuFileText as FileText } from "react-icons/lu";
 import type { FeaturedConfig } from "@/lib/landingSchemas";
 import { useFeaturedProducts } from "@/hooks/useFeaturedProducts";
 

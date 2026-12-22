@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Trophy, Loader2, Plus, Trash2, Pencil, Eye, ImageIcon, ClipboardList } from "lucide-react";
+import { LuTrophy as Trophy, LuLoaderCircle as Loader2, LuPlus as Plus, LuTrash2 as Trash2, LuPencil as Pencil, LuEye as Eye, LuImage as ImageIcon, LuClipboardList as ClipboardList } from "react-icons/lu";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -30,7 +30,7 @@ const AdminTestSeriesPage = () => {
   const { isCenterAdmin } = useAuth();
   const { primaryCenterId, loading: centreLoading } = useCenterAdmin();
   // The 2026-07-07 multi-centre backfill (multicentre_backfill_to_kota.sql)
-  // gave every pre-existing test series a Kota centre_id, so a hardcoded
+  // gave every pre-existing test series the HQ centre_id, so a hardcoded
   // "centre_id IS NULL" filter here made them all permanently invisible to
   // admins even though they're still live on the public catalogue. Scope
   // like AdminBatchesPage: centre admins see their own centre (+ any truly
@@ -145,7 +145,7 @@ const AdminTestSeriesPage = () => {
                         ? <span className="font-semibold text-primary">All centres</span>
                         : r.centre
                         ? r.centre.is_hq
-                          ? "Kota HQ"
+                          ? "HQ"
                           : `${r.centre.city}${r.centre.area && r.centre.area !== r.centre.city ? " — " + r.centre.area : ""}`
                         : <span className="text-muted-foreground">Global</span>}
                     </td>

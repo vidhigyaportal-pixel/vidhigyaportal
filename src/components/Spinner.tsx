@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { LuLoaderCircle as Loader2 } from "react-icons/lu";
 
 const Spinner = () => (
   <div className="flex items-center justify-center p-8">

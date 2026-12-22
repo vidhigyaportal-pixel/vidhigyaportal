@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Bell, CheckCheck, Archive, Calendar, CreditCard, BookOpen } from "lucide-react";
+import { LuBell as Bell, LuCheckCheck as CheckCheck, LuArchive as Archive, LuCalendar as Calendar, LuCreditCard as CreditCard, LuBookOpen as BookOpen } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import { useAppStore } from "@/store/useAppStore";
 import { useAuth } from "@/context/AuthContext";

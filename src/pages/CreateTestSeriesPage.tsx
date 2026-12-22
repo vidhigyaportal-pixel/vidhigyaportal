@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Upload, IndianRupee, Loader2, X } from "lucide-react";
+import { LuUpload as Upload, LuIndianRupee as IndianRupee, LuLoaderCircle as Loader2, LuX as X } from "react-icons/lu";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";

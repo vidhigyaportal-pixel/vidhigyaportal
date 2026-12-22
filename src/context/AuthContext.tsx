@@ -65,9 +65,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isStudent = role === "student";
 
   // Single-device login enforcement — claims the slot and signs out other devices.
-  // Admins, super_admins, and CBT kiosk students (@cbt.bansal.local) are exempt so
+  // Admins, super_admins, and CBT kiosk students (@cbt.vidhigya.local) are exempt so
   // they can be active on multiple devices / kiosks without being kicked mid-test.
-  const isCbtKioskUser = (session?.user?.email ?? "").endsWith("@cbt.bansal.local");
+  const isCbtKioskUser = (session?.user?.email ?? "").endsWith("@cbt.vidhigya.local");
   const enforceSingleDevice = !(isAdmin || isSuperAdmin || isCbtKioskUser);
   const singleDevice = useSingleDeviceLogin(enforceSingleDevice ? session?.user?.id ?? null : null);
 

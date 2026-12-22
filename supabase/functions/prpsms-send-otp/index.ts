@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     // (no template-name lookup — the exact wording must match what's
     // registered with the SMS provider for this sender mask).
     const otp = String(Math.floor(100000 + Math.random() * 900000));
-    const rendered = `Dear Applicant, ${otp} is your verification code for Online Application at Bansal Classes. Team Bansal`;
+    const rendered = `Dear Applicant, ${otp} is your verification code for Online Application at Vidhigya. Team Vidhigya`;
 
     const sendResult = await prpsmsSend({ to: dest, body: rendered });
 

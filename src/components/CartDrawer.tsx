@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
+import { LuMinus as Minus, LuPlus as Plus, LuShoppingCart as ShoppingCart, LuTrash2 as Trash2, LuX as X } from "react-icons/lu";
 import { useAppStore } from "@/store/useAppStore";
 
 interface Props {
@@ -90,7 +90,7 @@ const CartDrawer = ({ open, onClose }: Props) => {
             <Link
               to="/e-store/checkout"
               onClick={onClose}
-              className="block rounded-xl bg-[hsl(var(--bansal-orange))] py-3 text-center font-bold text-white hover:bg-[hsl(var(--bansal-orange))]/90"
+              className="block rounded-xl bg-[hsl(var(--vidhigya-orange))] py-3 text-center font-bold text-white hover:bg-[hsl(var(--vidhigya-orange))]/90"
             >
               Checkout
             </Link>

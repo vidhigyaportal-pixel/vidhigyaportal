@@ -196,7 +196,7 @@ Deno.serve(async (req) => {
     // domain in that case — the order/payment still completes correctly either way.
     const referer = req.headers.get("origin") || req.headers.get("referer") || "";
     let origin = (() => { try { return new URL(referer).origin; } catch { return ""; } })();
-    if (!origin.startsWith("https://")) origin = "https://bansal.ac.in";
+    if (!origin.startsWith("https://")) origin = "https://www.vidhigya.com";
     const returnUrl = `${origin}/payments/return?order_id=${order.id}`;
 
     // Call Cashfree

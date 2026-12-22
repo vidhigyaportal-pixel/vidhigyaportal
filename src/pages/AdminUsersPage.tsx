@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback } from "react";
-import { Search, UserPlus, Download, X, Loader2, ShieldOff, ShieldCheck, Trash2 } from "lucide-react";
+import { LuSearch as Search, LuUserPlus as UserPlus, LuDownload as Download, LuX as X, LuLoaderCircle as Loader2, LuShieldOff as ShieldOff, LuShieldCheck as ShieldCheck, LuTrash2 as Trash2 } from "react-icons/lu";
 import TablePagination from "@/components/TablePagination";
 import { TABLE_PAGE_SIZE_ALL } from "@/lib/tablePageSize";
 import { toast } from "sonner";

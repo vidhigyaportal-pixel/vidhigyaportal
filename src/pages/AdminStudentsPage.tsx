@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { Search, Download, X, ChevronLeft, ChevronRight, Loader2, Trash2, Save, Mail, GraduationCap, UserPlus, Upload, KeyRound, Copy, Check } from "lucide-react";
+import { LuSearch as Search, LuDownload as Download, LuX as X, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuLoaderCircle as Loader2, LuTrash2 as Trash2, LuSave as Save, LuMail as Mail, LuGraduationCap as GraduationCap, LuUserPlus as UserPlus, LuUpload as Upload, LuKeyRound as KeyRound, LuCopy as Copy, LuCheck as Check } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";

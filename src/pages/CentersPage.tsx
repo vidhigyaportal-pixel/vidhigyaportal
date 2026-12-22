@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { MapPin, Phone, Search, Star, ArrowRight, ShieldCheck, Building2 } from "lucide-react";
-import BansalButton from "@/components/bansal/BansalButton";
-import BansalBadge from "@/components/bansal/BansalBadge";
+import { LuMapPin as MapPin, LuPhone as Phone, LuSearch as Search, LuStar as Star, LuArrowRight as ArrowRight, LuShieldCheck as ShieldCheck, LuBuilding2 as Building2 } from "react-icons/lu";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 
 import centersHero from "@/assets/centers-hero.webp";
-import { FloatingIcons, DotTexture } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture } from "@/components/vidhigya/VidhigyaDecor";
 import { useCenters, getCenterImage, type DBCenter } from "@/hooks/useCenters";
 import { useSiteBanner } from "@/hooks/useSiteBanner";
 import Seo from "@/components/Seo";
@@ -46,50 +46,50 @@ export default function CentersPage() {
     <div className="min-h-screen bg-background">
       <Seo
         title="Our Centres | Vidhigya Across India"
-        description={`Find your nearest Vidhigya centre. IIT-JEE and NEET coaching across Kota and ${CENTER_COUNT}+ centres in India.`}
+        description={`Find your nearest Vidhigya centre. CLAT, IPMAT and CUET coaching at ${CENTER_COUNT} centres across India.`}
         path="/centres"
       />
       {/* Hero */}
-      <section className="bg-bansal-blue text-white py-14 md:py-20 relative overflow-hidden">
+      <section className="bg-vidhigya-purple text-white py-14 md:py-20 relative overflow-hidden">
         <img
           src={banner?.image_url || centersHero}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-bansal-blue/85 via-bansal-blue/80 to-bansal-blue-dark/90" />
+        <div className="absolute inset-0 bg-gradient-to-br from-vidhigya-purple/85 via-vidhigya-purple/80 to-vidhigya-purple-dark/90" />
         <div className="absolute inset-0 grid-texture opacity-40" />
-        <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-bansal-orange/30 blur-3xl" />
+        <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-vidhigya-orange/30 blur-3xl" />
         <FloatingIcons defaultTone="white" />
         <DotTexture tone="white" className="opacity-25 decor-fade" />
         <div className="container mx-auto px-4 max-w-5xl text-center relative">
-          <BansalBadge tone="orange" className="mb-4">
+          <VidhigyaBadge tone="orange" className="mb-4">
             Offline Network · Pan India
-          </BansalBadge>
+          </VidhigyaBadge>
           <h1 className="font-display text-4xl md:text-6xl font-extrabold mb-4 leading-tight">
             {banner?.headline ? (
               banner.headline
             ) : (
               <>
-                Vidhigya <span className="text-bansal-orange">Centres</span>
+                Vidhigya <span className="text-vidhigya-orange">Centres</span>
               </>
             )}
           </h1>
           <p className="text-white/85 text-base md:text-lg max-w-2xl mx-auto">
             {banner?.subheading ||
-              `From the legendary Kota headquarters to ${CENTER_COUNT}+ centres across India — walk in to a Vidhigya centre near you for counselling, demo classes & admissions.`}
+              `From our Indore head office to ${CENTER_COUNT} centres across India — walk in to a Vidhigya centre near you for counselling, demo classes & admissions.`}
           </p>
           <div className="mt-8 grid grid-cols-3 gap-3 max-w-xl mx-auto">
             <div className="rounded-2xl bg-white/10 backdrop-blur p-4">
-              <div className="font-display text-3xl font-extrabold text-bansal-orange">{CENTER_COUNT}+</div>
+              <div className="font-display text-3xl font-extrabold text-vidhigya-orange">{CENTER_COUNT}+</div>
               <div className="text-xs text-white/80 mt-1">Centres</div>
             </div>
             <div className="rounded-2xl bg-white/10 backdrop-blur p-4">
-              <div className="font-display text-3xl font-extrabold text-bansal-orange">{STATE_COUNT}</div>
+              <div className="font-display text-3xl font-extrabold text-vidhigya-orange">{STATE_COUNT}</div>
               <div className="text-xs text-white/80 mt-1">States & UTs</div>
             </div>
             <div className="rounded-2xl bg-white/10 backdrop-blur p-4">
-              <div className="font-display text-3xl font-extrabold text-bansal-orange">45+</div>
+              <div className="font-display text-3xl font-extrabold text-vidhigya-orange">45+</div>
               <div className="text-xs text-white/80 mt-1">Years Legacy</div>
             </div>
           </div>
@@ -107,7 +107,7 @@ export default function CentersPage() {
                 placeholder="Search by city, state, or area…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full rounded-xl border border-border bg-white pl-10 pr-4 py-3 text-sm text-bansal-black placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+                className="w-full rounded-xl border border-border bg-white pl-10 pr-4 py-3 text-sm text-vidhigya-ink placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
               />
             </div>
             <div className="flex gap-2 flex-wrap">
@@ -117,8 +117,8 @@ export default function CentersPage() {
                   onClick={() => setRegion(r)}
                   className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
                     region === r
-                      ? "bg-bansal-blue text-white shadow-md"
-                      : "bg-bansal-blue-light text-bansal-blue hover:bg-bansal-blue hover:text-white"
+                      ? "bg-vidhigya-purple text-white shadow-md"
+                      : "bg-vidhigya-purple-light text-vidhigya-purple hover:bg-vidhigya-purple hover:text-white"
                   }`}
                 >
                   {r} <span className="ml-1 text-[10px] opacity-80">{regionCount(r)}</span>
@@ -127,7 +127,7 @@ export default function CentersPage() {
             </div>
           </div>
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            Showing <span className="font-semibold text-bansal-black">{filtered.length}</span> of {CENTER_COUNT} centres
+            Showing <span className="font-semibold text-vidhigya-ink">{filtered.length}</span> of {CENTER_COUNT} centres
           </p>
         </div>
       </section>
@@ -148,30 +148,30 @@ export default function CentersPage() {
                   className="group block rounded-2xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                 >
                   {/* Thumbnail */}
-                  <div className="relative aspect-[16/9] overflow-hidden bg-bansal-blue">
+                  <div className="relative aspect-[16/9] overflow-hidden bg-vidhigya-purple">
                     <img
                       src={getCenterImage(c)}
                       alt={`${displayName(c)} city view`}
                       loading="lazy"
                       className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-bansal-black/85 via-bansal-black/10 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-vidhigya-ink/85 via-vidhigya-ink/10 to-transparent pointer-events-none" />
                     {c.isHQ && (
                       <div className="absolute top-3 left-3">
-                        <BansalBadge tone="orange" className="flex items-center gap-1 shadow-lg">
+                        <VidhigyaBadge tone="orange" className="flex items-center gap-1 shadow-lg">
                           <Star className="h-3 w-3" fill="currentColor" /> Headquarters
-                        </BansalBadge>
+                        </VidhigyaBadge>
                       </div>
                     )}
                     {c.verified && !c.isHQ && (
                       <div className="absolute top-3 left-3">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-bansal-blue shadow">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-vidhigya-purple shadow">
                           <ShieldCheck className="h-3 w-3" /> Verified
                         </span>
                       </div>
                     )}
                     <div className="absolute top-3 right-3">
-                      <span className="rounded-full bg-bansal-blue/90 backdrop-blur px-2.5 py-1 text-[10px] font-bold text-white">
+                      <span className="rounded-full bg-vidhigya-purple/90 backdrop-blur px-2.5 py-1 text-[10px] font-bold text-white">
                         {c.region}
                       </span>
                     </div>
@@ -186,7 +186,7 @@ export default function CentersPage() {
                   {/* Body */}
                   <div className="p-4 space-y-3">
                     <div className="flex gap-2 text-xs text-muted-foreground">
-                      <MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0 text-bansal-orange" />
+                      <MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0 text-vidhigya-orange" />
                       <span className="line-clamp-2">{c.address}</span>
                     </div>
                     <div className="flex items-center justify-between pt-2 border-t border-border">
@@ -197,12 +197,12 @@ export default function CentersPage() {
                           e.stopPropagation();
                           window.location.href = `tel:${c.phone.replace(/\s+/g, "")}`;
                         }}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-bansal-blue hover:text-bansal-orange"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-vidhigya-purple hover:text-vidhigya-orange"
                       >
                         <Phone className="h-3.5 w-3.5" />
                         Call
                       </button>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-bansal-orange group-hover:gap-2 transition-all">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-vidhigya-orange group-hover:gap-2 transition-all">
                         View centre <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
@@ -215,10 +215,10 @@ export default function CentersPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-14 bg-bansal-cream">
+      <section className="py-14 bg-vidhigya-cream">
         <div className="container mx-auto px-4 text-center max-w-2xl">
-          <Building2 className="h-10 w-10 text-bansal-orange mx-auto mb-3" />
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-bansal-black mb-3">
+          <Building2 className="h-10 w-10 text-vidhigya-orange mx-auto mb-3" />
+          <h2 className="font-display text-2xl md:text-3xl font-bold text-vidhigya-ink mb-3">
             Not sure which centre suits you?
           </h2>
           <p className="text-muted-foreground mb-6">
@@ -226,7 +226,7 @@ export default function CentersPage() {
             available seats.
           </p>
           <a href="/contact">
-            <BansalButton variant="cta">Talk to a Counsellor</BansalButton>
+            <VidhigyaButton variant="cta">Talk to a Counsellor</VidhigyaButton>
           </a>
         </div>
       </section>

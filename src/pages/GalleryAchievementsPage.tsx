@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Award, Loader2, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { LuAward as Award, LuLoaderCircle as Loader2, LuX as X, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
 
@@ -41,7 +41,7 @@ const GalleryAchievementsPage = () => {
       <section className="relative overflow-hidden bg-[hsl(var(--navy))] text-white py-14 md:py-20">
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--navy))]/90 via-[hsl(var(--navy2))]/80 to-[hsl(222,47%,15%)]/95" />
         <div className="container relative z-10 mx-auto px-4 text-center max-w-3xl">
-          <Award className="h-10 w-10 mx-auto mb-3 text-bansal-orange" />
+          <Award className="h-10 w-10 mx-auto mb-3 text-vidhigya-orange" />
           <h1 className="font-display text-3xl md:text-4xl font-bold mb-3">
             Achievement Gallery
           </h1>
@@ -55,7 +55,7 @@ const GalleryAchievementsPage = () => {
       <div className="container mx-auto px-4 py-10">
         {loading ? (
           <div className="flex h-40 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-bansal-blue" />
+            <Loader2 className="h-6 w-6 animate-spin text-vidhigya-purple" />
           </div>
         ) : posters.length === 0 ? (
           <div className="rounded-2xl bg-card border border-dashed border-border p-12 text-center text-muted-foreground">
@@ -78,7 +78,7 @@ const GalleryAchievementsPage = () => {
                   />
                 </div>
                 <div className="p-3">
-                  <p className="text-sm font-bold text-bansal-blue text-center">{p.caption}</p>
+                  <p className="text-sm font-bold text-vidhigya-purple text-center">{p.caption}</p>
                 </div>
               </button>
             ))}

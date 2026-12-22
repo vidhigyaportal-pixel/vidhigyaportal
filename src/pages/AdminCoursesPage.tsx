@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Search, Check, X, Eye, Loader2, Plus, Pencil, BookOpen, Trash2, GripVertical, Users } from "lucide-react";
+import { LuSearch as Search, LuCheck as Check, LuX as X, LuEye as Eye, LuLoaderCircle as Loader2, LuPlus as Plus, LuPencil as Pencil, LuBookOpen as BookOpen, LuTrash2 as Trash2, LuGripVertical as GripVertical, LuUsers as Users } from "react-icons/lu";
 import AdminCourseStudentsDialog from "@/components/AdminCourseStudentsDialog";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";

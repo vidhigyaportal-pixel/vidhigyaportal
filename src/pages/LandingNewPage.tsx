@@ -1,8 +1,8 @@
 import Seo from "@/components/Seo";
 import { Link } from "react-router-dom";
-import { Flame, Phone } from "lucide-react";
+import { LuFlame as Flame, LuPhone as Phone } from "react-icons/lu";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
-import BansalLogo from "@/components/bansal/BansalLogo";
+import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 import HeroSection from "@/components/landing/HeroSection";
 import TopBannerSection from "@/components/landing/TopBannerSection";
 import AboutUspSection from "@/components/landing/AboutUspSection";
@@ -45,7 +45,7 @@ export default function LandingNewPage() {
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="container mx-auto flex h-14 items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2">
-            <BansalLogo className="h-8 w-auto" variant="full" />
+            <VidhigyaLogo className="h-8 w-auto" variant="full" />
           </Link>
           {config.contact?.phone && (
             <a href={`tel:${config.contact.phone}`} className="flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary">

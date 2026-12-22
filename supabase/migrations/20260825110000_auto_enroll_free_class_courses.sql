@@ -20,11 +20,11 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     v_centre_id := NULL;
   END;
-  v_is_offline := COALESCE((NEW.raw_user_meta_data ->> 'is_bansal_offline_student')::boolean, false);
+  v_is_offline := COALESCE((NEW.raw_user_meta_data ->> 'is_offline_student')::boolean, false);
 
   INSERT INTO public.profiles (
     user_id, full_name, phone, phone_e164, phone_verified, avatar_url,
-    target_exam, class_level, city, country, centre_id, is_bansal_offline_student
+    target_exam, class_level, city, country, centre_id, is_offline_student
   )
   VALUES (
     NEW.id,

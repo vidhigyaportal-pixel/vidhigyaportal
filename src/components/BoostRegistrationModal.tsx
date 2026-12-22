@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { Loader2, CheckCircle2, X } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuCircleCheck as CheckCircle2, LuX as X } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import BansalButton from "@/components/bansal/BansalButton";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import { useCenters } from "@/hooks/useCenters";
 import { useBoostSettings } from "@/hooks/useBoostSettings";
 import { sendConfirmation } from "@/lib/sendConfirmation";
@@ -189,7 +189,7 @@ export default function BoostRegistrationModal({ open, onClose }: Props) {
       <div className="relative w-full max-w-2xl bg-form rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 flex items-center justify-between p-5 border-b border-border bg-form">
           <div>
-            <h2 className="font-display text-xl font-bold text-bansal-black">BOOST {academicYear} Registration</h2>
+            <h2 className="font-display text-xl font-bold text-vidhigya-ink">BOOST {academicYear} Registration</h2>
             <p className="text-xs text-muted-foreground">Just ₹{priceInr} to reserve your scholarship.</p>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-muted rounded"><X className="h-5 w-5" /></button>
@@ -198,25 +198,25 @@ export default function BoostRegistrationModal({ open, onClose }: Props) {
         {success ? (
           <div className="p-8 text-center space-y-4">
             <CheckCircle2 className="h-14 w-14 text-green-600 mx-auto" />
-            <h3 className="font-display text-2xl font-bold text-bansal-black">Registration confirmed!</h3>
+            <h3 className="font-display text-2xl font-bold text-vidhigya-ink">Registration confirmed!</h3>
             <p className="text-muted-foreground">Save your admit card number — you'll need it on exam day.</p>
-            <div className="inline-block rounded-xl bg-bansal-cream border-2 border-bansal-orange px-6 py-4">
+            <div className="inline-block rounded-xl bg-vidhigya-cream border-2 border-vidhigya-orange px-6 py-4">
               <div className="text-xs font-semibold text-muted-foreground uppercase">Admit card</div>
-              <div className="font-mono text-2xl font-bold text-bansal-blue mt-1">{success.admit_card_number}</div>
+              <div className="font-mono text-2xl font-bold text-vidhigya-purple mt-1">{success.admit_card_number}</div>
             </div>
             <p className="text-xs text-muted-foreground">
               Our team will WhatsApp you within 24 hours with payment link and exam-day instructions.
             </p>
-            <BansalButton variant="cta" onClick={onClose}>Done</BansalButton>
+            <VidhigyaButton variant="cta" onClick={onClose}>Done</VidhigyaButton>
           </div>
         ) : !registrationOpen ? (
           <div className="p-8 text-center space-y-3">
-            <h3 className="font-display text-xl font-bold text-bansal-black">Registrations closed</h3>
+            <h3 className="font-display text-xl font-bold text-vidhigya-ink">Registrations closed</h3>
             <p className="text-sm text-muted-foreground">
               The registration window for the upcoming BOOST exam date has ended.
               {applyBeforeLabel ? " Please check back once the next exam date is announced." : ""}
             </p>
-            <BansalButton variant="cta" onClick={onClose}>Close</BansalButton>
+            <VidhigyaButton variant="cta" onClick={onClose}>Close</VidhigyaButton>
           </div>
         ) : (
           <form onSubmit={onSubmit} className="p-5 space-y-4">
@@ -239,7 +239,7 @@ export default function BoostRegistrationModal({ open, onClose }: Props) {
                   value={city}
                   onChange={setCity}
                   onSelectCity={(c, s) => { setCity(c); setState(s); }}
-                  className="w-full mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+                  className="w-full mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
                 />
               </div>
               <div>
@@ -248,7 +248,7 @@ export default function BoostRegistrationModal({ open, onClose }: Props) {
                   name="state"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="w-full mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+                  className="w-full mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
                 >
                   <option value="">Select…</option>
                   {INDIAN_STATES_AND_UTS.map((s) => (
@@ -285,8 +285,8 @@ export default function BoostRegistrationModal({ open, onClose }: Props) {
               </div>
             </Section>
 
-            <div className="rounded-lg bg-bansal-cream/50 border border-bansal-orange/30 p-4 text-sm">
-              <div className="font-semibold text-bansal-black">
+            <div className="rounded-lg bg-vidhigya-cream/50 border border-vidhigya-orange/30 p-4 text-sm">
+              <div className="font-semibold text-vidhigya-ink">
                 Registration fee: ₹{payableFee}
                 {boostDiscount > 0 && (
                   <span className="ml-2 text-xs font-normal text-muted-foreground line-through">₹{boostFee}</span>
@@ -313,9 +313,9 @@ export default function BoostRegistrationModal({ open, onClose }: Props) {
               <button type="button" onClick={onClose} className="px-5 py-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
                 Cancel
               </button>
-              <BansalButton variant="cta" disabled={submitting} type="submit">
+              <VidhigyaButton variant="cta" disabled={submitting} type="submit">
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : payableFee <= 0 ? "Register for free" : `Pay ₹${payableFee} & Register`}
-              </BansalButton>
+              </VidhigyaButton>
 
             </div>
           </form>
@@ -327,7 +327,7 @@ export default function BoostRegistrationModal({ open, onClose }: Props) {
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div>
-    <div className="text-xs font-bold uppercase text-bansal-blue mb-2">{title}</div>
+    <div className="text-xs font-bold uppercase text-vidhigya-purple mb-2">{title}</div>
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{children}</div>
   </div>
 );
@@ -335,7 +335,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 const Input = ({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) => (
   <div>
     <label className="text-xs font-semibold text-muted-foreground">{label}</label>
-    <input {...props} className="w-full mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange" />
+    <input {...props} className="w-full mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange" />
   </div>
 );
 

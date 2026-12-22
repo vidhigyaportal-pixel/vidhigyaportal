@@ -65,7 +65,7 @@ const cbtEmailFor = (p: ProfileRow): string => {
     : p.phone
       ? `phone-${p.phone}`
       : `cbt-${p.user_id.replace(/-/g, "").slice(0, 12)}`;
-  return `${seed}@bansal.ac.in`.toLowerCase().replace(/[^a-z0-9@.\-]/g, "");
+  return `${seed}@students.vidhigya.local`.toLowerCase().replace(/[^a-z0-9@.\-]/g, "");
 };
 
 const isMissingUserError = (msg?: string | null) =>
@@ -111,7 +111,7 @@ async function ensureAuthUserWithPassword(
     const retry = await withAuthRetry(() =>
       admin.auth.admin.createUser({
         id: p.user_id,
-        email: `cbt-${p.user_id.replace(/-/g, "")}@bansal.ac.in`,
+        email: `cbt-${p.user_id.replace(/-/g, "")}@students.vidhigya.local`,
         password: pwd,
         email_confirm: true,
         user_metadata: { full_name: p.full_name, source: "cbt_password_backfill" },

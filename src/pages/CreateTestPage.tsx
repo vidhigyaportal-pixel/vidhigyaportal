@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { Plus, Trash2, Loader2, GripVertical, BookMarked, FileText, Image as ImageIcon, Upload, HelpCircle } from "lucide-react";
+import { LuPlus as Plus, LuTrash2 as Trash2, LuLoaderCircle as Loader2, LuGripVertical as GripVertical, LuBookMarked as BookMarked, LuFileText as FileText, LuImage as ImageIcon, LuUpload as Upload, LuCircleHelp as HelpCircle } from "react-icons/lu";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import AspectRatioHint from "@/components/admin/AspectRatioHint";

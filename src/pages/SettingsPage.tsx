@@ -1,4 +1,4 @@
-import { Settings, Moon, Globe, Lock, Trash2, KeyRound, Loader2 } from "lucide-react";
+import { LuSettings as Settings, LuMoon as Moon, LuGlobe as Globe, LuLock as Lock, LuTrash2 as Trash2, LuKeyRound as KeyRound, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { useState } from "react";
 import { toast } from "sonner";
 import NotificationPreferences from "@/components/NotificationPreferences";

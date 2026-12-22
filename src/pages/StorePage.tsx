@@ -1,4 +1,4 @@
-import { ShoppingBag, Star, Clock, Search, Loader2, GraduationCap } from "lucide-react";
+import { LuShoppingBag as ShoppingBag, LuStar as Star, LuClock as Clock, LuSearch as Search, LuLoaderCircle as Loader2, LuGraduationCap as GraduationCap } from "react-icons/lu";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCourses } from "@/hooks/useCourses";

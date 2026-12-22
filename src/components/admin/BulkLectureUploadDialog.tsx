@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import Papa from "papaparse";
-import { Loader2, Upload, Download, CheckCircle2, AlertCircle, FileSpreadsheet } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuUpload as Upload, LuDownload as Download, LuCircleCheck as CheckCircle2, LuCircleAlert as AlertCircle, LuFileSpreadsheet as FileSpreadsheet } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Target, X, Loader2, Check } from "lucide-react";
+import { LuTarget as Target, LuX as X, LuLoaderCircle as Loader2, LuCheck as Check } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
@@ -11,7 +11,7 @@ const GOALS = [
   { value: "Class 12", label: "Class 12", desc: "Boards & entrance prep" },
 ];
 
-const DISMISS_KEY = "bansal:goal_card_dismissed_v1";
+const DISMISS_KEY = "vidhigya:goal_card_dismissed_v1";
 
 const GoalSetupCard = () => {
   const { user } = useAuth();

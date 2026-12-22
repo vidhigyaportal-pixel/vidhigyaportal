@@ -40,7 +40,7 @@ WITH CHECK (public.is_admin_or_super(auth.uid()));
 
 -- Centre staff manage assignment rows only for students who belong to one of
 -- their own centres — regardless of whether the test itself is their own or
--- a global (Bansal) test, since assigning students is a centre-side action
+-- a global (HQ) test, since assigning students is a centre-side action
 -- distinct from owning/editing the test.
 CREATE POLICY "Centre staff manage assignments for their own students"
 ON public.test_assignments

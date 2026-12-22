@@ -1,16 +1,5 @@
 import { useState } from "react";
-import {
-  Loader2,
-  GraduationCap,
-  Sparkles,
-  ArrowRight,
-  BookOpen,
-  Award,
-  Clock,
-  Video,
-  MapPin,
-  Home,
-} from "lucide-react";
+import { LuLoaderCircle as Loader2, LuGraduationCap as GraduationCap, LuSparkles as Sparkles, LuArrowRight as ArrowRight, LuBookOpen as BookOpen, LuAward as Award, LuClock as Clock, LuVideo as Video, LuMapPin as MapPin, LuHouse as Home } from "react-icons/lu";
 import { Link, useSearchParams } from "react-router-dom";
 import { useCourses, type CourseRow } from "@/hooks/useCourses";
 import { useCenters } from "@/hooks/useCenters";
@@ -22,7 +11,7 @@ import courseChemistry from "@/assets/course-chemistry.webp";
 import courseMaths from "@/assets/course-maths.webp";
 import courseBiology from "@/assets/course-biology.webp";
 import coursesHero from "@/assets/courses-hero.webp";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
 
 const goalFilters = ["All", "IIT-JEE", "NEET", "Pre Foundation"] as const;

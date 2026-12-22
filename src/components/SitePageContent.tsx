@@ -1,4 +1,4 @@
-import BansalBadge from "@/components/bansal/BansalBadge";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 import { useSitePage } from "@/hooks/useSitePage";
 import Seo from "@/components/Seo";
 
@@ -16,11 +16,11 @@ const SitePageContent = ({ slug, fallbackTitle, badge = "Legal" }: Props) => {
   return (
     <div className="bg-background">
       <Seo title={title} raw description={`${title} for Vidhigya — India's most trusted IIT-JEE and NEET coaching institute.`} path={`/${slug}`} />
-      <section className="bg-gradient-to-br from-bansal-blue to-bansal-blue-dark text-white py-14">
+      <section className="bg-gradient-to-br from-vidhigya-purple to-vidhigya-purple-dark text-white py-14">
         <div className="container mx-auto px-4 max-w-3xl text-center">
-          <BansalBadge tone="orange" className="mb-3">
+          <VidhigyaBadge tone="orange" className="mb-3">
             {badge}
-          </BansalBadge>
+          </VidhigyaBadge>
           <h1 className="font-display text-4xl font-extrabold">{title}</h1>
           {page?.updated_at && (
             <p className="text-white/80 text-sm mt-2">
@@ -39,7 +39,7 @@ const SitePageContent = ({ slug, fallbackTitle, badge = "Legal" }: Props) => {
             </div>
           ) : (
             <div
-              className="prose prose-sm md:prose-base max-w-none prose-headings:font-display prose-headings:text-bansal-blue prose-a:text-bansal-orange"
+              className="prose prose-sm md:prose-base max-w-none prose-headings:font-display prose-headings:text-vidhigya-purple prose-a:text-vidhigya-orange"
               dangerouslySetInnerHTML={{ __html: html }}
             />
           )}

@@ -1,4 +1,4 @@
-import { Shield, Flag, Check, Eye, Loader2, ShieldOff } from "lucide-react";
+import { LuShield as Shield, LuFlag as Flag, LuCheck as Check, LuEye as Eye, LuLoaderCircle as Loader2, LuShieldOff as ShieldOff } from "react-icons/lu";
 import { useEffect, useMemo, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";

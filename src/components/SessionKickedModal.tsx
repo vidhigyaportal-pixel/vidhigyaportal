@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { MonitorSmartphone, LogIn } from "lucide-react";
+import { LuMonitorSmartphone as MonitorSmartphone, LuLogIn as LogIn } from "react-icons/lu";
 
 interface Props {
   open: boolean;
@@ -43,7 +43,7 @@ export function SessionKickedModal({ open, deviceLabel }: Props) {
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-bansal-orange ring-1 ring-bansal-orange/20">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-vidhigya-orange ring-1 ring-vidhigya-orange/20">
             <MonitorSmartphone className="h-6 w-6" />
           </div>
           <DialogTitle className="text-center text-xl">
@@ -59,7 +59,7 @@ export function SessionKickedModal({ open, deviceLabel }: Props) {
           <Button
             onClick={handleSignIn}
             disabled={busy}
-            className="w-full bg-bansal-orange hover:bg-bansal-orange/90"
+            className="w-full bg-vidhigya-orange hover:bg-vidhigya-orange/90"
           >
             <LogIn className="mr-2 h-4 w-4" />
             {busy ? "Signing out…" : "Sign in again"}

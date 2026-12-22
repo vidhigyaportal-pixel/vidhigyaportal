@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Calendar, IndianRupee, Clock, ChevronDown, FileText, FileDown } from "lucide-react";
+import { LuCalendar as Calendar, LuIndianRupee as IndianRupee, LuClock as Clock, LuChevronDown as ChevronDown, LuFileText as FileText, LuFileDown as FileDown } from "react-icons/lu";
 import Seo from "@/components/Seo";
-import BansalButton from "@/components/bansal/BansalButton";
-import BansalCard from "@/components/bansal/BansalCard";
-import BansalBadge from "@/components/bansal/BansalBadge";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
+import VidhigyaCard from "@/components/vidhigya/VidhigyaCard";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 import boostHero from "@/assets/boost-hero-banner.png";
-import { FloatingIcons, DotTexture } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture } from "@/components/vidhigya/VidhigyaDecor";
 import BoostRegistrationModal from "@/components/BoostRegistrationModal";
 import { useBoostSettings } from "@/hooks/useBoostSettings";
 import { useSiteBanner } from "@/hooks/useSiteBanner";
@@ -32,18 +32,18 @@ export default function BoostPage() {
     <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-md">
       <table className="w-full text-sm text-left border-collapse">
         <thead>
-          <tr className="bg-bansal-blue text-white font-semibold">
+          <tr className="bg-vidhigya-purple text-white font-semibold">
             <th className="p-3 border-b border-border text-center">Sr.No.</th>
             <th className="p-3 border-b border-border">Score in BOOST</th>
             <th className="p-3 border-b border-border text-center">% Scholarship</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border text-bansal-black">
+        <tbody className="divide-y divide-border text-vidhigya-ink">
           {rows.map((item, i) => (
             <tr key={startIndex + i} className="hover:bg-muted/30">
               <td className="p-3 text-center font-bold bg-muted/10">{startIndex + i + 1}</td>
               <td className="p-3 font-medium">{item.score}</td>
-              <td className="p-3 text-center font-bold text-bansal-orange">{item.scholarship}</td>
+              <td className="p-3 text-center font-bold text-vidhigya-orange">{item.scholarship}</td>
             </tr>
           ))}
         </tbody>
@@ -68,47 +68,47 @@ export default function BoostPage() {
       />
       <BoostRegistrationModal open={regOpen} onClose={() => setRegOpen(false)} />
       {/* Hero */}
-      <section className="bg-bansal-blue text-white py-16 md:py-24 relative overflow-hidden">
+      <section className="bg-vidhigya-purple text-white py-16 md:py-24 relative overflow-hidden">
         <img
           src={banner?.image_url || boostHero}
           alt="BOOST scholarship test — confident student surrounded by glowing science and math symbols"
           className="absolute inset-0 h-full w-full object-cover object-right"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-bansal-blue via-bansal-blue/85 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-bansal-blue/40 via-transparent to-bansal-blue/60 md:hidden" />
+        <div className="absolute inset-0 bg-gradient-to-r from-vidhigya-purple via-vidhigya-purple/85 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-vidhigya-purple/40 via-transparent to-vidhigya-purple/60 md:hidden" />
         <FloatingIcons defaultTone="white" className="opacity-30" />
         <DotTexture tone="white" className="opacity-15 decor-fade" />
         <div className="container mx-auto px-4 relative">
           <div className="max-w-3xl">
-            <BansalBadge variant="orange" className="mb-5">
+            <VidhigyaBadge variant="orange" className="mb-5">
               Vidhigya Flagship Scholarship Test
-            </BansalBadge>
+            </VidhigyaBadge>
             <h1 className="font-display text-4xl md:text-6xl font-bold leading-tight mb-5">
               {banner?.headline ? (
                 banner.headline
               ) : (
                 <>
-                  BOOST <span className="text-bansal-orange">Scholarship Test</span>
+                  BOOST <span className="text-vidhigya-orange">Scholarship Test</span>
                 </>
               )}
             </h1>
             <p className="text-lg md:text-xl text-white/85 mb-8 max-w-2xl leading-relaxed">
               {banner?.subheading || (
                 <>
-                  Win up to <span className="text-bansal-orange font-bold">{boost.card.scholarship}</span> on India's most
-                  trusted JEE / NEET coaching at Vidhigya, Kota. Just{" "}
+                  Win up to <span className="text-vidhigya-orange font-bold">{boost.card.scholarship}</span> on India's most
+                  coaching at Vidhigya. Just{" "}
                   <span className="font-bold">₹{boost.priceInr}</span> to register.
                 </>
               )}
             </p>
             <div className="flex flex-wrap gap-3">
-              <BansalButton variant="cta" className="text-base px-8 py-4" onClick={() => setRegOpen(true)}>
+              <VidhigyaButton variant="cta" className="text-base px-8 py-4" onClick={() => setRegOpen(true)}>
                 {boost.registrationOpen ? "Register Now" : "Registrations Closed"}
-              </BansalButton>
+              </VidhigyaButton>
               <a href="#how-it-works">
-                <BansalButton variant="ghost-white" className="text-base px-8 py-4">
+                <VidhigyaButton variant="ghost-white" className="text-base px-8 py-4">
                   How it works
-                </BansalButton>
+                </VidhigyaButton>
               </a>
             </div>
             {boost.examDateLabels.length > 0 && (
@@ -121,7 +121,7 @@ export default function BoostPage() {
                         <span
                           className={
                             isNext
-                              ? "rounded-full bg-bansal-orange text-white px-4 py-1.5 text-sm font-bold ring-2 ring-white/40 shadow-lg"
+                              ? "rounded-full bg-vidhigya-orange text-white px-4 py-1.5 text-sm font-bold ring-2 ring-white/40 shadow-lg"
                               : "rounded-full bg-white/15 text-white px-4 py-1.5 text-sm font-semibold"
                           }
                         >
@@ -143,7 +143,7 @@ export default function BoostPage() {
                 { v: "30K+", l: "Students/Year" },
               ].map((s) => (
                 <div key={s.l}>
-                  <div className="font-display text-3xl md:text-4xl font-bold text-bansal-orange">{s.v}</div>
+                  <div className="font-display text-3xl md:text-4xl font-bold text-vidhigya-orange">{s.v}</div>
                   <div className="text-sm text-white/70 mt-1">{s.l}</div>
                 </div>
               ))}
@@ -157,16 +157,16 @@ export default function BoostPage() {
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="grid md:grid-cols-12 gap-8 md:gap-12 items-center">
             <div className="md:col-span-5">
-              <BansalBadge variant="blue" className="mb-4">
+              <VidhigyaBadge variant="blue" className="mb-4">
                 {legacy.badge}
-              </BansalBadge>
-              <h2 className="font-display text-3xl md:text-4xl font-bold text-bansal-black leading-tight">
+              </VidhigyaBadge>
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-vidhigya-ink leading-tight">
                 {legacy.heading}
               </h2>
             </div>
             <div className="md:col-span-7 space-y-4 text-muted-foreground leading-relaxed text-sm md:text-base">
               <p>{legacy.body}</p>
-              <p className="bg-primary/5 p-4 rounded-xl border border-primary/10 text-bansal-black font-medium">
+              <p className="bg-primary/5 p-4 rounded-xl border border-primary/10 text-vidhigya-ink font-medium">
                 <strong>{legacy.calloutTitle}</strong> {legacy.calloutBody}
               </p>
             </div>
@@ -175,27 +175,27 @@ export default function BoostPage() {
       </section>
 
       {/* Benefits */}
-      <section className="py-16 md:py-20 bg-bansal-cream">
+      <section className="py-16 md:py-20 bg-vidhigya-cream">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <BansalBadge variant="blue" className="mb-3">
+            <VidhigyaBadge variant="blue" className="mb-3">
               Benefits of BOOST
-            </BansalBadge>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-bansal-black">Rewards Worth the Hustle</h2>
+            </VidhigyaBadge>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-vidhigya-ink">Rewards Worth the Hustle</h2>
           </div>
           <div className="grid gap-6 md:grid-cols-2 max-w-4xl mx-auto">
             {benefits.map((b) => {
               const Icon = resolveIcon(b.icon);
               return (
-                <BansalCard key={b.title} className="hover-lift border border-border/40 p-6 flex flex-col justify-between">
+                <VidhigyaCard key={b.title} className="hover-lift border border-border/40 p-6 flex flex-col justify-between">
                   <div>
-                    <div className="h-12 w-12 rounded-lg bg-bansal-orange/10 text-bansal-orange flex items-center justify-center mb-4">
+                    <div className="h-12 w-12 rounded-lg bg-vidhigya-orange/10 text-vidhigya-orange flex items-center justify-center mb-4">
                       <Icon className="h-6 w-6" />
                     </div>
-                    <h3 className="font-display text-xl font-bold text-bansal-black mb-3">{b.title}</h3>
+                    <h3 className="font-display text-xl font-bold text-vidhigya-ink mb-3">{b.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{b.desc}</p>
                   </div>
-                </BansalCard>
+                </VidhigyaCard>
               );
             })}
           </div>
@@ -206,16 +206,16 @@ export default function BoostPage() {
       <section id="how-it-works" className="py-16 md:py-20 bg-background">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="text-center mb-12">
-            <BansalBadge variant="blue" className="mb-3">
+            <VidhigyaBadge variant="blue" className="mb-3">
               Exam Structure
-            </BansalBadge>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-bansal-black">BOOST Details</h2>
+            </VidhigyaBadge>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-vidhigya-ink">BOOST Details</h2>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-lg">
             <table className="w-full text-sm text-left border-collapse">
               <thead>
-                <tr className="bg-bansal-blue text-white font-semibold">
+                <tr className="bg-vidhigya-purple text-white font-semibold">
                   <th className="p-4 border-b border-border">{examStructure.paramHeader}</th>
                   {examStructure.columns.map((c) => (
                     <th key={c} className="p-4 border-b border-border">
@@ -224,7 +224,7 @@ export default function BoostPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border text-bansal-black">
+              <tbody className="divide-y divide-border text-vidhigya-ink">
                 {examStructure.rows.map((row) => (
                   <tr key={row.label} className="hover:bg-muted/30">
                     <td className="p-4 font-bold bg-muted/20">{row.label}</td>
@@ -261,23 +261,23 @@ export default function BoostPage() {
 
           <div className="mt-6 space-y-3 bg-muted/40 p-5 rounded-xl border border-border/60 text-xs text-muted-foreground">
             <p>
-              <strong className="text-bansal-black">Legend:</strong> {examStructure.legend}
+              <strong className="text-vidhigya-ink">Legend:</strong> {examStructure.legend}
             </p>
             <p>
-              <strong className="text-bansal-black">Marking Scheme:</strong> {examStructure.markingScheme}
+              <strong className="text-vidhigya-ink">Marking Scheme:</strong> {examStructure.markingScheme}
             </p>
           </div>
         </div>
       </section>
 
       {/* Scholarship Matrix */}
-      <section className="py-16 md:py-20 bg-bansal-cream border-t border-b border-border/40">
+      <section className="py-16 md:py-20 bg-vidhigya-cream border-t border-b border-border/40">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="text-center mb-12">
-            <BansalBadge variant="orange" className="mb-3">
+            <VidhigyaBadge variant="orange" className="mb-3">
               Scholarship Grid
-            </BansalBadge>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-bansal-black">
+            </VidhigyaBadge>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-vidhigya-ink">
               Scholarship Based on Performance in BOOST
             </h2>
           </div>
@@ -289,7 +289,7 @@ export default function BoostPage() {
 
           {/* Notes list */}
           <div className="mt-10 p-6 rounded-2xl bg-card border border-border shadow-sm space-y-4">
-            <h3 className="font-display font-bold text-lg text-bansal-black border-b border-border/60 pb-2">
+            <h3 className="font-display font-bold text-lg text-vidhigya-ink border-b border-border/60 pb-2">
               Important Instructions &amp; Notes
             </h3>
             <ol className="list-decimal pl-5 space-y-3 text-sm text-muted-foreground leading-relaxed">
@@ -306,10 +306,10 @@ export default function BoostPage() {
         <section className="py-16 md:py-20 bg-background">
           <div className="container mx-auto px-4 max-w-4xl">
             <div className="text-center mb-12">
-              <BansalBadge variant="blue" className="mb-3">
+              <VidhigyaBadge variant="blue" className="mb-3">
                 Resources
-              </BansalBadge>
-              <h2 className="font-display text-3xl md:text-4xl font-bold text-bansal-black">
+              </VidhigyaBadge>
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-vidhigya-ink">
                 Sample Paper And Syllabus
               </h2>
             </div>
@@ -317,13 +317,13 @@ export default function BoostPage() {
             <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-lg">
               <table className="w-full text-sm text-left border-collapse">
                 <thead>
-                  <tr className="bg-bansal-blue text-white font-semibold">
+                  <tr className="bg-vidhigya-purple text-white font-semibold">
                     <th className="p-4 border-b border-border">Class</th>
                     <th className="p-4 border-b border-border text-center">Sample Paper</th>
                     <th className="p-4 border-b border-border text-center">Syllabus</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border text-bansal-black">
+                <tbody className="divide-y divide-border text-vidhigya-ink">
                   {syllabusRows.map((row) => (
                     <tr key={row.id} className="hover:bg-muted/30">
                       <td className="p-4 font-bold bg-muted/10">{row.class_label}</td>
@@ -347,7 +347,7 @@ export default function BoostPage() {
                             href={boostSyllabusPublicUrl(row.syllabus_path)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-bansal-orange/10 px-3 py-1.5 text-xs font-bold text-bansal-orange hover:bg-bansal-orange/20 transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-vidhigya-orange/10 px-3 py-1.5 text-xs font-bold text-vidhigya-orange hover:bg-vidhigya-orange/20 transition-colors"
                           >
                             <FileDown className="h-3.5 w-3.5" /> Get
                           </a>
@@ -365,29 +365,29 @@ export default function BoostPage() {
       )}
 
       {/* Timeline */}
-      <section className="py-16 md:py-20 bg-bansal-cream">
+      <section className="py-16 md:py-20 bg-vidhigya-cream">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <BansalBadge variant="blue" className="mb-3">
+            <VidhigyaBadge variant="blue" className="mb-3">
               Timeline
-            </BansalBadge>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-bansal-black">
+            </VidhigyaBadge>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-vidhigya-ink">
               From Registration to Scholarship
             </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-5 max-w-4xl mx-auto">
             {timeline.map((t, i) => (
-              <BansalCard key={t.phase} className="relative">
-                <div className="absolute -top-3 -left-3 h-8 w-8 rounded-full bg-bansal-orange text-white font-bold flex items-center justify-center text-sm shadow-md">
+              <VidhigyaCard key={t.phase} className="relative">
+                <div className="absolute -top-3 -left-3 h-8 w-8 rounded-full bg-vidhigya-orange text-white font-bold flex items-center justify-center text-sm shadow-md">
                   {i + 1}
                 </div>
-                <Calendar className="h-5 w-5 text-bansal-blue mb-3" />
-                <h3 className="font-display font-bold text-bansal-black">{t.phase}</h3>
-                <p className="text-bansal-orange text-xs font-bold uppercase tracking-wide mt-1">{t.date}</p>
+                <Calendar className="h-5 w-5 text-vidhigya-purple mb-3" />
+                <h3 className="font-display font-bold text-vidhigya-ink">{t.phase}</h3>
+                <p className="text-vidhigya-orange text-xs font-bold uppercase tracking-wide mt-1">{t.date}</p>
                 <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
                   {applyPriceToken(t.desc, boost.priceInr)}
                 </p>
-              </BansalCard>
+              </VidhigyaCard>
             ))}
           </div>
         </div>
@@ -397,10 +397,10 @@ export default function BoostPage() {
       <section className="py-16 md:py-20">
         <div className="container mx-auto px-4 max-w-3xl">
           <div className="text-center mb-10">
-            <BansalBadge variant="blue" className="mb-3">
+            <VidhigyaBadge variant="blue" className="mb-3">
               FAQs
-            </BansalBadge>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-bansal-black">Common Questions</h2>
+            </VidhigyaBadge>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-vidhigya-ink">Common Questions</h2>
           </div>
           <div className="space-y-3">
             {faqs.map((f, i) => {
@@ -414,7 +414,7 @@ export default function BoostPage() {
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : i)}
-                    className="w-full flex items-center justify-between p-5 text-left font-display font-semibold text-bansal-black hover:text-primary transition-colors focus:outline-none"
+                    className="w-full flex items-center justify-between p-5 text-left font-display font-semibold text-vidhigya-ink hover:text-primary transition-colors focus:outline-none"
                   >
                     <span className="pr-4">{question}</span>
                     <span className={`transition-transform duration-300 shrink-0 flex items-center justify-center h-8 w-8 rounded-full bg-primary/5 text-primary ${isOpen ? "rotate-180 bg-primary/10" : ""}`}>
@@ -435,14 +435,14 @@ export default function BoostPage() {
             })}
           </div>
 
-          <div className="mt-12 text-center p-8 rounded-2xl bg-gradient-to-r from-bansal-blue/5 via-primary/5 to-bansal-orange/5 border border-border/40">
-            <h3 className="font-display font-bold text-lg text-bansal-black mb-2">Still have questions?</h3>
+          <div className="mt-12 text-center p-8 rounded-2xl bg-gradient-to-r from-vidhigya-purple/5 via-primary/5 to-vidhigya-orange/5 border border-border/40">
+            <h3 className="font-display font-bold text-lg text-vidhigya-ink mb-2">Still have questions?</h3>
             <p className="text-sm text-muted-foreground mb-4">We are here to help you guide your student's future. Get in touch with our support team.</p>
             <div className="flex justify-center gap-3">
-              <a href="mailto:info@bansal.ac.in" className="inline-flex items-center justify-center rounded-lg bg-bansal-blue px-4 py-2 text-xs font-bold text-white hover:bg-bansal-blue/95 transition-colors">
+              <a href="mailto:info@vidhigya.in" className="inline-flex items-center justify-center rounded-lg bg-vidhigya-purple px-4 py-2 text-xs font-bold text-white hover:bg-vidhigya-purple/95 transition-colors">
                 Email Support
               </a>
-              <a href="/centres" className="inline-flex items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-xs font-bold text-bansal-black hover:bg-muted transition-colors">
+              <a href="/centres" className="inline-flex items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-xs font-bold text-vidhigya-ink hover:bg-muted transition-colors">
                 Contact Study Centres
               </a>
             </div>
@@ -451,18 +451,18 @@ export default function BoostPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-16 md:py-20 bg-bansal-blue text-white">
+      <section className="py-16 md:py-20 bg-vidhigya-purple text-white">
         <div className="container mx-auto px-4 text-center max-w-2xl">
-          <IndianRupee className="h-12 w-12 text-bansal-orange mx-auto mb-4" />
+          <IndianRupee className="h-12 w-12 text-vidhigya-orange mx-auto mb-4" />
           <h2 className="font-display text-3xl md:text-4xl font-bold mb-3">
             Your future called — at just ₹{boost.priceInr}.
           </h2>
           <p className="text-white/80 mb-7">
             Register on the official Vidhigya portal and lock in your BOOST slot today.
           </p>
-          <BansalButton variant="cta" className="text-base px-10 py-4" onClick={() => setRegOpen(true)}>
+          <VidhigyaButton variant="cta" className="text-base px-10 py-4" onClick={() => setRegOpen(true)}>
             {boost.registrationOpen ? "Fill an Application" : "Registrations Closed"}
-          </BansalButton>
+          </VidhigyaButton>
           <p className="mt-4 text-xs text-white/60 flex items-center justify-center gap-1">
             <Clock className="h-3 w-3" /> Refer dates from Page
           </p>

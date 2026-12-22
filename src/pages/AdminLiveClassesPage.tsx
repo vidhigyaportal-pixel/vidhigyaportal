@@ -1,19 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { List, type RowComponentProps } from "react-window";
-import {
-  Video,
-  Calendar,
-  Loader2,
-  Plus,
-  X,
-  Trash2,
-  Search,
-  Pencil,
-  ExternalLink,
-  Copy,
-  BookmarkPlus,
-  LayoutTemplate,
-} from "lucide-react";
+import { LuVideo as Video, LuCalendar as Calendar, LuLoaderCircle as Loader2, LuPlus as Plus, LuX as X, LuTrash2 as Trash2, LuSearch as Search, LuPencil as Pencil, LuExternalLink as ExternalLink, LuCopy as Copy, LuBookmarkPlus as BookmarkPlus, LuLayoutTemplate as LayoutTemplate } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
@@ -92,10 +79,10 @@ const buildJitsiUrl = (title: string) => {
     .replace(/^-+|-+$/g, "")
     .slice(0, 40) || "class";
   const suffix = Math.random().toString(36).slice(2, 8);
-  return `https://meet.jit.si/bansal-${slug}-${suffix}`;
+  return `https://meet.jit.si/vidhigya-${slug}-${suffix}`;
 };
 
-const isAutoJitsi = (url: string) => url.startsWith("https://meet.jit.si/bansal-");
+const isAutoJitsi = (url: string) => url.startsWith("https://meet.jit.si/vidhigya-");
 
 const toLocalInput = (iso: string) => {
   const d = new Date(iso);

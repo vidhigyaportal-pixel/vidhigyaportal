@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Download, Upload, X, Loader2, FileSpreadsheet, AlertCircle, CheckCircle2 } from "lucide-react";
+import { LuDownload as Download, LuUpload as Upload, LuX as X, LuLoaderCircle as Loader2, LuFileSpreadsheet as FileSpreadsheet, LuCircleAlert as AlertCircle, LuCircleCheck as CheckCircle2 } from "react-icons/lu";
 import Papa from "papaparse";
 import { toast } from "sonner";
 

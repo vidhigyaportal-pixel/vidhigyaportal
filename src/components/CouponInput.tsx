@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Tag, X } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuTag as Tag, LuX as X } from "react-icons/lu";
 import { previewCoupon, type CouponScope } from "@/lib/cashfree";
 
 type Props = {

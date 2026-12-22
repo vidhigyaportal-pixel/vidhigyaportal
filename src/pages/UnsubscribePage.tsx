@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, MailX, CheckCircle2, AlertTriangle, ShieldCheck } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuMailX as MailX, LuCircleCheck as CheckCircle2, LuTriangleAlert as AlertTriangle, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabaseEnv";
 
 const SUPABASE_URL = getSupabaseUrl();

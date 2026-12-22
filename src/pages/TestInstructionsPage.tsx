@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Clock, FileText, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuClock as Clock, LuFileText as FileText, LuLoaderCircle as Loader2, LuShieldCheck as ShieldCheck, LuTriangleAlert as AlertTriangle } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { getStudentAttemptGate } from "@/lib/testAttemptGuard";
 import { examPatternLabel } from "@/lib/examPattern";

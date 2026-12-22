@@ -1,4 +1,4 @@
-import { Library } from "lucide-react";
+import { LuLibrary as Library } from "react-icons/lu";
 import QuestionBankPanel from "@/components/QuestionBankPanel";
 import { useCenterAdmin } from "@/hooks/useCenterAdmin";
 

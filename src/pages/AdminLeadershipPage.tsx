@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Save, Trash2, ToggleLeft, ToggleRight, ChevronDown, ChevronUp } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPlus as Plus, LuSave as Save, LuTrash2 as Trash2, LuToggleLeft as ToggleLeft, LuToggleRight as ToggleRight, LuChevronDown as ChevronDown, LuChevronUp as ChevronUp } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -158,7 +158,7 @@ const AdminLeadershipPage = () => {
             <div key={p.id ?? `new-${idx}`} className="rounded-xl border bg-card">
               <div className="p-4 space-y-3">
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <input className="rounded-lg border px-3 py-2 text-sm" placeholder="Slug (e.g. vk-bansal)"
+                  <input className="rounded-lg border px-3 py-2 text-sm" placeholder="Slug (e.g. baahul-shastri)"
                     value={p.slug} onChange={(e) => updateProfile(idx, { slug: e.target.value })} />
                   <input className="rounded-lg border px-3 py-2 text-sm" placeholder="Name"
                     value={p.name} onChange={(e) => updateProfile(idx, { name: e.target.value })} />

@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Sparkles, Rocket, Stethoscope, Loader2, CheckCircle2, Phone, User, GraduationCap, MapPin } from "lucide-react";
+import { LuSparkles as Sparkles, LuRocket as Rocket, LuStethoscope as Stethoscope, LuLoaderCircle as Loader2, LuCircleCheck as CheckCircle2, LuPhone as Phone, LuUser as User, LuGraduationCap as GraduationCap, LuMapPin as MapPin } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import BansalButton from "@/components/bansal/BansalButton";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import { postSubmission } from "@/content/postSubmissionMessages";
 import { CLASS_LEVELS } from "@/lib/constants";
 import CityAutocompleteInput from "@/components/CityAutocompleteInput";
 
-const STORAGE_KEY = "bansal_welcome_popup_v1";
+const STORAGE_KEY = "vidhigya_welcome_popup_v1";
 // Popup is for students actively choosing a stream — Class 1-3 is too early.
 const POPUP_CLASS_LEVELS = CLASS_LEVELS.filter((c) => !["Class 1", "Class 2", "Class 3"].includes(c));
 
@@ -75,16 +75,16 @@ const WelcomeEnquiryPopup = () => {
       <DialogContent className="p-0 overflow-hidden max-w-md border-0 bg-transparent shadow-2xl">
         <div className="relative rounded-2xl overflow-hidden bg-form">
           {/* Header band */}
-          <div className="relative bg-gradient-to-br from-bansal-blue via-bansal-blue to-[#0b1a33] text-white px-6 pt-6 pb-8">
+          <div className="relative bg-gradient-to-br from-vidhigya-purple via-vidhigya-purple to-[#0b1a33] text-white px-6 pt-6 pb-8">
             <div className="absolute inset-0 grid-texture opacity-30" />
             <div className="relative">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-bansal-orange/15 border border-bansal-orange/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-bansal-orange">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-vidhigya-orange/15 border border-vidhigya-orange/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-vidhigya-orange">
                 <Sparkles className="h-3 w-3" /> Free Counselling
               </div>
               <DialogTitle asChild>
                 <h3 className="mt-3 font-display text-2xl md:text-[26px] font-extrabold leading-tight">
-                  Want to start your <span className="text-bansal-orange">Engineer</span> or{" "}
-                  <span className="text-bansal-orange">Doctor</span> journey?
+                  Want to start your <span className="text-vidhigya-orange">Engineer</span> or{" "}
+                  <span className="text-vidhigya-orange">Doctor</span> journey?
                 </h3>
               </DialogTitle>
               <DialogDescription asChild>
@@ -102,13 +102,13 @@ const WelcomeEnquiryPopup = () => {
                 <div className="h-14 w-14 rounded-full bg-emerald-100 grid place-items-center mx-auto">
                   <CheckCircle2 className="h-7 w-7 text-emerald-600" />
                 </div>
-                <h4 className="mt-3 font-display text-lg font-bold text-bansal-black">{postSubmission.welcomePopup.title(name.split(" ")[0])}</h4>
-                <p className="mt-1 text-sm text-bansal-gray">{postSubmission.welcomePopup.body(phone)}</p>
+                <h4 className="mt-3 font-display text-lg font-bold text-vidhigya-ink">{postSubmission.welcomePopup.title(name.split(" ")[0])}</h4>
+                <p className="mt-1 text-sm text-vidhigya-mist">{postSubmission.welcomePopup.body(phone)}</p>
               </div>
             ) : (
               <form onSubmit={submit} className="space-y-3">
                 <div>
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-bansal-gray">Target</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-vidhigya-mist">Target</label>
                   <div className="mt-1.5 grid grid-cols-3 gap-2">
                     {([
                       { label: "Engineer (JEE)", icon: Rocket },
@@ -121,8 +121,8 @@ const WelcomeEnquiryPopup = () => {
                         onClick={() => setGoal(label)}
                         className={`flex flex-col items-center gap-1 rounded-xl border-2 px-2 py-2.5 text-[11px] font-semibold transition ${
                           goal === label
-                            ? "border-bansal-orange bg-bansal-orange/10 text-bansal-black"
-                            : "border-bansal-cream bg-white text-bansal-gray hover:border-bansal-orange/40"
+                            ? "border-vidhigya-orange bg-vidhigya-orange/10 text-vidhigya-ink"
+                            : "border-vidhigya-cream bg-white text-vidhigya-mist hover:border-vidhigya-orange/40"
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -133,27 +133,27 @@ const WelcomeEnquiryPopup = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-bansal-gray">Your Name</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-vidhigya-mist">Your Name</label>
                   <div className="relative mt-1.5">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-bansal-gray" />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-vidhigya-mist" />
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       maxLength={100}
                       placeholder="Student / parent name"
-                      className="w-full rounded-xl border-2 border-bansal-cream bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-bansal-orange"
+                      className="w-full rounded-xl border-2 border-vidhigya-cream bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-vidhigya-orange"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-bansal-gray">Current Class</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-vidhigya-mist">Current Class</label>
                   <div className="relative mt-1.5">
-                    <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-bansal-gray" />
+                    <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-vidhigya-mist" />
                     <select
                       value={classLevel}
                       onChange={(e) => setClassLevel(e.target.value)}
-                      className="w-full appearance-none rounded-xl border-2 border-bansal-cream bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-bansal-orange"
+                      className="w-full appearance-none rounded-xl border-2 border-vidhigya-cream bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-vidhigya-orange"
                     >
                       {POPUP_CLASS_LEVELS.map((c) => (
                         <option key={c} value={c}>
@@ -166,44 +166,44 @@ const WelcomeEnquiryPopup = () => {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-semibold uppercase tracking-wide text-bansal-gray">City</label>
+                    <label className="text-[11px] font-semibold uppercase tracking-wide text-vidhigya-mist">City</label>
                     <div className="relative mt-1.5">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-bansal-gray z-10" />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-vidhigya-mist z-10" />
                       <CityAutocompleteInput
                         value={city}
                         onChange={setCity}
                         onSelectCity={(c, s) => { setCity(c); setState(s); }}
                         placeholder="Your city"
-                        className="w-full rounded-xl border-2 border-bansal-cream bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-bansal-orange"
+                        className="w-full rounded-xl border-2 border-vidhigya-cream bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-vidhigya-orange"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold uppercase tracking-wide text-bansal-gray">State</label>
+                    <label className="text-[11px] font-semibold uppercase tracking-wide text-vidhigya-mist">State</label>
                     <input
                       value={state}
                       onChange={(e) => setState(e.target.value)}
                       placeholder="Your state"
-                      className="w-full mt-1.5 rounded-xl border-2 border-bansal-cream bg-white px-3 py-2.5 text-sm outline-none focus:border-bansal-orange"
+                      className="w-full mt-1.5 rounded-xl border-2 border-vidhigya-cream bg-white px-3 py-2.5 text-sm outline-none focus:border-vidhigya-orange"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-bansal-gray">Mobile Number</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-vidhigya-mist">Mobile Number</label>
                   <div className="relative mt-1.5">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-bansal-gray" />
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-vidhigya-mist" />
                     <input
                       value={phone}
                       onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, "").slice(0, 10))}
                       inputMode="numeric"
                       placeholder="10-digit mobile"
-                      className="w-full rounded-xl border-2 border-bansal-cream bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-bansal-orange"
+                      className="w-full rounded-xl border-2 border-vidhigya-cream bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-vidhigya-orange"
                     />
                   </div>
                 </div>
 
-                <BansalButton type="submit" variant="primary" className="w-full justify-center" disabled={submitting}>
+                <VidhigyaButton type="submit" variant="primary" className="w-full justify-center" disabled={submitting}>
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" /> Sending...
@@ -211,12 +211,12 @@ const WelcomeEnquiryPopup = () => {
                   ) : (
                     <>Call Me Back</>
                   )}
-                </BansalButton>
+                </VidhigyaButton>
 
                 <button
                   type="button"
                   onClick={dismiss}
-                  className="w-full text-center text-xs text-bansal-gray hover:text-bansal-black underline-offset-2 hover:underline"
+                  className="w-full text-center text-xs text-vidhigya-mist hover:text-vidhigya-ink underline-offset-2 hover:underline"
                 >
                   Maybe later
                 </button>

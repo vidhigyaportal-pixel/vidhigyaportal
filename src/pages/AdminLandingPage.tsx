@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { publishedLandingConfigKey } from "@/hooks/useLandingConfig";
-import { Loader2, Save, Upload, Plus, Trash2, ExternalLink, Megaphone, ArrowUp, ArrowDown, Search, Check } from "lucide-react";
+import { CMS_ICON_NAMES } from "@/lib/iconByName";
+import { LuLoaderCircle as Loader2, LuSave as Save, LuUpload as Upload, LuPlus as Plus, LuTrash2 as Trash2, LuExternalLink as ExternalLink, LuMegaphone as Megaphone, LuArrowUp as ArrowUp, LuArrowDown as ArrowDown, LuSearch as Search, LuCheck as Check } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { toast } from "sonner";
@@ -344,7 +345,7 @@ export default function AdminLandingPage() {
             <div className="space-y-2">
               {(cfg.about.usps || []).map((u, i) => (
                 <div key={i} className="grid items-end gap-2 rounded-md border border-border p-3 md:grid-cols-[140px_1fr_2fr_auto]">
-                  <div><Label className="text-xs">Lucide icon</Label><Input value={u.icon} onChange={(e) => updateUsp(i, { icon: e.target.value })} /></div>
+                  <div><Label className="text-xs">Icon</Label><Input value={u.icon} onChange={(e) => updateUsp(i, { icon: e.target.value })} /></div>
                   <div><Label className="text-xs">Title</Label><Input value={u.title} onChange={(e) => updateUsp(i, { title: e.target.value })} /></div>
                   <div><Label className="text-xs">Description</Label><Input value={u.text} onChange={(e) => updateUsp(i, { text: e.target.value })} /></div>
                   <div className="flex gap-1">
@@ -355,7 +356,7 @@ export default function AdminLandingPage() {
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">Icons: any Lucide name e.g. <code>Zap</code>, <code>Trophy</code>, <code>Target</code>, <code>BookOpen</code>.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Icon names: {CMS_ICON_NAMES.join(", ")}. Other names show a sparkle.</p>
           </div>
         </TabsContent>
 

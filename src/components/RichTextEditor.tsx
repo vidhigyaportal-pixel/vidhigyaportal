@@ -5,25 +5,7 @@ import { TableRow } from "@tiptap/extension-table-row";
 import { TableCell } from "@tiptap/extension-table-cell";
 import { TableHeader } from "@tiptap/extension-table-header";
 import { useEffect } from "react";
-import {
-  Bold,
-  Italic,
-  Underline as UnderlineIcon,
-  List,
-  ListOrdered,
-  Heading2,
-  Heading3,
-  Quote,
-  Undo2,
-  Redo2,
-  Minus,
-  Table as TableIcon,
-  Rows3,
-  Columns3,
-  Trash,
-  Trash2,
-  MinusSquare,
-} from "lucide-react";
+import { LuBold as Bold, LuItalic as Italic, LuUnderline as UnderlineIcon, LuList as List, LuListOrdered as ListOrdered, LuHeading2 as Heading2, LuHeading3 as Heading3, LuQuote as Quote, LuUndo2 as Undo2, LuRedo2 as Redo2, LuMinus as Minus, LuTable as TableIcon, LuRows3 as Rows3, LuColumns3 as Columns3, LuTrash as Trash, LuTrash2 as Trash2, LuSquareMinus as MinusSquare } from "react-icons/lu";
 import { Toggle } from "@/components/ui/toggle";
 import { Button } from "@/components/ui/button";
 import {

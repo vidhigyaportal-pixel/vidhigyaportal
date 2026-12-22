@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Upload,
-  X,
-  FileText,
-  AlertCircle,
-  Loader2,
-  CheckCircle2,
-  Trash2,
-} from "lucide-react";
+import { LuUpload as Upload, LuX as X, LuFileText as FileText, LuCircleAlert as AlertCircle, LuLoaderCircle as Loader2, LuCircleCheck as CheckCircle2, LuTrash2 as Trash2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";

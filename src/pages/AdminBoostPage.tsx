@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Award, Loader2, Search, Download, Check, X as XIcon, Trash2 } from "lucide-react";
+import { LuAward as Award, LuLoaderCircle as Loader2, LuSearch as Search, LuDownload as Download, LuCheck as Check, LuX as XIcon, LuTrash2 as Trash2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { toast } from "sonner";
@@ -218,7 +218,7 @@ const AdminBoostPage = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Award className="h-6 w-6 text-bansal-orange" /> BOOST Registrations
+            <Award className="h-6 w-6 text-vidhigya-orange" /> BOOST Registrations
           </h1>
           <p className="text-sm text-muted-foreground">Manage scholarship exam registrations and payments</p>
         </div>
@@ -368,7 +368,7 @@ const AdminBoostPage = () => {
                   </td>
 
                   <td className="p-3">
-                    <span className="inline-flex rounded-full bg-bansal-blue/10 text-bansal-blue px-2 py-0.5 text-[10px] font-bold">{r.status}</span>
+                    <span className="inline-flex rounded-full bg-vidhigya-purple/10 text-vidhigya-purple px-2 py-0.5 text-[10px] font-bold">{r.status}</span>
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("en-IN")}</td>
                   {isStaff && (

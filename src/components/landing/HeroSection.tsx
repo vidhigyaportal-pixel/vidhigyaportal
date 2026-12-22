@@ -1,5 +1,5 @@
 import type { FormConfig, HeroConfig } from "@/lib/landingSchemas";
-import { Calendar, Sparkles } from "lucide-react";
+import { LuCalendar as Calendar, LuSparkles as Sparkles } from "react-icons/lu";
 import CountdownTimer from "./CountdownTimer";
 import LeadForm from "./LeadForm";
 

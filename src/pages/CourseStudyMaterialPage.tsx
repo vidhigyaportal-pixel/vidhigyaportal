@@ -2,25 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
-import {
-  BookOpen,
-  ChevronRight,
-  FileText,
-  PlayCircle,
-  ClipboardCheck,
-  ArrowLeft,
-  Loader2,
-  Download,
-  Atom,
-  FlaskConical,
-  Sigma,
-  Leaf,
-  GraduationCap,
-  CheckCircle2,
-  Clock,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { LuBookOpen as BookOpen, LuChevronRight as ChevronRight, LuFileText as FileText, LuCirclePlay as PlayCircle, LuClipboardCheck as ClipboardCheck, LuArrowLeft as ArrowLeft, LuLoaderCircle as Loader2, LuDownload as Download, LuAtom as Atom, LuFlaskConical as FlaskConical, LuSigma as Sigma, LuLeaf as Leaf, LuGraduationCap as GraduationCap, LuCircleCheck as CheckCircle2, LuClock as Clock, LuLayers as Layers, LuSparkles as Sparkles } from "react-icons/lu";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {

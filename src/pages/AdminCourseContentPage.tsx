@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { format } from "date-fns";
-import {
-  FileText, Upload, Loader2, Trash2, Eye, EyeOff, Search, BookOpen, ArrowLeft, Download, X,
-  Plus, Video, Youtube, Pencil, FolderPlus, GripVertical, CheckCircle2, AlertCircle
-
-} from "lucide-react";
+import { LuFileText as FileText, LuUpload as Upload, LuLoaderCircle as Loader2, LuTrash2 as Trash2, LuEye as Eye, LuEyeOff as EyeOff, LuSearch as Search, LuBookOpen as BookOpen, LuArrowLeft as ArrowLeft, LuDownload as Download, LuX as X, LuPlus as Plus, LuVideo as Video, LuYoutube as Youtube, LuPencil as Pencil, LuFolderPlus as FolderPlus, LuGripVertical as GripVertical, LuCircleCheck as CheckCircle2, LuCircleAlert as AlertCircle } from "react-icons/lu";
 import {
   closestCenter,
   DndContext,

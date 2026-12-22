@@ -1,10 +1,10 @@
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, BookOpen, Video, ClipboardCheck, BarChart3, User } from "lucide-react";
+import { LuHouse as Home, LuBookOpen as BookOpen, LuVideo as Video, LuClipboardCheck as ClipboardCheck, LuChartColumn as BarChart3, LuUser as User } from "react-icons/lu";
 import LogoutButton from "@/components/LogoutButton";
 import { memo, useCallback } from "react";
 import LiveBadge from "@/components/LiveBadge";
 import NotificationBell from "@/components/NotificationBell";
-import BansalLogo from "@/components/bansal/BansalLogo";
+import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 import ProfileCompletionDialog from "@/components/ProfileCompletionDialog";
 import { useAppStore } from "@/store/useAppStore";
 import { useAuth } from "@/context/AuthContext";
@@ -57,7 +57,7 @@ const StudentSidebar = memo(({ fullName, avatarUrl, initials, onLogout }: Sideba
     <aside className="hidden lg:flex w-[240px] flex-col border-r border-border bg-card sticky top-0 h-screen overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="px-4 py-5 border-b border-border">
         <Link to="/" className="flex items-center justify-center">
-          <BansalLogo className="h-12 w-auto" />
+          <VidhigyaLogo className="h-12 w-auto" />
         </Link>
       </div>
 
@@ -115,7 +115,7 @@ const StudentHeader = memo(({ fullName, avatarUrl }: { fullName: string; avatarU
   <header className="sticky top-0 z-40 flex shrink-0 items-center justify-between border-b border-border bg-card px-4 py-3 lg:px-6">
     <div className="flex items-center gap-3">
       <div className="lg:hidden">
-        <BansalLogo className="h-9 w-auto" />
+        <VidhigyaLogo className="h-9 w-auto" />
       </div>
     </div>
     <div className="flex items-center gap-3">

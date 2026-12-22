@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X, UserPlus, Trash2, Loader2 } from "lucide-react";
+import { LuX as X, LuUserPlus as UserPlus, LuTrash2 as Trash2, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { extractEdgeFunctionError } from "@/lib/edgeFunctionError";

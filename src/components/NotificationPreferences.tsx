@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell, Mail, MessageCircle, MessageSquare, CalendarClock, CreditCard, Sparkles, Loader2 } from "lucide-react";
+import { LuBell as Bell, LuMail as Mail, LuMessageCircle as MessageCircle, LuMessageSquare as MessageSquare, LuCalendarClock as CalendarClock, LuCreditCard as CreditCard, LuSparkles as Sparkles, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "@/hooks/use-toast";

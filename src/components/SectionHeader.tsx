@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { LuChevronRight as ChevronRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 
 interface SectionHeaderProps {

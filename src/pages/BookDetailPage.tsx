@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, BookOpen, Loader2, ShoppingCart, Tag, Truck, ShieldCheck } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuBookOpen as BookOpen, LuLoaderCircle as Loader2, LuShoppingCart as ShoppingCart, LuTag as Tag, LuTruck as Truck, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 import { useBookDetail } from "@/hooks/useBooks";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "sonner";
@@ -53,18 +53,18 @@ const BookDetailPage = () => {
         </Link>
 
         <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-2">
-          <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[hsl(var(--bansal-orange))]/15 to-[hsl(var(--navy))]/10">
+          <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[hsl(var(--vidhigya-orange))]/15 to-[hsl(var(--navy))]/10">
             {book.cover_url ? (
               <img src={book.cover_url} alt={book.title} className="h-full w-full object-cover" />
             ) : (
-              <BookOpen className="h-32 w-32 text-[hsl(var(--bansal-orange))]" />
+              <BookOpen className="h-32 w-32 text-[hsl(var(--vidhigya-orange))]" />
             )}
           </div>
 
           <div>
             <div className="flex flex-wrap gap-2">
               {book.target_exam && (
-                <span className="rounded-full bg-[hsl(var(--bansal-orange))]/10 px-3 py-1 text-xs font-bold text-[hsl(var(--bansal-orange))]">
+                <span className="rounded-full bg-[hsl(var(--vidhigya-orange))]/10 px-3 py-1 text-xs font-bold text-[hsl(var(--vidhigya-orange))]">
                   {book.target_exam}
                 </span>
               )}
@@ -102,7 +102,7 @@ const BookDetailPage = () => {
               <button
                 disabled={book.stock === 0}
                 onClick={handleAdd}
-                className="inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--bansal-orange))] px-6 py-3 font-bold text-white hover:bg-[hsl(var(--bansal-orange))]/90 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--vidhigya-orange))] px-6 py-3 font-bold text-white hover:bg-[hsl(var(--vidhigya-orange))]/90 disabled:opacity-50"
               >
                 <ShoppingCart className="h-4 w-4" />
                 {book.stock === 0 ? "Out of stock" : "Add to Cart"}
@@ -111,7 +111,7 @@ const BookDetailPage = () => {
                 <Link
                   to="/e-store/checkout"
                   onClick={handleAdd}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[hsl(var(--bansal-orange))] px-6 py-3 font-bold text-[hsl(var(--bansal-orange))] hover:bg-[hsl(var(--bansal-orange))]/10"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[hsl(var(--vidhigya-orange))] px-6 py-3 font-bold text-[hsl(var(--vidhigya-orange))] hover:bg-[hsl(var(--vidhigya-orange))]/10"
                 >
                   Buy Now
                 </Link>
@@ -120,11 +120,11 @@ const BookDetailPage = () => {
 
             <div className="mt-8 grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-border p-3">
-                <Truck className="h-5 w-5 text-[hsl(var(--bansal-orange))]" />
+                <Truck className="h-5 w-5 text-[hsl(var(--vidhigya-orange))]" />
                 <p className="mt-1 text-xs font-bold">Free shipping over ₹500</p>
               </div>
               <div className="rounded-xl border border-border p-3">
-                <ShieldCheck className="h-5 w-5 text-[hsl(var(--bansal-orange))]" />
+                <ShieldCheck className="h-5 w-5 text-[hsl(var(--vidhigya-orange))]" />
                 <p className="mt-1 text-xs font-bold">7-day replacement</p>
               </div>
             </div>

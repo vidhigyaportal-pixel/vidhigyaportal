@@ -1,19 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  Plus,
-  Trash2,
-  Pencil,
-  ChevronRight,
-  ChevronDown,
-  GripVertical,
-  Eye,
-  Video,
-  FileText,
-  ExternalLink,
-  Upload,
-} from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuPlus as Plus, LuTrash2 as Trash2, LuPencil as Pencil, LuChevronRight as ChevronRight, LuChevronDown as ChevronDown, LuGripVertical as GripVertical, LuEye as Eye, LuVideo as Video, LuFileText as FileText, LuExternalLink as ExternalLink, LuUpload as Upload } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/context/AuthContext";
 import { useCenterAdmin } from "@/hooks/useCenterAdmin";
-import { Lock } from "lucide-react";
+import { LuLock as Lock } from "react-icons/lu";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";

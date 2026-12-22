@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 
 type Banner = { id: string; image_url: string; link: string | null };
 
-const DEFAULT_BANNERS: Banner[] = [
-  { id: "default-1", image_url: "/images/banner1.png", link: null },
-  { id: "default-2", image_url: "/images/banner2.jpg", link: null },
-];
+// No stock banners: a centre without its own carousel rows shows nothing.
+const DEFAULT_BANNERS: Banner[] = [];
 
 export default function CentreCarousel({ centerId }: { centerId: string }) {
   const [banners, setBanners] = useState<Banner[]>(DEFAULT_BANNERS);
@@ -88,7 +86,7 @@ export default function CentreCarousel({ centerId }: { centerId: string }) {
             type="button"
             aria-label="Previous banner"
             onClick={() => go(index - 1)}
-            className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-bansal-orange shadow-md grid place-items-center transition"
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-vidhigya-orange shadow-md grid place-items-center transition"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -96,7 +94,7 @@ export default function CentreCarousel({ centerId }: { centerId: string }) {
             type="button"
             aria-label="Next banner"
             onClick={() => go(index + 1)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-bansal-orange shadow-md grid place-items-center transition"
+            className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-vidhigya-orange shadow-md grid place-items-center transition"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -108,7 +106,7 @@ export default function CentreCarousel({ centerId }: { centerId: string }) {
                 aria-label={`Go to banner ${i + 1}`}
                 onClick={() => go(i)}
                 className={`h-2 rounded-full transition-all ${
-                  i === index ? "w-6 bg-bansal-orange" : "w-2 bg-white/70 hover:bg-white"
+                  i === index ? "w-6 bg-vidhigya-orange" : "w-2 bg-white/70 hover:bg-white"
                 }`}
               />
             ))}

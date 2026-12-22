@@ -1,5 +1,5 @@
 import type { DetailsBlock } from "@/lib/landingSchemas";
-import { GraduationCap, Clock, Monitor, CalendarDays, Languages, CalendarClock } from "lucide-react";
+import { LuGraduationCap as GraduationCap, LuClock as Clock, LuMonitor as Monitor, LuCalendarDays as CalendarDays, LuLanguages as Languages, LuCalendarClock as CalendarClock } from "react-icons/lu";
 
 const ROWS: { key: keyof DetailsBlock; label: string; Icon: any }[] = [
   { key: "eligibility", label: "Eligibility", Icon: GraduationCap },

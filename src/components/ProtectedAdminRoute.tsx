@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { useAuth } from "@/context/AuthContext";
 
 /**

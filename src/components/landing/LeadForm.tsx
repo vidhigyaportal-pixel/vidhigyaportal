@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuCircleCheck as CheckCircle2 } from "react-icons/lu";
 import { toast } from "sonner";
 import { trackMetaEvent } from "@/lib/metaPixel";
 import { getEnquiryAttribution } from "@/lib/enquiryAttribution";

@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Mail, Phone, MapPin, MessageCircle, Send, CheckCircle2, Loader2, Clock, ChevronDown } from "lucide-react";
+import { LuMail as Mail, LuPhone as Phone, LuMapPin as MapPin, LuMessageCircle as MessageCircle, LuSend as Send, LuCircleCheck as CheckCircle2, LuLoaderCircle as Loader2, LuClock as Clock, LuChevronDown as ChevronDown } from "react-icons/lu";
 import { z } from "zod";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import BansalButton from "@/components/bansal/BansalButton";
-import BansalCard from "@/components/bansal/BansalCard";
-import BansalBadge from "@/components/bansal/BansalBadge";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
+import VidhigyaCard from "@/components/vidhigya/VidhigyaCard";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 import contactHero from "@/assets/contact-hero.webp";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import SubmissionSuccess from "@/components/SubmissionSuccess";
 import { sendConfirmation } from "@/lib/sendConfirmation";
 import Seo from "@/components/Seo";
@@ -110,11 +110,11 @@ export default function ContactPage() {
         <FloatingIcons defaultTone="white" />
         <DotTexture tone="white" className="opacity-30 decor-fade" />
         <div className="container relative z-10 mx-auto px-4 text-center max-w-3xl">
-          <BansalBadge variant="orange" className="mb-4">
+          <VidhigyaBadge variant="orange" className="mb-4">
             Reach Us
-          </BansalBadge>
+          </VidhigyaBadge>
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">
-            We're here to <span className="text-bansal-orange">guide you</span>.
+            We're here to <span className="text-vidhigya-orange">guide you</span>.
           </h1>
           <p className="text-white/85 text-lg">
             Have questions about courses, admissions, BOOST, or careers? Drop us a message — a Vidhigya counsellor will
@@ -127,7 +127,7 @@ export default function ContactPage() {
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid lg:grid-cols-5 gap-8 items-start">
             {/* Form */}
-            <BansalCard className="lg:col-span-3 p-8 form-surface">
+            <VidhigyaCard className="lg:col-span-3 p-8 form-surface">
               {submitted ? (
                 <SubmissionSuccess
                   title="Thank you! Your message is on its way."
@@ -137,14 +137,14 @@ export default function ContactPage() {
                 />
               ) : (
                 <>
-                  <h2 className="font-display text-2xl font-bold text-bansal-black mb-1">Send us a message</h2>
+                  <h2 className="font-display text-2xl font-bold text-vidhigya-ink mb-1">Send us a message</h2>
                   <p className="text-sm text-muted-foreground mb-6">
                     Fill the form and our admissions team will reach out.
                   </p>
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs font-semibold text-bansal-black uppercase tracking-wide">
+                        <label className="text-xs font-semibold text-vidhigya-ink uppercase tracking-wide">
                           Full Name *
                         </label>
                         <input
@@ -154,11 +154,11 @@ export default function ContactPage() {
                           placeholder="Your name"
                           maxLength={100}
                           required
-                          className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-bansal-black focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+                          className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-vidhigya-ink focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-bansal-black uppercase tracking-wide">
+                        <label className="text-xs font-semibold text-vidhigya-ink uppercase tracking-wide">
                           Phone *
                         </label>
                         <input
@@ -170,12 +170,12 @@ export default function ContactPage() {
                           onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
                           placeholder="10-digit mobile"
                           required
-                          className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-bansal-black focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+                          className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-vidhigya-ink focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-bansal-black uppercase tracking-wide">Email *</label>
+                      <label className="text-xs font-semibold text-vidhigya-ink uppercase tracking-wide">Email *</label>
                       <input
                         type="email"
                         value={form.email}
@@ -183,15 +183,15 @@ export default function ContactPage() {
                         placeholder="you@example.com"
                         maxLength={255}
                         required
-                        className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-bansal-black focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+                        className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-vidhigya-ink focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-bansal-black uppercase tracking-wide">Subject</label>
+                      <label className="text-xs font-semibold text-vidhigya-ink uppercase tracking-wide">Subject</label>
                       <select
                         value={form.subject}
                         onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                        className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-bansal-black focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+                        className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-vidhigya-ink focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
                       >
                         <option value="">Select a topic</option>
                         <option value="JEE Admission">JEE Admission</option>
@@ -204,7 +204,7 @@ export default function ContactPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-bansal-black uppercase tracking-wide">
+                      <label className="text-xs font-semibold text-vidhigya-ink uppercase tracking-wide">
                         Message *
                       </label>
                       <textarea
@@ -214,10 +214,10 @@ export default function ContactPage() {
                         placeholder="Tell us about your goals, current class, target exam…"
                         maxLength={2000}
                         required
-                        className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-bansal-black focus:outline-none focus:ring-2 focus:ring-bansal-orange resize-none"
+                        className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-vidhigya-ink focus:outline-none focus:ring-2 focus:ring-vidhigya-orange resize-none"
                       />
                     </div>
-                    <BansalButton type="submit" variant="cta" disabled={submitting} className="w-full">
+                    <VidhigyaButton type="submit" variant="cta" disabled={submitting} className="w-full">
                       {submitting ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" /> Sending…
@@ -227,19 +227,19 @@ export default function ContactPage() {
                           <Send className="h-4 w-4" /> Send Message
                         </>
                       )}
-                    </BansalButton>
+                    </VidhigyaButton>
                     <p className="text-xs text-muted-foreground text-center">
                       By submitting, you agree to be contacted by Vidhigya admissions team.
                     </p>
                   </form>
                 </>
               )}
-            </BansalCard>
+            </VidhigyaCard>
 
             {/* Right column: channels + HQ */}
             <div className="lg:col-span-2 space-y-5">
-              <BansalCard>
-                <h3 className="font-display text-lg font-bold text-bansal-black mb-4">Direct Channels</h3>
+              <VidhigyaCard>
+                <h3 className="font-display text-lg font-bold text-vidhigya-ink mb-4">Direct Channels</h3>
                 <div className="space-y-3">
                   {channels.map((c) => {
                     const Icon = KIND_ICON[c.kind] ?? Phone;
@@ -249,14 +249,14 @@ export default function ContactPage() {
                         href={c.href}
                         target={c.href.startsWith("http") ? "_blank" : undefined}
                         rel="noopener noreferrer"
-                        className="flex items-center gap-3 rounded-lg p-3 hover:bg-bansal-blue-light transition-colors group"
+                        className="flex items-center gap-3 rounded-lg p-3 hover:bg-vidhigya-purple-light transition-colors group"
                       >
-                        <div className="h-9 w-9 rounded-lg bg-bansal-blue-light text-bansal-blue flex items-center justify-center group-hover:bg-bansal-blue group-hover:text-white transition-colors">
+                        <div className="h-9 w-9 rounded-lg bg-vidhigya-purple-light text-vidhigya-purple flex items-center justify-center group-hover:bg-vidhigya-purple group-hover:text-white transition-colors">
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
                           <div className="text-xs text-muted-foreground">{c.label}</div>
-                          <div className="text-sm font-semibold text-bansal-black truncate">{c.value}</div>
+                          <div className="text-sm font-semibold text-vidhigya-ink truncate">{c.value}</div>
                         </div>
                       </a>
                     );
@@ -264,31 +264,31 @@ export default function ContactPage() {
                 </div>
 
                 <details className="group mt-4 border-t border-border pt-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between font-display text-base font-bold text-bansal-black [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between font-display text-base font-bold text-vidhigya-ink [&::-webkit-details-marker]:hidden">
                     Franchise
-                    <ChevronDown className="h-5 w-5 text-bansal-blue transition-transform group-open:rotate-180" />
+                    <ChevronDown className="h-5 w-5 text-vidhigya-purple transition-transform group-open:rotate-180" />
                   </summary>
                   <div className="mt-3 space-y-4">
                     {franchiseSections.map((section) => (
                       <div key={section.region}>
-                        <div className="text-xs font-bold uppercase tracking-wide text-bansal-orange">{section.region}</div>
+                        <div className="text-xs font-bold uppercase tracking-wide text-vidhigya-orange">{section.region}</div>
                         {section.region === "Karnataka Business Associate" && (
-                          <div className="mt-1 text-sm font-semibold text-bansal-blue">Golden Grove Learning Pvt. Ltd.</div>
+                          <div className="mt-1 text-sm font-semibold text-vidhigya-purple">Golden Grove Learning Pvt. Ltd.</div>
                         )}
                         <div className="mt-1 space-y-1">
                           {section.people.map((p) => (
                             <a
                               key={p.phone}
                               href={`tel:+91${p.phone}`}
-                              className="flex items-center gap-3 rounded-lg p-3 hover:bg-bansal-blue-light transition-colors group/row"
+                              className="flex items-center gap-3 rounded-lg p-3 hover:bg-vidhigya-purple-light transition-colors group/row"
                             >
-                              <div className="h-9 w-9 shrink-0 rounded-lg bg-bansal-blue-light text-bansal-blue flex items-center justify-center group-hover/row:bg-bansal-blue group-hover/row:text-white transition-colors">
+                              <div className="h-9 w-9 shrink-0 rounded-lg bg-vidhigya-purple-light text-vidhigya-purple flex items-center justify-center group-hover/row:bg-vidhigya-purple group-hover/row:text-white transition-colors">
                                 <Phone className="h-4 w-4" />
                               </div>
                               <div className="min-w-0">
-                                <div className="text-sm font-semibold text-bansal-black">{p.name}</div>
+                                <div className="text-sm font-semibold text-vidhigya-ink">{p.name}</div>
                                 <div className="text-xs text-muted-foreground">{p.role}</div>
-                                <div className="text-sm font-semibold text-bansal-blue">+91 {p.phone}</div>
+                                <div className="text-sm font-semibold text-vidhigya-purple">+91 {p.phone}</div>
                               </div>
                             </a>
                           ))}
@@ -297,30 +297,30 @@ export default function ContactPage() {
                     ))}
                   </div>
                 </details>
-              </BansalCard>
+              </VidhigyaCard>
 
-              <BansalCard>
-                <h3 className="font-display text-lg font-bold text-bansal-black mb-4 flex items-center gap-2">
-                  <MapPin className="h-5 w-5 text-bansal-orange" /> Kota Headquarters
+              <VidhigyaCard>
+                <h3 className="font-display text-lg font-bold text-vidhigya-ink mb-4 flex items-center gap-2">
+                  <MapPin className="h-5 w-5 text-vidhigya-orange" /> Indore Head Office
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Bansal Tower, A-10, Road No. 1, IPIA, Kota-324005, Rajasthan, India
+                  1st, 2nd & 4th Floor, Tulsi Tower, Geeta Bhawan Sq., A.B. Road, Indore (M.P.), India
                 </p>
                 <div className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
-                  <Clock className="h-4 w-4 text-bansal-orange mt-0.5" />
+                  <Clock className="h-4 w-4 text-vidhigya-orange mt-0.5" />
                   <span>Mon–Sat · 9:00 AM – 7:00 PM IST</span>
                 </div>
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=Bansal+Classes+Kota"
+                  href="https://www.google.com/maps/search/?api=1&query=Vidhigya+Tulsi+Tower+Geeta+Bhawan+Indore"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block mt-4"
                 >
-                  <BansalButton variant="outline" className="w-full text-sm">
+                  <VidhigyaButton variant="outline" className="w-full text-sm">
                     Open in Maps
-                  </BansalButton>
+                  </VidhigyaButton>
                 </a>
-              </BansalCard>
+              </VidhigyaCard>
             </div>
           </div>
         </div>

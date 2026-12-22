@@ -1,4 +1,4 @@
-import { User } from "lucide-react";
+import { LuUser as User } from "react-icons/lu";
 
 type Props = {
   name?: string | null;

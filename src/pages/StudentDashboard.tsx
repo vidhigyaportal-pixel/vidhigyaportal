@@ -1,4 +1,4 @@
-import { BookOpen, Video, ClipboardCheck, BarChart3, Play, Calendar, ArrowRight, Flame, Target, Trophy, Sparkles } from "lucide-react";
+import { LuBookOpen as BookOpen, LuVideo as Video, LuClipboardCheck as ClipboardCheck, LuChartColumn as BarChart3, LuPlay as Play, LuCalendar as Calendar, LuArrowRight as ArrowRight, LuFlame as Flame, LuTarget as Target, LuTrophy as Trophy, LuSparkles as Sparkles } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { useAppStore } from "@/store/useAppStore";
 import { useDashboardData } from "@/hooks/useDashboardData";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, CalendarClock, Pencil, Eye, Clock } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuCalendarClock as CalendarClock, LuPencil as Pencil, LuEye as Eye, LuClock as Clock } from "react-icons/lu";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";

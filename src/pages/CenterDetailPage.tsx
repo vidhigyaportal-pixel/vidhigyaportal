@@ -1,25 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  MapPin,
-  Phone,
-  Building2,
-  Star,
-  CalendarDays,
-  GraduationCap,
-  BookOpen,
-  Users,
-  Mail,
-  Navigation,
-  ArrowRight,
-  ShieldCheck,
-  Award,
-  Clock,
-} from "lucide-react";
-import BansalButton from "@/components/bansal/BansalButton";
-import BansalCard from "@/components/bansal/BansalCard";
-import BansalBadge from "@/components/bansal/BansalBadge";
+import { LuArrowLeft as ArrowLeft, LuMapPin as MapPin, LuPhone as Phone, LuBuilding2 as Building2, LuStar as Star, LuCalendarDays as CalendarDays, LuGraduationCap as GraduationCap, LuBookOpen as BookOpen, LuUsers as Users, LuMail as Mail, LuNavigation as Navigation, LuArrowRight as ArrowRight, LuShieldCheck as ShieldCheck, LuAward as Award, LuClock as Clock } from "react-icons/lu";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
+import VidhigyaCard from "@/components/vidhigya/VidhigyaCard";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 import { CENTERS, THEME_IMAGE, findCenter } from "@/data/centres";
 import { useCenters } from "@/hooks/useCenters";
 import CenterOfflineSections, { AdmissionEnquiryModal } from "@/components/CenterOfflineSections";
@@ -87,10 +71,10 @@ export default function CenterDetailPage() {
   const heroImg = dbCenter?.image_url || THEME_IMAGE[center.theme];
 
   const seoTitle = center.isHQ
-    ? "Best Coaching Classes in Kota | JEE & NEET Coaching"
+    ? "Vidhigya Indore | CLAT, IPMAT & CUET Coaching"
     : `Vidhigya ${displayName} | IIT-JEE & NEET Coaching`;
   const seoDescription = center.isHQ
-    ? "Find admissions, demo classes and counselling information for the Kota centre."
+    ? "Find admissions, demo classes and counselling information for the Indore head office."
     : `Vidhigya ${displayName}, ${center.state} — IIT-JEE and NEET coaching with experienced faculty, structured study material and regular tests. Visit for admissions and demo classes.`;
 
   return (
@@ -118,7 +102,7 @@ export default function CenterDetailPage() {
       {/* Hero with city image */}
       <section className="relative h-[420px] md:h-[480px] overflow-hidden">
         <img src={heroImg} alt={`${displayName} city view`} className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-bansal-blue via-bansal-blue/85 to-bansal-blue/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-vidhigya-purple via-vidhigya-purple/85 to-vidhigya-purple/40" />
         <div className="absolute inset-0 grid-texture opacity-20" />
 
         <div className="container mx-auto px-4 max-w-5xl relative h-full flex flex-col justify-end pb-10 md:pb-12">
@@ -130,16 +114,16 @@ export default function CenterDetailPage() {
           </Link>
 
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <BansalBadge tone="orange" className="flex items-center gap-1">
+            <VidhigyaBadge tone="orange" className="flex items-center gap-1">
               <Building2 className="h-3 w-3" /> {center.region} India
-            </BansalBadge>
+            </VidhigyaBadge>
             {center.isHQ && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-bansal-orange text-white px-3 py-1 text-xs font-bold shadow-lg">
+              <span className="inline-flex items-center gap-1 rounded-full bg-vidhigya-orange text-white px-3 py-1 text-xs font-bold shadow-lg">
                 <Star className="h-3 w-3" fill="currentColor" /> Headquarters
               </span>
             )}
             {center.verified && !center.isHQ && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-bansal-blue">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-vidhigya-purple">
                 <ShieldCheck className="h-3 w-3" /> Verified Centre
               </span>
             )}
@@ -152,7 +136,7 @@ export default function CenterDetailPage() {
 
           <h1 className="font-display text-3xl md:text-5xl font-extrabold text-white leading-tight">
             Vidhigya
-            <span className="block text-bansal-orange mt-1">{displayName}</span>
+            <span className="block text-vidhigya-orange mt-1">{displayName}</span>
           </h1>
           <p className="mt-3 text-white/90 text-base max-w-2xl">
             {center.state} · Walk in for counselling, demo classes and admission queries. Our centre team is happy to
@@ -161,21 +145,21 @@ export default function CenterDetailPage() {
 
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={`tel:${center.phone.replace(/\s+/g, "")}`}>
-              <BansalButton variant="cta" className="inline-flex items-center gap-2">
+              <VidhigyaButton variant="cta" className="inline-flex items-center gap-2">
                 <Phone className="h-4 w-4" /> Call centre
-              </BansalButton>
+              </VidhigyaButton>
             </a>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <BansalButton
+              <VidhigyaButton
                 variant="outline"
-                className="inline-flex items-center gap-2 bg-white/10 text-white border-white/40 hover:bg-white hover:text-bansal-blue"
+                className="inline-flex items-center gap-2 bg-white/10 text-white border-white/40 hover:bg-white hover:text-vidhigya-purple"
               >
                 <Navigation className="h-4 w-4" /> Get directions
-              </BansalButton>
+              </VidhigyaButton>
             </a>
           </div>
         </div>
@@ -189,13 +173,13 @@ export default function CenterDetailPage() {
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <Link
                   to={`/centres/${slug}/gallery`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-bansal-orange/40 bg-white px-4 py-2 text-sm font-bold text-bansal-orange hover:bg-bansal-orange hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-vidhigya-orange/40 bg-white px-4 py-2 text-sm font-bold text-vidhigya-orange hover:bg-vidhigya-orange hover:text-white transition-colors"
                 >
                   View full gallery <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to={`/centres/${slug}/updates`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-bansal-orange/40 bg-white px-4 py-2 text-sm font-bold text-bansal-orange hover:bg-bansal-orange hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-vidhigya-orange/40 bg-white px-4 py-2 text-sm font-bold text-vidhigya-orange hover:bg-vidhigya-orange hover:text-white transition-colors"
                 >
                   All updates & feed <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -205,7 +189,7 @@ export default function CenterDetailPage() {
 
           {/* Programs */}
           <div>
-            <h2 className="font-display text-2xl font-bold text-bansal-black mb-2">
+            <h2 className="font-display text-2xl font-bold text-vidhigya-ink mb-2">
               Programs offered at {displayName}
             </h2>
             <p className="text-sm text-muted-foreground mb-5">
@@ -213,22 +197,22 @@ export default function CenterDetailPage() {
             </p>
             <div className="grid md:grid-cols-3 gap-5">
               {PROGRAMS.map((p) => (
-                <BansalCard key={p.title} className="relative">
-                  <span className="absolute top-4 right-4 text-[10px] font-bold uppercase tracking-wider text-bansal-orange bg-bansal-orange-light/60 rounded-full px-2 py-0.5">
+                <VidhigyaCard key={p.title} className="relative">
+                  <span className="absolute top-4 right-4 text-[10px] font-bold uppercase tracking-wider text-vidhigya-orange bg-vidhigya-orange-light/60 rounded-full px-2 py-0.5">
                     {p.tag}
                   </span>
-                  <div className="h-11 w-11 rounded-xl bg-bansal-blue-light flex items-center justify-center mb-3">
-                    <p.icon className="h-6 w-6 text-bansal-blue" />
+                  <div className="h-11 w-11 rounded-xl bg-vidhigya-purple-light flex items-center justify-center mb-3">
+                    <p.icon className="h-6 w-6 text-vidhigya-purple" />
                   </div>
-                  <h3 className="font-display text-lg font-bold text-bansal-black mb-1.5">{p.title}</h3>
+                  <h3 className="font-display text-lg font-bold text-vidhigya-ink mb-1.5">{p.title}</h3>
                   <p className="text-sm text-muted-foreground">{p.desc}</p>
                   <Link
                     to={`/courses/${slug}?exam=${encodeURIComponent(p.exam)}`}
-                    className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-bansal-blue hover:text-bansal-orange"
+                    className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-vidhigya-purple hover:text-vidhigya-orange"
                   >
                     Explore courses <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                </BansalCard>
+                </VidhigyaCard>
               ))}
             </div>
           </div>
@@ -239,19 +223,19 @@ export default function CenterDetailPage() {
       {hasRealCenterId && <CenterOfflineSections centerId={dbCenter.id} centerCity={displayName} />}
 
       {/* Centre details — moved to the bottom per editorial guideline */}
-      <section className="py-12 bg-bansal-cream/40 border-y border-border">
+      <section className="py-12 bg-vidhigya-cream/40 border-y border-border">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="grid md:grid-cols-3 gap-6">
-            <BansalCard className="md:col-span-2">
-              <h2 className="font-display text-xl font-bold text-bansal-black mb-4 flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-bansal-orange" />
+            <VidhigyaCard className="md:col-span-2">
+              <h2 className="font-display text-xl font-bold text-vidhigya-ink mb-4 flex items-center gap-2">
+                <Building2 className="h-5 w-5 text-vidhigya-orange" />
                 Centre details
               </h2>
               <ul className="space-y-4 text-sm">
                 <li className="flex gap-3">
-                  <MapPin className="h-5 w-5 mt-0.5 text-bansal-orange shrink-0" />
+                  <MapPin className="h-5 w-5 mt-0.5 text-vidhigya-orange shrink-0" />
                   <div>
-                    <p className="font-semibold text-bansal-black">Address</p>
+                    <p className="font-semibold text-vidhigya-ink">Address</p>
                     <p className="text-muted-foreground">{center.address}</p>
                     {!center.verified && (
                       <p className="text-[11px] text-muted-foreground/80 mt-1 italic">
@@ -261,33 +245,33 @@ export default function CenterDetailPage() {
                   </div>
                 </li>
                 <li className="flex gap-3">
-                  <Phone className="h-5 w-5 mt-0.5 text-bansal-orange shrink-0" />
+                  <Phone className="h-5 w-5 mt-0.5 text-vidhigya-orange shrink-0" />
                   <div>
-                    <p className="font-semibold text-bansal-black">Phone</p>
+                    <p className="font-semibold text-vidhigya-ink">Phone</p>
                     <a
                       href={`tel:${center.phone.replace(/\s+/g, "")}`}
-                      className="text-bansal-blue hover:text-bansal-blue-dark font-semibold"
+                      className="text-vidhigya-purple hover:text-vidhigya-purple-dark font-semibold"
                     >
                       {center.phone}
                     </a>
                   </div>
                 </li>
                 <li className="flex gap-3">
-                  <Mail className="h-5 w-5 mt-0.5 text-bansal-orange shrink-0" />
+                  <Mail className="h-5 w-5 mt-0.5 text-vidhigya-orange shrink-0" />
                   <div>
-                    <p className="font-semibold text-bansal-black">Email</p>
+                    <p className="font-semibold text-vidhigya-ink">Email</p>
                     <a
-                      href={`mailto:${center.email ?? "admin@bansal.ac.in"}`}
-                      className="text-bansal-blue hover:text-bansal-blue-dark font-semibold"
+                      href={`mailto:${center.email ?? "info@vidhigya.in"}`}
+                      className="text-vidhigya-purple hover:text-vidhigya-purple-dark font-semibold"
                     >
-                      {center.email ?? "info@bansalclasses.com"}
+                      {center.email ?? "info@vidhigya.in"}
                     </a>
                   </div>
                 </li>
                 <li className="flex gap-3">
-                  <Clock className="h-5 w-5 mt-0.5 text-bansal-orange shrink-0" />
+                  <Clock className="h-5 w-5 mt-0.5 text-vidhigya-orange shrink-0" />
                   <div>
-                    <p className="font-semibold text-bansal-black">Counselling hours</p>
+                    <p className="font-semibold text-vidhigya-ink">Counselling hours</p>
                     <p className="text-muted-foreground">Mon – Sat · 9:30 AM – 7:00 PM</p>
                     <p className="text-muted-foreground">Sunday · 10:00 AM – 2:00 PM</p>
                   </div>
@@ -299,12 +283,12 @@ export default function CenterDetailPage() {
                 if (!facs.length) return null;
                 return (
                   <div className="mt-6 pt-6 border-t border-border">
-                    <p className="font-semibold text-bansal-black mb-3 text-sm">Centre facilities</p>
+                    <p className="font-semibold text-vidhigya-ink mb-3 text-sm">Centre facilities</p>
                     <div className="flex flex-wrap gap-2">
                       {facs.map((f) => (
                         <span
                           key={f}
-                          className="rounded-full bg-bansal-blue-light text-bansal-blue px-3 py-1 text-xs font-semibold"
+                          className="rounded-full bg-vidhigya-purple-light text-vidhigya-purple px-3 py-1 text-xs font-semibold"
                         >
                           {f}
                         </span>
@@ -313,54 +297,54 @@ export default function CenterDetailPage() {
                   </div>
                 );
               })()}
-            </BansalCard>
+            </VidhigyaCard>
 
             <div className="space-y-4">
-              <BansalCard>
+              <VidhigyaCard>
                 <div className="flex items-center gap-3 mb-2">
-                  <Users className="h-5 w-5 text-bansal-blue" />
-                  <p className="font-semibold text-bansal-black text-sm">Students mentored</p>
+                  <Users className="h-5 w-5 text-vidhigya-purple" />
+                  <p className="font-semibold text-vidhigya-ink text-sm">Students mentored</p>
                 </div>
-                <p className="font-display text-2xl font-bold text-bansal-blue">
+                <p className="font-display text-2xl font-bold text-vidhigya-purple">
                   {dbCenter?.students_mentored || (center.isHQ ? "1L+" : "10,000+")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   {dbCenter?.students_mentored_note || (center.isHQ ? "Since 1991" : "Across Vidhigya network")}
                 </p>
-              </BansalCard>
-              <BansalCard>
+              </VidhigyaCard>
+              <VidhigyaCard>
                 <div className="flex items-center gap-3 mb-2">
-                  <GraduationCap className="h-5 w-5 text-bansal-blue" />
-                  <p className="font-semibold text-bansal-black text-sm">
+                  <GraduationCap className="h-5 w-5 text-vidhigya-purple" />
+                  <p className="font-semibold text-vidhigya-ink text-sm">
                     Selections ({dbCenter?.selections_year || 2024})
                   </p>
                 </div>
-                <p className="font-display text-2xl font-bold text-bansal-blue">
+                <p className="font-display text-2xl font-bold text-vidhigya-purple">
                   {dbCenter?.selections_count || "2,500+"}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   {dbCenter?.selections_note || "JEE & NEET combined"}
                 </p>
-              </BansalCard>
+              </VidhigyaCard>
               {center.established && (
-                <BansalCard className="bg-bansal-orange-light/40 border-bansal-orange/30">
+                <VidhigyaCard className="bg-vidhigya-orange-light/40 border-vidhigya-orange/30">
                   <div className="flex items-center gap-3 mb-2">
-                    <CalendarDays className="h-5 w-5 text-bansal-orange" />
-                    <p className="font-semibold text-bansal-black text-sm">Established</p>
+                    <CalendarDays className="h-5 w-5 text-vidhigya-orange" />
+                    <p className="font-semibold text-vidhigya-ink text-sm">Established</p>
                   </div>
-                  <p className="font-display text-2xl font-bold text-bansal-orange">{center.established}</p>
+                  <p className="font-display text-2xl font-bold text-vidhigya-orange">{center.established}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {new Date().getFullYear() - center.established}+ years serving this city
                   </p>
-                </BansalCard>
+                </VidhigyaCard>
               )}
             </div>
           </div>
 
           {/* Map */}
           <div className="mt-10">
-            <h2 className="font-display text-xl font-bold text-bansal-black mb-4 flex items-center gap-2">
-              <Navigation className="h-5 w-5 text-bansal-orange" />
+            <h2 className="font-display text-xl font-bold text-vidhigya-ink mb-4 flex items-center gap-2">
+              <Navigation className="h-5 w-5 text-vidhigya-orange" />
               Find us on the map
             </h2>
             <div className="rounded-2xl overflow-hidden border border-border shadow-md">
@@ -379,9 +363,9 @@ export default function CenterDetailPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-14 bg-bansal-cream">
+      <section className="py-14 bg-vidhigya-cream">
         <div className="container mx-auto px-4 max-w-2xl text-center">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-bansal-black mb-3">
+          <h2 className="font-display text-2xl md:text-3xl font-bold text-vidhigya-ink mb-3">
             Ready to start at {displayName}?
           </h2>
           <p className="text-muted-foreground mb-6">
@@ -390,13 +374,13 @@ export default function CenterDetailPage() {
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             <a href={`tel:${center.phone.replace(/\s+/g, "")}`}>
-              <BansalButton variant="cta" className="inline-flex items-center gap-2">
+              <VidhigyaButton variant="cta" className="inline-flex items-center gap-2">
                 <Phone className="h-4 w-4" /> Call {center.phone}
-              </BansalButton>
+              </VidhigyaButton>
             </a>
-            <BansalButton variant="outline" onClick={() => setEnquiryOpen(true)}>
+            <VidhigyaButton variant="outline" onClick={() => setEnquiryOpen(true)}>
               Enquire online
-            </BansalButton>
+            </VidhigyaButton>
           </div>
         </div>
       </section>

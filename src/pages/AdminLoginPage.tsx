@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Eye, EyeOff, Flame, Loader2, Lock, Mail } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuEye as Eye, LuEyeOff as EyeOff, LuFlame as Flame, LuLoaderCircle as Loader2, LuLock as Lock, LuMail as Mail } from "react-icons/lu";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -83,7 +83,7 @@ const AdminLoginPage = () => {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@bansal.ac.in"
+                  placeholder="you@vidhigya.in"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-9"

@@ -10,7 +10,7 @@ const corsHeaders = {
  * DEV-ONLY mock mobile OTP edge function.
  *
  * Given a phone number and a 6-digit OTP, it ensures a Supabase auth user
- * exists for `mobile<+91XXXXXXXXXX>@bansal.local` with a deterministic
+ * exists for `mobile<+91XXXXXXXXXX>@vidhigya.local` with a deterministic
  * server-side password, then returns { email, password } so the client can
  * complete `signInWithPassword`.
  *
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     });
 
     const digits = mobile.replace("+", "");
-    const email = `mobile${digits}@bansal.local`;
+    const email = `mobile${digits}@vidhigya.local`;
     // Deterministic per-mobile password. Never leaves the server logs.
     const passwordSeed = Deno.env.get("MOBILE_OTP_SECRET") || serviceKey;
     const encoder = new TextEncoder();

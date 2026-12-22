@@ -42,7 +42,7 @@ const LiveClassReminderEmail = ({
   educatorName,
   startsAt,
   subject,
-  joinUrl = 'https://bansalclasses.com/live-classes',
+  joinUrl = 'https://www.vidhigya.com/live-classes',
 }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />

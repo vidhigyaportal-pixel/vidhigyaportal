@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight } from "react-icons/lu";
 
 type Banner = { src: string; alt: string; link: string | null };
 
@@ -89,7 +89,7 @@ export default function HeroBannerCarousel({
       </div>
 
       {badge && (
-        <span className="absolute top-3 right-3 rounded-full bg-bansal-orange px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow">
+        <span className="absolute top-3 right-3 rounded-full bg-vidhigya-orange px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow">
           {badge}
         </span>
       )}
@@ -100,7 +100,7 @@ export default function HeroBannerCarousel({
             type="button"
             aria-label="Previous banner"
             onClick={() => go(index - 1)}
-            className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-bansal-orange shadow-md grid place-items-center transition"
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-vidhigya-orange shadow-md grid place-items-center transition"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -108,7 +108,7 @@ export default function HeroBannerCarousel({
             type="button"
             aria-label="Next banner"
             onClick={() => go(index + 1)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-bansal-orange shadow-md grid place-items-center transition"
+            className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-vidhigya-orange shadow-md grid place-items-center transition"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -121,7 +121,7 @@ export default function HeroBannerCarousel({
                 aria-label={`Go to banner ${i + 1}`}
                 onClick={() => go(i)}
                 className={`h-2 rounded-full transition-all ${
-                  i === index ? "w-6 bg-bansal-orange" : "w-2 bg-white/70 hover:bg-white"
+                  i === index ? "w-6 bg-vidhigya-orange" : "w-2 bg-white/70 hover:bg-white"
                 }`}
               />
             ))}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X, Loader2, Save } from "lucide-react";
+import { LuX as X, LuLoaderCircle as Loader2, LuSave as Save } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ADMIN_MODULES, ADMIN_ACTION_LABEL, type AdminAction } from "@/lib/adminModules";

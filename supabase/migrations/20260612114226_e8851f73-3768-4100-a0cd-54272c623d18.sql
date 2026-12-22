@@ -1,4 +1,4 @@
--- RT-03 JEE Main seed (Bansal Classes XIII, 14-06-2026)
+-- RT-03 JEE Main seed (Vidhigya XIII, 14-06-2026)
 DO $$
 DECLARE
   v_test_id uuid := '11111111-2222-3333-4444-555555555501'::uuid;
@@ -11,7 +11,7 @@ BEGIN
     v_test_id,
     'RT-03 · JEE Main · 14 Jun 2026 (Class XIII)',
     'rt-03-jee-main-14jun2026',
-    'Bansal Classes Review Test-03 (JEE Main pattern). 75 questions across Physics, Chemistry and Mathematics. 3 hours. Marking: SCQ +4 / -1, Integer +4 / -1.',
+    'Vidhigya Review Test-03 (JEE Main pattern). 75 questions across Physics, Chemistry and Mathematics. 3 hours. Marking: SCQ +4 / -1, Integer +4 / -1.',
     'mock', 'jee-main', ARRAY['Physics','Chemistry','Mathematics'],
     180, 4, -1, 75, 300,
     'public', true, now() - interval '1 minute', now() + interval '7 days', true

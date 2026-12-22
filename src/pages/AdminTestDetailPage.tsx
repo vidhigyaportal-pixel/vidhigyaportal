@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Loader2, ArrowLeft, Pencil, Trash2, Check, X, Eye, Upload, BarChart3, Trophy, FileSpreadsheet, Sparkles } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuArrowLeft as ArrowLeft, LuPencil as Pencil, LuTrash2 as Trash2, LuCheck as Check, LuX as X, LuEye as Eye, LuUpload as Upload, LuChartColumn as BarChart3, LuTrophy as Trophy, LuFileSpreadsheet as FileSpreadsheet, LuSparkles as Sparkles } from "react-icons/lu";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";

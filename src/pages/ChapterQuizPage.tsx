@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, XCircle, Loader2, Trophy, RotateCcw, Sparkles } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuLoaderCircle as Loader2, LuTrophy as Trophy, LuRotateCcw as RotateCcw, LuSparkles as Sparkles } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { Progress } from "@/components/ui/progress";

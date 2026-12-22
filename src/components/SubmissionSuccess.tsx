@@ -1,5 +1,5 @@
-import { CheckCircle2 } from "lucide-react";
-import BansalButton from "@/components/bansal/BansalButton";
+import { LuCircleCheck as CheckCircle2 } from "react-icons/lu";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import { Link } from "react-router-dom";
 
 type Props = {
@@ -25,25 +25,25 @@ const SubmissionSuccess = ({
 }: Props) => {
   return (
     <div
-      className={`rounded-2xl border border-bansal-orange/30 bg-gradient-to-br from-white via-bansal-cream/60 to-bansal-orange-light/40 text-center ${
+      className={`rounded-2xl border border-vidhigya-orange/30 bg-gradient-to-br from-white via-vidhigya-cream/60 to-vidhigya-orange-light/40 text-center ${
         compact ? "p-6" : "p-8 md:p-10"
       } shadow-sm animate-fade-in`}
     >
-      <div className="mx-auto h-14 w-14 rounded-full bg-bansal-orange/15 flex items-center justify-center mb-4">
-        <CheckCircle2 className="h-8 w-8 text-bansal-orange" />
+      <div className="mx-auto h-14 w-14 rounded-full bg-vidhigya-orange/15 flex items-center justify-center mb-4">
+        <CheckCircle2 className="h-8 w-8 text-vidhigya-orange" />
       </div>
-      <h3 className="font-display text-xl md:text-2xl font-extrabold text-bansal-black mb-2">
+      <h3 className="font-display text-xl md:text-2xl font-extrabold text-vidhigya-ink mb-2">
         {title}
       </h3>
       <p className="text-sm md:text-base text-muted-foreground max-w-md mx-auto">{message}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {onReset && (
-          <BansalButton variant="outline" onClick={onReset}>
+          <VidhigyaButton variant="outline" onClick={onReset}>
             Submit another
-          </BansalButton>
+          </VidhigyaButton>
         )}
         <Link to={ctaTo}>
-          <BansalButton variant="cta">{ctaLabel}</BansalButton>
+          <VidhigyaButton variant="cta">{ctaLabel}</VidhigyaButton>
         </Link>
       </div>
     </div>

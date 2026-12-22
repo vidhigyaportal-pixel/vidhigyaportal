@@ -372,5 +372,5 @@ export function downloadStudentReport(data: StudentReportData) {
   const doc = buildStudentReportPdf(data);
   const safeName = data.student.name.replace(/[^a-z0-9]+/gi, "_");
   const dateSlug = new Date().toISOString().slice(0, 10);
-  doc.save(`Bansal_Classes_Report_${safeName}_${dateSlug}.pdf`);
+  doc.save(`Vidhigya_Report_${safeName}_${dateSlug}.pdf`);
 }

@@ -1,24 +1,9 @@
 import { Link } from "react-router-dom";
 import liveClassesHero from "@/assets/live-classes-hero.png";
 import Seo from "@/components/Seo";
-import {
-  Video,
-  Users,
-  MessageCircle,
-  Hand,
-  Calendar,
-  PlayCircle,
-  Sparkles,
-  ArrowRight,
-  Mic,
-  Wifi,
-  Award,
-  Clock,
-  Bell,
-  Smartphone,
-} from "lucide-react";
+import { LuVideo as Video, LuUsers as Users, LuMessageCircle as MessageCircle, LuHand as Hand, LuCalendar as Calendar, LuCirclePlay as PlayCircle, LuSparkles as Sparkles, LuArrowRight as ArrowRight, LuMic as Mic, LuWifi as Wifi, LuAward as Award, LuClock as Clock, LuBell as Bell, LuSmartphone as Smartphone } from "react-icons/lu";
 import { useAppStore } from "@/store/useAppStore";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 
 const features = [
   {

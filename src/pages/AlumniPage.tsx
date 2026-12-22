@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, Search, Building2, GraduationCap, Quote, ArrowRight, Send } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuSearch as Search, LuBuilding2 as Building2, LuGraduationCap as GraduationCap, LuQuote as Quote, LuArrowRight as ArrowRight, LuSend as Send } from "react-icons/lu";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import BansalButton from "@/components/bansal/BansalButton";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import Seo from "@/components/Seo";
 import {
   Dialog,
@@ -182,18 +182,18 @@ export default function AlumniPage() {
             <div className="flex items-end justify-between flex-wrap gap-4 mb-10">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="h-px w-10 bg-bansal-orange" />
-                  <span className="text-bansal-orange uppercase tracking-[0.25em] text-xs font-bold">
+                  <span className="h-px w-10 bg-vidhigya-orange" />
+                  <span className="text-vidhigya-orange uppercase tracking-[0.25em] text-xs font-bold">
                     Notable Vidhigya alumni
                   </span>
                 </div>
-                <h2 className="font-display text-3xl md:text-4xl font-extrabold text-bansal-blue">
+                <h2 className="font-display text-3xl md:text-4xl font-extrabold text-vidhigya-purple">
                   The stories we tell at every reunion.
                 </h2>
               </div>
-              <p className="text-sm text-bansal-gray max-w-md">
-                A handful of alumni whose work, in classrooms and boardrooms, in labs and launchpads, still echoes back
-                to Kota.
+              <p className="text-sm text-vidhigya-mist max-w-md">
+                A handful of alumni whose work, in classrooms and boardrooms, in courtrooms and law firms, still echoes back
+                to their Vidhigya classroom.
               </p>
             </div>
 
@@ -201,22 +201,22 @@ export default function AlumniPage() {
               {featured.map((a) => (
                 <article
                   key={a.id}
-                  className="group relative overflow-hidden rounded-3xl border border-border bg-bansal-cream/30 p-6 hover:-translate-y-1 hover:shadow-2xl hover:border-bansal-orange/50 transition-all"
+                  className="group relative overflow-hidden rounded-3xl border border-border bg-vidhigya-cream/30 p-6 hover:-translate-y-1 hover:shadow-2xl hover:border-vidhigya-orange/50 transition-all"
                 >
-                  <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-bansal-orange/10 blur-2xl pointer-events-none" />
-                  <Quote className="absolute right-5 top-5 h-7 w-7 text-bansal-orange/30" />
+                  <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-vidhigya-orange/10 blur-2xl pointer-events-none" />
+                  <Quote className="absolute right-5 top-5 h-7 w-7 text-vidhigya-orange/30" />
                   <div className="relative">
                     {a.rank_label && (
-                      <div className="inline-flex items-center gap-1 rounded-full bg-bansal-orange text-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+                      <div className="inline-flex items-center gap-1 rounded-full bg-vidhigya-orange text-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
                         {a.rank_label}
                         {a.exam ? ` · ${a.exam}` : ""}
                       </div>
                     )}
-                    <h3 className="mt-3 font-display text-xl font-extrabold text-bansal-blue">{a.name}</h3>
+                    <h3 className="mt-3 font-display text-xl font-extrabold text-vidhigya-purple">{a.name}</h3>
 
                     {(a.current_position || a.company) && (
-                      <div className="mt-2 flex items-center gap-1.5 text-xs text-bansal-gray">
-                        <Building2 className="h-3 w-3 text-bansal-blue/60 shrink-0" />
+                      <div className="mt-2 flex items-center gap-1.5 text-xs text-vidhigya-mist">
+                        <Building2 className="h-3 w-3 text-vidhigya-purple/60 shrink-0" />
                         <span className="truncate">
                           {a.current_position}
                           {a.current_position && a.company ? " · " : ""}
@@ -225,11 +225,11 @@ export default function AlumniPage() {
                       </div>
                     )}
                     {(a.story || a.quote) && (
-                      <p className="mt-4 text-sm text-bansal-gray leading-relaxed line-clamp-5">{a.story || a.quote}</p>
+                      <p className="mt-4 text-sm text-vidhigya-mist leading-relaxed line-clamp-5">{a.story || a.quote}</p>
                     )}
-                    <div className="mt-5 flex items-center justify-between text-[11px] text-bansal-gray">
+                    <div className="mt-5 flex items-center justify-between text-[11px] text-vidhigya-mist">
                       <span>Batch {a.batch_year ?? a.year ?? "—"}</span>
-                      <span className="font-semibold text-bansal-blue/60 uppercase tracking-wide">Vidhigya alum</span>
+                      <span className="font-semibold text-vidhigya-purple/60 uppercase tracking-wide">Vidhigya alum</span>
                     </div>
                   </div>
                 </article>
@@ -241,27 +241,27 @@ export default function AlumniPage() {
 
       {/* Decade timeline */}
       {byDecade.length > 0 && (
-        <section className="py-16 md:py-20 bg-bansal-cream/40">
+        <section className="py-16 md:py-20 bg-vidhigya-cream/40">
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
             <div className="text-center mb-12">
               <div className="flex items-center justify-center gap-3 mb-2">
-                <span className="h-px w-10 bg-bansal-orange" />
-                <span className="text-bansal-orange uppercase tracking-[0.25em] text-xs font-bold">
+                <span className="h-px w-10 bg-vidhigya-orange" />
+                <span className="text-vidhigya-orange uppercase tracking-[0.25em] text-xs font-bold">
                   Alumni directory
                 </span>
-                <span className="h-px w-10 bg-bansal-orange" />
+                <span className="h-px w-10 bg-vidhigya-orange" />
               </div>
-              <h2 className="font-display text-3xl md:text-4xl font-extrabold text-bansal-blue">
+              <h2 className="font-display text-3xl md:text-4xl font-extrabold text-vidhigya-purple">
                 Alumni by decade
               </h2>
-              <p className="mt-3 text-bansal-gray max-w-2xl mx-auto text-sm md:text-base">
+              <p className="mt-3 text-vidhigya-mist max-w-2xl mx-auto text-sm md:text-base">
                 Browse alumni profiles by batch decade.
               </p>
             </div>
 
             <div className="relative">
               <div
-                className="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-bansal-orange/0 via-bansal-orange/40 to-bansal-orange/0 -translate-x-1/2"
+                className="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-vidhigya-orange/0 via-vidhigya-orange/40 to-vidhigya-orange/0 -translate-x-1/2"
                 aria-hidden
               />
               <ol className="space-y-12 md:space-y-16">
@@ -272,14 +272,14 @@ export default function AlumniPage() {
                     <li key={decade} className="md:grid md:grid-cols-2 md:gap-0 relative">
                       <div className={`relative md:w-full ${idx % 2 === 0 ? "" : "md:col-start-2"} ${side}`}>
                         <div
-                          className={`hidden md:block absolute top-6 ${dot} h-3.5 w-3.5 rounded-full bg-bansal-orange ring-4 ring-bansal-cream`}
+                          className={`hidden md:block absolute top-6 ${dot} h-3.5 w-3.5 rounded-full bg-vidhigya-orange ring-4 ring-vidhigya-cream`}
                         />
-                        <div className="bg-card rounded-3xl border border-border p-6 md:p-7 shadow-sm hover:shadow-xl hover:border-bansal-orange/40 transition-all">
+                        <div className="bg-card rounded-3xl border border-border p-6 md:p-7 shadow-sm hover:shadow-xl hover:border-vidhigya-orange/40 transition-all">
                           <div className="flex items-baseline gap-3 flex-wrap">
-                            <span className="font-display text-3xl md:text-4xl font-extrabold text-bansal-orange">
+                            <span className="font-display text-3xl md:text-4xl font-extrabold text-vidhigya-orange">
                               {decadeLabel(decade)}
                             </span>
-                            <span className="text-xs font-bold uppercase tracking-wider text-bansal-blue/60">
+                            <span className="text-xs font-bold uppercase tracking-wider text-vidhigya-purple/60">
                               {people.length} alumni
                             </span>
                           </div>
@@ -294,11 +294,11 @@ export default function AlumniPage() {
                                   setQ(p.name);
                                   document.getElementById("alumni-directory")?.scrollIntoView({ behavior: "smooth" });
                                 }}
-                                className="group/chip inline-flex items-center gap-1.5 rounded-full border border-bansal-orange/20 bg-bansal-cream/40 px-3 py-1 text-xs text-bansal-blue hover:border-bansal-orange/60 hover:bg-bansal-orange/10 transition"
+                                className="group/chip inline-flex items-center gap-1.5 rounded-full border border-vidhigya-orange/20 bg-vidhigya-cream/40 px-3 py-1 text-xs text-vidhigya-purple hover:border-vidhigya-orange/60 hover:bg-vidhigya-orange/10 transition"
                                 title={`${p.name}${p.rank_label ? ` · ${p.rank_label}` : ""}`}
                               >
                                 <span className="font-semibold">{p.name}</span>
-                                {p.rank_label && <span className="text-bansal-orange font-bold">· {p.rank_label}</span>}
+                                {p.rank_label && <span className="text-vidhigya-orange font-bold">· {p.rank_label}</span>}
                               </button>
                             ))}
                             {people.length > 8 && (
@@ -310,7 +310,7 @@ export default function AlumniPage() {
                                   setQ("");
                                   document.getElementById("alumni-directory")?.scrollIntoView({ behavior: "smooth" });
                                 }}
-                                className="inline-flex items-center gap-1 rounded-full bg-bansal-blue text-white px-3 py-1 text-xs font-semibold hover:bg-bansal-blue-dark"
+                                className="inline-flex items-center gap-1 rounded-full bg-vidhigya-purple text-white px-3 py-1 text-xs font-semibold hover:bg-vidhigya-purple-dark"
                               >
                                 +{people.length - 8} more <ArrowRight className="h-3 w-3" />
                               </button>
@@ -331,18 +331,18 @@ export default function AlumniPage() {
       <section id="alumni-directory" className="border-b border-border bg-white py-6">
         <div className="container mx-auto px-4 sm:px-6 max-w-6xl flex flex-wrap gap-3 items-center">
           <div className="relative flex-1 min-w-[220px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-bansal-gray" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-vidhigya-mist" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search alumni by name, company or rank…"
-              className="w-full rounded-full border border-border bg-bansal-cream/40 pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+              className="w-full rounded-full border border-border bg-vidhigya-cream/40 pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
             />
           </div>
           <select
             value={decadeFilter === "all" ? "all" : String(decadeFilter)}
             onChange={(e) => setDecadeFilter(e.target.value === "all" ? "all" : Number(e.target.value))}
-            className="rounded-full border border-border bg-bansal-cream/40 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+            className="rounded-full border border-border bg-vidhigya-cream/40 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
           >
             <option value="all">All decades</option>
             {decades.map((d) => (
@@ -354,7 +354,7 @@ export default function AlumniPage() {
           <select
             value={yearFilter}
             onChange={(e) => setYearFilter(e.target.value)}
-            className="rounded-full border border-border bg-bansal-cream/40 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+            className="rounded-full border border-border bg-vidhigya-cream/40 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
           >
             <option value="all">All batches</option>
             {years.map((y) => (
@@ -363,7 +363,7 @@ export default function AlumniPage() {
               </option>
             ))}
           </select>
-          <span className="text-xs text-bansal-gray">{filtered.length} alumni</span>
+          <span className="text-xs text-vidhigya-mist">{filtered.length} alumni</span>
         </div>
       </section>
 
@@ -371,32 +371,32 @@ export default function AlumniPage() {
         <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
           {loading ? (
             <div className="flex h-60 items-center justify-center">
-              <Loader2 className="h-7 w-7 animate-spin text-bansal-orange" />
+              <Loader2 className="h-7 w-7 animate-spin text-vidhigya-orange" />
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-20">
-              <GraduationCap className="mx-auto h-12 w-12 text-bansal-blue/30 mb-3" />
-              <h3 className="font-display text-xl font-bold text-bansal-blue">No alumni found</h3>
-              <p className="text-bansal-gray text-sm mt-1">Try a different search or batch year.</p>
+              <GraduationCap className="mx-auto h-12 w-12 text-vidhigya-purple/30 mb-3" />
+              <h3 className="font-display text-xl font-bold text-vidhigya-purple">No alumni found</h3>
+              <p className="text-vidhigya-mist text-sm mt-1">Try a different search or batch year.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {filtered.map((a) => (
                 <article
                   key={a.id}
-                  className="group relative rounded-2xl border border-border bg-card p-5 hover:border-bansal-orange/40 hover:-translate-y-1 transition-all shadow-sm hover:shadow-xl"
+                  className="group relative rounded-2xl border border-border bg-card p-5 hover:border-vidhigya-orange/40 hover:-translate-y-1 transition-all shadow-sm hover:shadow-xl"
                 >
                   <div>
                     {a.rank_label && (
-                      <div className="inline-flex items-center gap-1 rounded-full bg-bansal-orange/10 text-bansal-orange px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider mb-2">
+                      <div className="inline-flex items-center gap-1 rounded-full bg-vidhigya-orange/10 text-vidhigya-orange px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider mb-2">
                         {a.rank_label}
                         {a.exam ? ` · ${a.exam}` : ""}
                       </div>
                     )}
-                    <h3 className="font-display text-lg font-extrabold text-bansal-blue">{a.name}</h3>
+                    <h3 className="font-display text-lg font-extrabold text-vidhigya-purple">{a.name}</h3>
                     {(a.current_position || a.company) && (
-                      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-bansal-gray">
-                        <Building2 className="h-3 w-3 text-bansal-blue/60 shrink-0" />
+                      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-vidhigya-mist">
+                        <Building2 className="h-3 w-3 text-vidhigya-purple/60 shrink-0" />
                         <span className="truncate">
                           {a.current_position}
                           {a.current_position && a.company ? " · " : ""}
@@ -407,13 +407,13 @@ export default function AlumniPage() {
                   </div>
 
                   {a.quote && (
-                    <p className="mt-4 text-sm text-bansal-gray italic leading-relaxed border-l-2 border-bansal-orange/40 pl-3 line-clamp-3">
+                    <p className="mt-4 text-sm text-vidhigya-mist italic leading-relaxed border-l-2 border-vidhigya-orange/40 pl-3 line-clamp-3">
                       &ldquo;{a.quote}&rdquo;
                     </p>
                   )}
-                  <div className="mt-4 flex items-center justify-between text-[11px] text-bansal-gray">
+                  <div className="mt-4 flex items-center justify-between text-[11px] text-vidhigya-mist">
                     <span>Batch {a.batch_year ?? a.year ?? "—"}</span>
-                    <span className="font-semibold text-bansal-blue/60 uppercase tracking-wide">Vidhigya alum</span>
+                    <span className="font-semibold text-vidhigya-purple/60 uppercase tracking-wide">Vidhigya alum</span>
                   </div>
                 </article>
               ))}
@@ -423,21 +423,21 @@ export default function AlumniPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-bansal-cream py-16">
+      <section className="bg-vidhigya-cream py-16">
         <div className="container mx-auto px-4 sm:px-6 max-w-3xl text-center">
-          <h2 className="font-display text-3xl md:text-4xl font-extrabold text-bansal-blue">
-            Did you study at <span className="text-bansal-orange">Vidhigya</span>?
+          <h2 className="font-display text-3xl md:text-4xl font-extrabold text-vidhigya-purple">
+            Did you study at <span className="text-vidhigya-orange">Vidhigya</span>?
           </h2>
-          <p className="mt-3 text-bansal-gray">
+          <p className="mt-3 text-vidhigya-mist">
             Share your story, mentor a current student, or return as guest faculty. Every story you send goes straight
             to our alumni desk.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 justify-center">
-            <BansalButton variant="cta" onClick={() => setSubmitOpen(true)}>
+            <VidhigyaButton variant="cta" onClick={() => setSubmitOpen(true)}>
               <Send className="h-4 w-4 mr-1.5" /> Submit your story
-            </BansalButton>
+            </VidhigyaButton>
             <Link to="/about">
-              <BansalButton variant="outline">Back to About</BansalButton>
+              <VidhigyaButton variant="outline">Back to About</VidhigyaButton>
             </Link>
           </div>
         </div>
@@ -450,18 +450,18 @@ export default function AlumniPage() {
 
 function AlumniHero({ onSubmit }: { onSubmit: () => void }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-bansal-blue via-bansal-blue to-bansal-blue-dark text-white py-16 md:py-24">
-      <div className="absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-bansal-orange/25 blur-3xl pointer-events-none" />
-      <div className="absolute -left-32 bottom-0 h-72 w-72 rounded-full bg-bansal-orange/15 blur-3xl pointer-events-none" />
+    <section className="relative overflow-hidden bg-gradient-to-br from-vidhigya-purple via-vidhigya-purple to-vidhigya-purple-dark text-white py-16 md:py-24">
+      <div className="absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-vidhigya-orange/25 blur-3xl pointer-events-none" />
+      <div className="absolute -left-32 bottom-0 h-72 w-72 rounded-full bg-vidhigya-orange/15 blur-3xl pointer-events-none" />
       <div className="container mx-auto px-4 sm:px-6 max-w-5xl relative">
         <div className="flex items-center gap-3 mb-4">
-          <span className="h-px w-12 bg-bansal-orange" />
-          <span className="text-bansal-orange uppercase tracking-[0.25em] text-xs font-bold">
+          <span className="h-px w-12 bg-vidhigya-orange" />
+          <span className="text-vidhigya-orange uppercase tracking-[0.25em] text-xs font-bold">
             Vidhigya Alumni Network
           </span>
         </div>
         <h1 className="font-display text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
-          Vidhigya <span className="text-bansal-orange">Alumni</span>
+          Vidhigya <span className="text-vidhigya-orange">Alumni</span>
         </h1>
         <p className="mt-5 max-w-2xl text-white/85 text-base md:text-lg">
           Explore the alumni directory or tell us what you have been doing since your studies.
@@ -469,7 +469,7 @@ function AlumniHero({ onSubmit }: { onSubmit: () => void }) {
         <div className="mt-8 flex flex-wrap gap-3">
           <button
             onClick={onSubmit}
-            className="inline-flex items-center gap-2 rounded-full bg-bansal-orange px-5 py-2.5 text-sm font-bold text-white hover:bg-bansal-orange/90 transition"
+            className="inline-flex items-center gap-2 rounded-full bg-vidhigya-orange px-5 py-2.5 text-sm font-bold text-white hover:bg-vidhigya-orange/90 transition"
           >
             <Send className="h-4 w-4" /> Submit your story
           </button>
@@ -549,7 +549,7 @@ function SubmitStoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-bansal-blue">Submit your alumni story</DialogTitle>
+          <DialogTitle className="font-display text-2xl text-vidhigya-purple">Submit your alumni story</DialogTitle>
           <DialogDescription>
             Your story is reviewed by our alumni desk before being added to the wall.
           </DialogDescription>
@@ -584,7 +584,7 @@ function SubmitStoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange
         </div>
 
         <div className="mt-4">
-          <Label className="text-sm font-semibold text-bansal-blue">Your story *</Label>
+          <Label className="text-sm font-semibold text-vidhigya-purple">Your story *</Label>
           <Textarea
             value={form.story}
             onChange={(e) => set("story", e.target.value)}
@@ -592,17 +592,17 @@ function SubmitStoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange
             rows={6}
             className="mt-1.5"
           />
-          <p className="text-[11px] text-bansal-gray mt-1">{form.story.length}/2000</p>
+          <p className="text-[11px] text-vidhigya-mist mt-1">{form.story.length}/2000</p>
         </div>
 
         <DialogFooter className="mt-4">
-          <BansalButton variant="outline" onClick={() => onOpenChange(false)}>
+          <VidhigyaButton variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
-          </BansalButton>
-          <BansalButton variant="cta" onClick={submit} disabled={saving}>
+          </VidhigyaButton>
+          <VidhigyaButton variant="cta" onClick={submit} disabled={saving}>
             {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Send className="h-4 w-4 mr-1.5" />}
             Send story
-          </BansalButton>
+          </VidhigyaButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -624,7 +624,7 @@ function Field({
 }) {
   return (
     <div>
-      <Label className="text-xs font-semibold text-bansal-blue uppercase tracking-wide">{label}</Label>
+      <Label className="text-xs font-semibold text-vidhigya-purple uppercase tracking-wide">{label}</Label>
       <Input
         type={type}
         value={value}

@@ -1,18 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useParams, useSearchParams, Link, useNavigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Circle,
-  CircleDot,
-  Menu,
-  FileText,
-  ChevronRight,
-  ChevronDown,
-  Video as VideoIcon,
-  Play,
-  Lock,
-} from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuCircleCheck as CheckCircle2, LuCircle as Circle, LuCircleDot as CircleDot, LuMenu as Menu, LuFileText as FileText, LuChevronRight as ChevronRight, LuChevronDown as ChevronDown, LuVideo as VideoIcon, LuPlay as Play, LuLock as Lock } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";

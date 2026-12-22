@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Trash2, ChevronUp, ChevronDown, FileText } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPlus as Plus, LuTrash2 as Trash2, LuChevronUp as ChevronUp, LuChevronDown as ChevronDown, LuFileText as FileText } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -66,7 +66,7 @@ function AddButton({ onClick, label }: { onClick: () => void; label: string }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 text-xs font-semibold text-bansal-orange hover:underline"
+      className="inline-flex items-center gap-1 text-xs font-semibold text-vidhigya-orange hover:underline"
     >
       <Plus className="h-3 w-3" /> {label}
     </button>
@@ -127,7 +127,7 @@ export default function BoostContentPanel() {
   return (
     <div className="rounded-xl border border-border bg-card p-5 mb-6">
       <div className="flex items-center gap-2 mb-4">
-        <FileText className="h-5 w-5 text-bansal-orange" />
+        <FileText className="h-5 w-5 text-vidhigya-orange" />
         <h2 className="font-bold text-foreground">BOOST Page Content</h2>
         <span className="text-xs text-muted-foreground">
           Edit the public /boost page sections. Use <code className="font-mono">{"{price}"}</code> where the live
@@ -473,7 +473,7 @@ export default function BoostContentPanel() {
         <button
           onClick={save}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-lg bg-bansal-orange text-white px-4 py-2 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-vidhigya-orange text-white px-4 py-2 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           Save page content

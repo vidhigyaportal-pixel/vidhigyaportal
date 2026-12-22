@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Trash2, Settings as SettingsIcon } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPlus as Plus, LuTrash2 as Trash2, LuSettings as SettingsIcon } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BOOST_SETTINGS_ID, BOOST_CARD_DEFAULTS } from "@/hooks/useBoostSettings";
@@ -88,7 +88,7 @@ export default function BoostSettingsPanel() {
   return (
     <div className="rounded-xl border border-border bg-card p-5 mb-6">
       <div className="flex items-center gap-2 mb-4">
-        <SettingsIcon className="h-5 w-5 text-bansal-orange" />
+        <SettingsIcon className="h-5 w-5 text-vidhigya-orange" />
         <h2 className="font-bold text-foreground">BOOST Settings</h2>
         <span className="text-xs text-muted-foreground">Drives landing CTA, /boost page, and registration price.</span>
       </div>
@@ -151,7 +151,7 @@ export default function BoostSettingsPanel() {
           <button
             type="button"
             onClick={() => setDates((ds) => [...ds, ""])}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-bansal-orange hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-vidhigya-orange hover:underline"
           >
             <Plus className="h-3 w-3" /> Add date
           </button>
@@ -185,7 +185,7 @@ export default function BoostSettingsPanel() {
         <button
           onClick={save}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-lg bg-bansal-orange text-white px-4 py-2 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-vidhigya-orange text-white px-4 py-2 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           Save settings

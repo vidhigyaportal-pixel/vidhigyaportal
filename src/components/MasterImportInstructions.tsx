@@ -1,4 +1,4 @@
-import { X, Download, FileText, ImageIcon, Calculator, ListChecks, BookOpen, AlertTriangle } from "lucide-react";
+import { LuX as X, LuDownload as Download, LuFileText as FileText, LuImage as ImageIcon, LuCalculator as Calculator, LuListChecks as ListChecks, LuBookOpen as BookOpen, LuTriangleAlert as AlertTriangle } from "react-icons/lu";
 
 type Props = { open: boolean; onClose: () => void };
 

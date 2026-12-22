@@ -1,9 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { format, formatDistanceToNow, subDays, startOfDay } from "date-fns";
-import {
-  ClipboardCheck, FileText, Library, Users, TrendingUp, Loader2, Upload, ArrowRight,
-} from "lucide-react";
+import { LuClipboardCheck as ClipboardCheck, LuFileText as FileText, LuLibrary as Library, LuUsers as Users, LuTrendingUp as TrendingUp, LuLoaderCircle as Loader2, LuUpload as Upload, LuArrowRight as ArrowRight } from "react-icons/lu";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   BarChart, Bar,

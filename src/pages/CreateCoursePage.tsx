@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Upload, IndianRupee, Loader2 } from "lucide-react";
+import { LuUpload as Upload, LuIndianRupee as IndianRupee, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +8,7 @@ import { useCenterAdmin } from "@/hooks/useCenterAdmin";
 import { resolveContentOwnership } from "@/lib/centreOwnership";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { SERVICE_OPTIONS } from "@/pages/CourseDetailPage";
-import { X } from "lucide-react";
+import { LuX as X } from "react-icons/lu";
 import AspectRatioHint from "@/components/admin/AspectRatioHint";
 
 const EDUCATION_LEVELS = [
@@ -431,7 +431,7 @@ const CreateCoursePage = () => {
           </div>
           {!isCenterAdmin && (
             <div className="flex items-end">
-              <label className="flex items-center gap-2 text-sm font-medium" title="Global courses are visible/purchasable to students at every centre. Uncheck to keep it HQ-local (Kota students only).">
+              <label className="flex items-center gap-2 text-sm font-medium" title="Global courses are visible/purchasable to students at every centre. Uncheck to keep it HQ-local (HQ students only).">
                 <input type="checkbox" checked={isGlobal} onChange={(e) => setIsGlobal(e.target.checked)} className="h-4 w-4" />
                 Global (all centres)
               </label>

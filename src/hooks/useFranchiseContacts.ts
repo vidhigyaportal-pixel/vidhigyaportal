@@ -13,10 +13,7 @@ export type FranchiseContact = {
 
 // Shown until the franchise_contacts table is available / if it is empty.
 export const FRANCHISE_FALLBACK: FranchiseContact[] = [
-  { id: "f1", region: "Kota H.O.", name: "Sparsh Dwivedi", role: "Head, New Ventures", phone: "9001822790", display_order: 0, is_active: true },
-  { id: "f2", region: "Kota H.O.", name: "Senior Executive", role: "New Ventures", phone: "9119321345", display_order: 1, is_active: true },
-  { id: "f3", region: "Karnataka Business Associate", name: "Anand Laxmikant Agroya", role: "Director", phone: "9028172611", display_order: 2, is_active: true },
-  { id: "f4", region: "Karnataka Business Associate", name: "B.S. Krishna", role: "Operations Head", phone: "9028172613", display_order: 3, is_active: true },
+  { id: "f1", region: "Indore H.O.", name: "Vidhigya Head Office", role: "Franchise enquiries", phone: "9039799000", display_order: 0, is_active: true },
 ];
 
 /** Groups contacts by region, keeping first-seen region order. */

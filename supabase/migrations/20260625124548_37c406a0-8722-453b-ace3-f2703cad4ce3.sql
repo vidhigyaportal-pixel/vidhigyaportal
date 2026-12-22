@@ -20,7 +20,7 @@ SET content_html = '<ul class="list-disc pl-5 space-y-4">
 <li>We will not be responsible for performance failure as a result of power failures, equipment malfunctions, and suspension of payment by a bank, refusal or delay by a bank to accept the funds transfer, war, emergency conditions, fire, earthquake or other circumstances not within our control. These difficulties may extend the time when payments are credited.</li>
 <li>We shall exercise good faith and reasonable care in processing your payments. You shall similarly exercise good faith and reasonable care in observing and maintaining security procedures on your card.</li>
 <li>Any fee refund will be made as per the rules of the institute mentioned under Refund Rules. In case of any disputes regarding fee payments, the institute reserves the right to take appropriate action on merits of the case.</li>
-<li>I agree to be contacted by Bansal Classes for promotion and SMS alerts.</li>
+<li>I agree to be contacted by Vidhigya for promotion and SMS alerts.</li>
 </ul>',
     updated_at = now()
 WHERE slug = 'terms';

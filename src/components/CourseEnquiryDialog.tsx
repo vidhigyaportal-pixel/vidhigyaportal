@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Loader2, CreditCard } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuCreditCard as CreditCard } from "react-icons/lu";
 import { z } from "zod";
 import {
   Dialog,

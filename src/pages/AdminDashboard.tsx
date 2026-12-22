@@ -1,11 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Users, IndianRupee, BookOpen, ArrowRight, Loader2, Inbox, Briefcase, Flag,
-  Building2, Trophy, MessageSquareWarning, Megaphone, Sparkles, PlusCircle, Image as ImageIcon,
-  Star, TrendingUp, ClipboardCheck, Upload,
-} from "lucide-react";
+import { LuUsers as Users, LuIndianRupee as IndianRupee, LuBookOpen as BookOpen, LuArrowRight as ArrowRight, LuLoaderCircle as Loader2, LuInbox as Inbox, LuBriefcase as Briefcase, LuFlag as Flag, LuBuilding2 as Building2, LuTrophy as Trophy, LuMessageSquareWarning as MessageSquareWarning, LuMegaphone as Megaphone, LuSparkles as Sparkles, LuCirclePlus as PlusCircle, LuImage as ImageIcon, LuStar as Star, LuTrendingUp as TrendingUp, LuClipboardCheck as ClipboardCheck, LuUpload as Upload } from "react-icons/lu";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar,
@@ -80,9 +76,9 @@ const formatINR = (v: number) => {
 };
 
 const enquiryTone: Record<string, string> = {
-  landing_cta: "bg-bansal-orange/10 text-bansal-orange",
+  landing_cta: "bg-vidhigya-orange/10 text-vidhigya-orange",
   center_support: "bg-rose-100 text-rose-700",
-  center_course: "bg-bansal-blue/10 text-bansal-blue",
+  center_course: "bg-vidhigya-purple/10 text-vidhigya-purple",
   contact: "bg-muted text-muted-foreground",
 };
 
@@ -122,8 +118,8 @@ const AdminDashboard = () => {
   const offlineStudents = profiles.filter((p) => p.centre_id).length;
 
   const kpis = [
-    { label: "Students", value: profiles.length.toLocaleString(), sub: `+${newUsersToday} today`, Icon: Users, tone: "from-bansal-blue to-bansal-blue/70", to: "/admin/students" },
-    { label: "Active Courses", value: courses.length.toString(), sub: `${courses.reduce((s, c) => s + (c.total_enrolled ?? 0), 0)} learners`, Icon: BookOpen, tone: "from-bansal-orange to-amber-500", to: "/admin/courses" },
+    { label: "Students", value: profiles.length.toLocaleString(), sub: `+${newUsersToday} today`, Icon: Users, tone: "from-vidhigya-purple to-vidhigya-purple/70", to: "/admin/students" },
+    { label: "Active Courses", value: courses.length.toString(), sub: `${courses.reduce((s, c) => s + (c.total_enrolled ?? 0), 0)} learners`, Icon: BookOpen, tone: "from-vidhigya-orange to-amber-500", to: "/admin/courses" },
     { label: "Tests", value: testsTotal.toString(), sub: `${testAttemptsToday} attempts today · ${testsUpcoming} upcoming`, Icon: ClipboardCheck, tone: "from-indigo-600 to-purple-500", to: "/admin/tests-hub" },
     { label: "Question Bank", value: questionBankCount.toLocaleString(), sub: "Total questions", Icon: Upload, tone: "from-cyan-600 to-sky-500", to: "/admin/tests-hub?tab=bank" },
     { label: "Centres Live", value: centres.length.toString(), sub: `${offlineStudents} offline students mapped`, Icon: Building2, tone: "from-emerald-600 to-teal-500", to: "/admin/centres" },
@@ -181,10 +177,10 @@ const AdminDashboard = () => {
   const quickActions = [
     { label: "New Test", to: "/admin/tests/new", Icon: ClipboardCheck, tone: "bg-indigo-600 text-white" },
     { label: "Bulk Q Import", to: "/admin/tests-hub?tab=imports", Icon: Upload, tone: "bg-cyan-600 text-white" },
-    { label: "New Course", to: "/admin/courses", Icon: BookOpen, tone: "bg-bansal-blue text-white" },
+    { label: "New Course", to: "/admin/courses", Icon: BookOpen, tone: "bg-vidhigya-purple text-white" },
     
     { label: "Add Centre", to: "/admin/centres", Icon: Building2, tone: "bg-emerald-600 text-white" },
-    { label: "New Banner", to: "/admin/banners", Icon: ImageIcon, tone: "bg-bansal-orange text-white" },
+    { label: "New Banner", to: "/admin/banners", Icon: ImageIcon, tone: "bg-vidhigya-orange text-white" },
     { label: "Add Topper", to: "/admin/toppers", Icon: Trophy, tone: "bg-amber-500 text-white" },
     { label: "Testimonial", to: "/admin/testimonials", Icon: Star, tone: "bg-violet-600 text-white" },
     { label: "Broadcast", to: "/admin/notifications", Icon: Megaphone, tone: "bg-pink-600 text-white" },
@@ -204,7 +200,7 @@ const AdminDashboard = () => {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="font-display text-xl md:text-2xl font-extrabold text-foreground flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-bansal-orange" /> Command Centre
+            <Sparkles className="h-5 w-5 text-vidhigya-orange" /> Command Centre
           </h1>
           <p className="text-xs text-muted-foreground">
             {format(new Date(), "EEEE, dd MMM yyyy")} · Live snapshot across centres, courses & revenue.
@@ -238,7 +234,7 @@ const AdminDashboard = () => {
         <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-foreground">Revenue · Last 30 Days</h2>
-            <Link to="/admin/payments" className="text-[11px] text-bansal-orange font-semibold inline-flex items-center gap-0.5">
+            <Link to="/admin/payments" className="text-[11px] text-vidhigya-orange font-semibold inline-flex items-center gap-0.5">
               Details <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -262,7 +258,7 @@ const AdminDashboard = () => {
         <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-foreground">Enrolments · Last 30 Days</h2>
-            <Link to="/admin/students" className="text-[11px] text-bansal-blue font-semibold inline-flex items-center gap-0.5">
+            <Link to="/admin/students" className="text-[11px] text-vidhigya-purple font-semibold inline-flex items-center gap-0.5">
               Students <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -285,7 +281,7 @@ const AdminDashboard = () => {
             <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
               <Building2 className="h-4 w-4 text-emerald-600" /> Centres at a Glance
             </h2>
-            <Link to="/admin/centres" className="text-[11px] text-bansal-blue font-semibold inline-flex items-center gap-0.5">
+            <Link to="/admin/centres" className="text-[11px] text-vidhigya-purple font-semibold inline-flex items-center gap-0.5">
               Manage <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -305,8 +301,8 @@ const AdminDashboard = () => {
                 {centresGlance.map((c) => (
                   <tr key={c.id} className="border-b border-border last:border-0">
                     <td className="py-2.5">
-                      <Link to={`/centres/${c.slug}`} className="font-medium text-foreground hover:text-bansal-orange">
-                        {c.city} {c.is_hq && <span className="text-[9px] text-bansal-orange ml-1">HQ</span>}
+                      <Link to={`/centres/${c.slug}`} className="font-medium text-foreground hover:text-vidhigya-orange">
+                        {c.city} {c.is_hq && <span className="text-[9px] text-vidhigya-orange ml-1">HQ</span>}
                       </Link>
                       <div className="text-[10px] text-muted-foreground">{c.state}</div>
                     </td>
@@ -327,7 +323,7 @@ const AdminDashboard = () => {
             <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
               <Trophy className="h-4 w-4 text-amber-500" /> Top Courses
             </h2>
-            <Link to="/admin/courses" className="text-[11px] text-bansal-blue font-semibold inline-flex items-center gap-0.5">
+            <Link to="/admin/courses" className="text-[11px] text-vidhigya-purple font-semibold inline-flex items-center gap-0.5">
               All <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -339,7 +335,7 @@ const AdminDashboard = () => {
                 const rev = (c.total_enrolled ?? 0) * Number(c.price ?? 0);
                 return (
                   <div key={c.id} className="flex items-center gap-3 rounded-lg border border-border p-2.5 hover:bg-muted/50 transition-colors">
-                    <div className="h-8 w-8 rounded-lg bg-bansal-orange/10 text-bansal-orange font-display font-extrabold text-sm grid place-items-center">
+                    <div className="h-8 w-8 rounded-lg bg-vidhigya-orange/10 text-vidhigya-orange font-display font-extrabold text-sm grid place-items-center">
                       {i + 1}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -347,7 +343,7 @@ const AdminDashboard = () => {
                       <div className="text-[10px] text-muted-foreground truncate">{c.educator_name}</div>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs font-bold text-bansal-blue">{c.total_enrolled ?? 0}</div>
+                      <div className="text-xs font-bold text-vidhigya-purple">{c.total_enrolled ?? 0}</div>
                       <div className="text-[10px] text-emerald-600">{formatINR(rev)}</div>
                     </div>
                   </div>
@@ -365,7 +361,7 @@ const AdminDashboard = () => {
             <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
               <Inbox className="h-4 w-4 text-violet-600" /> Recent BOOST Registrations
             </h2>
-            <Link to="/admin/boost" className="text-[11px] text-bansal-blue font-semibold inline-flex items-center gap-0.5">
+            <Link to="/admin/boost" className="text-[11px] text-vidhigya-purple font-semibold inline-flex items-center gap-0.5">
               View all <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -462,14 +458,14 @@ const AdminDashboard = () => {
       {/* Quick Actions */}
       <div className="rounded-2xl border border-border bg-card p-4">
         <h2 className="text-sm font-bold text-foreground mb-3 flex items-center gap-1.5">
-          <PlusCircle className="h-4 w-4 text-bansal-orange" /> Quick Actions
+          <PlusCircle className="h-4 w-4 text-vidhigya-orange" /> Quick Actions
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2">
           {quickActions.map((a) => (
             <Link
               key={a.label}
               to={a.to}
-              className="group rounded-xl border border-border p-3 text-center hover-lift hover:border-bansal-orange/50 transition-all"
+              className="group rounded-xl border border-border p-3 text-center hover-lift hover:border-vidhigya-orange/50 transition-all"
             >
               <div className={`h-9 w-9 rounded-lg ${a.tone} grid place-items-center mx-auto shadow`}>
                 <a.Icon className="h-4 w-4" />

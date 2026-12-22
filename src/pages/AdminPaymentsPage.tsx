@@ -1,4 +1,4 @@
-import { IndianRupee, TrendingUp, ArrowDownLeft, Clock, Download, Loader2, CreditCard, Search, X } from "lucide-react";
+import { LuIndianRupee as IndianRupee, LuTrendingUp as TrendingUp, LuArrowDownLeft as ArrowDownLeft, LuClock as Clock, LuDownload as Download, LuLoaderCircle as Loader2, LuCreditCard as CreditCard, LuSearch as Search, LuX as X } from "react-icons/lu";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";

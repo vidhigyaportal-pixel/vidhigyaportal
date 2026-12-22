@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, LifeBuoy, CheckCircle2, ArrowLeft, Filter } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuLifeBuoy as LifeBuoy, LuCircleCheck as CheckCircle2, LuArrowLeft as ArrowLeft, LuFilter as Filter } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";

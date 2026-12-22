@@ -1,14 +1,5 @@
-import {
-  Trophy,
-  GraduationCap,
-  Users,
-  BookOpen,
-  Sparkles,
-  Calendar,
-  Award,
-  IndianRupee,
-  type LucideIcon,
-} from "lucide-react";
+import type { IconType } from "react-icons";
+import { LuTrophy as Trophy, LuGraduationCap as GraduationCap, LuUsers as Users, LuBookOpen as BookOpen, LuSparkles as Sparkles, LuCalendar as Calendar, LuAward as Award, LuIndianRupee as IndianRupee } from "react-icons/lu";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -42,8 +33,8 @@ export type BoostContent = {
   faqs: Faq[];
 };
 
-/** Whitelisted lucide icons selectable for benefit cards. */
-export const ICON_MAP: Record<string, LucideIcon> = {
+/** Whitelisted icons (react-icons Lucide set) selectable for benefit cards. */
+export const ICON_MAP: Record<string, IconType> = {
   Trophy,
   GraduationCap,
   Users,
@@ -54,7 +45,7 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   IndianRupee,
 };
 
-export function resolveIcon(name: string): LucideIcon {
+export function resolveIcon(name: string): IconType {
   return ICON_MAP[name] ?? Trophy;
 }
 
@@ -134,8 +125,8 @@ export const DEFAULTS: BoostContent = {
     "If a Student secures Upto 50% Scholarship, he/she will be directly offered that scholarship in Vidhigya's Classroom Courses in Academic Session 2027-28. If a Student secures more than 50% Scholarship, he/she will be invited for Round-2 where his/her Interview will be scheduled with the Vidhigya Faculty Team. Based on the recommendation of the Faculty Team, Scholarship may remain the same or be increased/decreased.",
     "If a student is eligible for any other scholarship based on other academic achievements like Board Exam, JEE, NEET, Olympiad performances or past association with Vidhigya, then he/she will be considered for any one scholarship (Best of all).",
     "Scholarships will be offered only on the Tuition Fee Part of the total Fee.",
-    "All the details mentioned in this leaflet are applicable for the Kota Center only. Other Study Centers may have different details.",
-    "In case of any dispute, the jurisdiction shall be exclusively at Kota (Rajasthan).",
+    "All the details mentioned in this leaflet are applicable for the Indore head office only. Other Study Centers may have different details.",
+    "In case of any dispute, the jurisdiction shall be exclusively at Indore (Madhya Pradesh).",
   ],
   timeline: [
     { phase: "Registration", date: "Open Now", desc: "Pay ₹{price} and reserve your slot on Vidhigya" },

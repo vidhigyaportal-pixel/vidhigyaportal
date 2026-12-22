@@ -1,5 +1,5 @@
 UPDATE public.site_pages
-SET content_html = '<p><strong>Bansal Classes Pvt. Ltd. (BCPL)</strong> has created this privacy policy in order to demonstrate own organization commitment to privacy. Throughout the cyberspace we want to contribute towards providing a safe and secure environment, safe information gathering and dissemination practices for all our sites. This policy applies to bansal.ac.in (Website) and mobile application Bansal APP related to Bansal Classes Pvt. Ltd and Bansal Classes brand but not to any other companies or organizations’ websites or mobile applications to which we link.</p>
+SET content_html = '<p><strong>Vidhigya</strong> has created this privacy policy in order to demonstrate own organization commitment to privacy. Throughout the cyberspace we want to contribute towards providing a safe and secure environment, safe information gathering and dissemination practices for all our sites. This policy applies to www.vidhigya.com (Website) and mobile application Vidhigya App related to the Vidhigya brand but not to any other companies or organizations’ websites or mobile applications to which we link.</p>
 
 <h2>Information Gathering And Usage</h2>
 
@@ -33,6 +33,6 @@ SET content_html = '<p><strong>Bansal Classes Pvt. Ltd. (BCPL)</strong> has crea
 <p>Apart from the above, we may use user information to provide, maintain, protect, improve and develop our services.</p>
 
 <h3>Queries regarding the Website or APP</h3>
-<p>If you have any query regarding this Privacy Policy, you may contact at admin@bansal.ac.in.</p>',
+<p>If you have any query regarding this Privacy Policy, you may contact at info@vidhigya.in.</p>',
     updated_at = now()
 WHERE slug = 'privacy';

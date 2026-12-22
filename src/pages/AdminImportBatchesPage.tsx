@@ -1,6 +1,6 @@
 import { useEffect, useState, Fragment } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, FileText, Trash2, ChevronDown, ChevronRight, Upload } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuFileText as FileText, LuTrash2 as Trash2, LuChevronDown as ChevronDown, LuChevronRight as ChevronRight, LuUpload as Upload } from "react-icons/lu";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";

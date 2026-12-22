@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Trash2, FileText, Upload, Eye, X, ArrowUp, ArrowDown, BookOpenCheck } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPlus as Plus, LuTrash2 as Trash2, LuFileText as FileText, LuUpload as Upload, LuEye as Eye, LuX as X, LuArrowUp as ArrowUp, LuArrowDown as ArrowDown, LuBookOpenCheck as BookOpenCheck } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BOOST_SYLLABUS_BUCKET, boostSyllabusPublicUrl } from "@/hooks/useBoostSyllabus";
@@ -192,7 +192,7 @@ export default function BoostSyllabusPanel() {
     <div className="rounded-xl border border-border bg-card p-5 mb-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <BookOpenCheck className="h-5 w-5 text-bansal-orange" />
+          <BookOpenCheck className="h-5 w-5 text-vidhigya-orange" />
           <h2 className="font-bold text-foreground">Syllabus &amp; Sample Papers</h2>
           <span className="text-xs text-muted-foreground">Shown as the "Sample Paper And Syllabus" table on the public /boost page.</span>
         </div>

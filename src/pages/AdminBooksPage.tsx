@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Boxes, Loader2, Plus, Trash2, Save, Pencil, Upload, X, ImageIcon, GripVertical } from "lucide-react";
+import { LuBookOpen as BookOpen, LuBoxes as Boxes, LuLoaderCircle as Loader2, LuPlus as Plus, LuTrash2 as Trash2, LuSave as Save, LuPencil as Pencil, LuUpload as Upload, LuX as X, LuImage as ImageIcon, LuGripVertical as GripVertical } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { generateId } from "@/lib/uuid";

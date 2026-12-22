@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { FileBarChart, Download, Search, Loader2 } from "lucide-react";
+import { LuFileChartColumnIncreasing as FileBarChart, LuDownload as Download, LuSearch as Search, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

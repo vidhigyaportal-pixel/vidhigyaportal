@@ -1,34 +1,9 @@
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { Suspense } from "react";
-import BansalLogo from "@/components/bansal/BansalLogo";
+import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 import Seo from "@/components/Seo";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
-import {
-  LayoutDashboard,
-  CircleDot,
-  Inbox,
-  FileText,
-  Flag,
-  Users,
-  GraduationCap,
-  Video,
-  ClipboardCheck,
-  CreditCard,
-  Settings,
-  ShieldCheck,
-  FileBarChart,
-  BookOpen,
-  MapPin,
-  Image as ImageIcon,
-  Award,
-  Quote,
-  BarChart3,
-  LifeBuoy,
-  Megaphone,
-  Bell,
-  ClipboardList,
-  Tag,
-} from "lucide-react";
+import { LuLayoutDashboard as LayoutDashboard, LuCircleDot as CircleDot, LuInbox as Inbox, LuFileText as FileText, LuFlag as Flag, LuUsers as Users, LuGraduationCap as GraduationCap, LuVideo as Video, LuClipboardCheck as ClipboardCheck, LuCreditCard as CreditCard, LuSettings as Settings, LuShieldCheck as ShieldCheck, LuFileChartColumnIncreasing as FileBarChart, LuBookOpen as BookOpen, LuMapPin as MapPin, LuImage as ImageIcon, LuAward as Award, LuQuote as Quote, LuChartColumn as BarChart3, LuLifeBuoy as LifeBuoy, LuMegaphone as Megaphone, LuBell as Bell, LuClipboardList as ClipboardList, LuTag as Tag } from "react-icons/lu";
 import LogoutButton from "@/components/LogoutButton";
 import NotificationBell from "@/components/NotificationBell";
 import { memo, useCallback, useMemo } from "react";
@@ -163,7 +138,7 @@ const CENTRE_STAFF_PATH = "/admin/centre-staff";
 const CENTRE_NOTIFICATIONS_PATH = "/admin/centre-notifications";
 
 // The BOOST page-content editor is a HQ-only capability: shown in the centre
-// panel only to the unrestricted admin of the HQ (Kota) centre. RLS enforces
+// panel only to the unrestricted admin of the HQ centre. RLS enforces
 // the same rule server-side via is_hq_centre_admin().
 const BOOST_PAGE_PATH = "/admin/boost-page";
 
@@ -200,7 +175,7 @@ const AdminSidebar = memo(({ email, initials, avatarUrl, isSuperAdmin, isCenterA
     >
       <div className="p-4">
         <Link to="/" className="flex items-center justify-center rounded-lg bg-white px-3 py-2">
-          <BansalLogo className="h-8 w-auto" />
+          <VidhigyaLogo className="h-8 w-auto" />
         </Link>
 
         {isCenterAdmin && centreLabel && (

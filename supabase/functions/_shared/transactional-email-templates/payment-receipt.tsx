@@ -44,7 +44,7 @@ const PaymentReceiptEmail = ({
   paymentMethod,
   transactionId,
   paidAt,
-  appUrl = 'https://bansalclasses.com',
+  appUrl = 'https://www.vidhigya.com',
 }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { Building2, Handshake, GraduationCap, Globe2, Award, ArrowRight, Users, Sparkles } from "lucide-react";
+import { LuBuilding2 as Building2, LuHandshake as Handshake, LuGraduationCap as GraduationCap, LuEarth as Globe2, LuAward as Award, LuArrowRight as ArrowRight, LuUsers as Users, LuSparkles as Sparkles } from "react-icons/lu";
 import associationHero from "@/assets/association-hero.webp";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
 
 const partners = [
@@ -61,11 +61,11 @@ const AssociationPage = () => {
         <DotTexture tone="white" className="opacity-30 decor-fade" />
         <div className="container relative z-10 mx-auto px-4 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 mb-6 backdrop-blur">
-            <Sparkles className="h-4 w-4 text-[hsl(var(--bansal-orange))]" />
+            <Sparkles className="h-4 w-4 text-[hsl(var(--vidhigya-orange))]" />
             <span className="text-xs font-bold uppercase tracking-wider text-white">Partner with Vidhigya</span>
           </div>
           <h1 className="font-display text-4xl md:text-6xl font-black text-white mb-4">
-            Our <span className="text-[hsl(var(--bansal-orange))]">Association</span>
+            Our <span className="text-[hsl(var(--vidhigya-orange))]">Association</span>
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-white/85">
             We collaborate with the best institutes, schools, and organizations to give every student access to top-tier mentors, content and opportunities.

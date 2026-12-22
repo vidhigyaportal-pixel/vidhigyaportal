@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send, Users, Loader2 } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuSend as Send, LuUsers as Users, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "sonner";
 import LiveBadge from "@/components/LiveBadge";
-import BansalLogo from "@/components/bansal/BansalLogo";
+import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 
 type ClassRow = {
   id: string;
@@ -204,7 +204,7 @@ const LiveClassRoomPage = () => {
               />
               {/* Vidhigya logo cover over Jitsi watermark (top-left of iframe) */}
               <div className="pointer-events-none absolute top-2 left-2 md:top-3 md:left-3 z-10 flex items-center gap-2 rounded-lg bg-black/70 px-2.5 py-1 backdrop-blur-sm">
-                <BansalLogo className="h-5 md:h-6" variant="white" />
+                <VidhigyaLogo className="h-5 md:h-6" variant="white" />
                 <span className="text-[10px] md:text-xs font-bold text-white tracking-wide">Vidhigya Scholars</span>
               </div>
             </>

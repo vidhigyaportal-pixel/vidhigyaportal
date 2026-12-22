@@ -43,3 +43,6 @@ dist-ssr
 # Build output
 dist
 docs
+# TypeScript / Vite build caches
+*.tsbuildinfo
+vite.config.ts.timestamp-*.mjs

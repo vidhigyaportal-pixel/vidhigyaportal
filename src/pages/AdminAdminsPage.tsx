@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Plus, Pencil, Trash2, Lock, Unlock, ShieldCheck, Copy, Check } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPlus as Plus, LuPencil as Pencil, LuTrash2 as Trash2, LuLock as Lock, LuLockOpen as Unlock, LuShieldCheck as ShieldCheck, LuCopy as Copy, LuCheck as Check } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { copyToClipboard } from "@/lib/clipboard";
 import { Button } from "@/components/ui/button";

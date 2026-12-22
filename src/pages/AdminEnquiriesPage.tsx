@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { Inbox, Search, Loader2, Clock, CheckCircle2, AlertCircle, Archive, Trash2, Download } from "lucide-react";
+import { LuInbox as Inbox, LuSearch as Search, LuLoaderCircle as Loader2, LuClock as Clock, LuCircleCheck as CheckCircle2, LuCircleAlert as AlertCircle, LuArchive as Archive, LuTrash2 as Trash2, LuDownload as Download } from "react-icons/lu";
 import { exportCsv } from "@/lib/exportCsv";
 import { useAuth } from "@/context/AuthContext";
 import { useConfirm } from "@/components/ConfirmDialog";

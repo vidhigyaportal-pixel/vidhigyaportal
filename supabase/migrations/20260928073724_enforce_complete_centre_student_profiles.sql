@@ -8,7 +8,7 @@ LANGUAGE plpgsql
 SET search_path TO 'public'
 AS $$
 BEGIN
-  IF NEW.is_bansal_offline_student IS TRUE
+  IF NEW.is_offline_student IS TRUE
      AND NEW.onboarding_completed IS TRUE THEN
     IF NULLIF(trim(NEW.full_name), '') IS NULL
        OR NULLIF(trim(NEW.father_name), '') IS NULL

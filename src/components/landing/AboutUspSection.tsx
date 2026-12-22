@@ -1,8 +1,8 @@
-import * as Icons from "lucide-react";
+import { iconByName } from "@/lib/iconByName";
 import type { AboutConfig } from "@/lib/landingSchemas";
 
 function Icon({ name }: { name: string }) {
-  const C = (Icons as any)[name] || Icons.Sparkles;
+  const C = iconByName(name);
   return <C className="h-5 w-5" />;
 }
 

@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Boxes, Loader2, ShoppingCart, Tag } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuBoxes as Boxes, LuLoaderCircle as Loader2, LuShoppingCart as ShoppingCart, LuTag as Tag } from "react-icons/lu";
 import { usePackDetail } from "@/hooks/useModulePacks";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "sonner";
@@ -41,17 +41,17 @@ const PackDetailPage = () => {
         </Link>
 
         <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-2">
-          <div className="aspect-[4/5] flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[hsl(var(--bansal-orange))]/15 to-[hsl(var(--navy))]/10">
+          <div className="aspect-[4/5] flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[hsl(var(--vidhigya-orange))]/15 to-[hsl(var(--navy))]/10">
             {pack.cover_url ? (
               <img src={pack.cover_url} alt={pack.title} className="h-full w-full object-contain p-4" />
             ) : (
-              <Boxes className="h-32 w-32 text-[hsl(var(--bansal-orange))]" />
+              <Boxes className="h-32 w-32 text-[hsl(var(--vidhigya-orange))]" />
             )}
           </div>
 
           <div>
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-[hsl(var(--bansal-orange))]/10 px-3 py-1 text-xs font-bold text-[hsl(var(--bansal-orange))]">
+              <span className="rounded-full bg-[hsl(var(--vidhigya-orange))]/10 px-3 py-1 text-xs font-bold text-[hsl(var(--vidhigya-orange))]">
                 Module Pack
               </span>
               {pack.target_exam && (
@@ -95,7 +95,7 @@ const PackDetailPage = () => {
                   });
                   toast.success("Added to cart");
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--bansal-orange))] px-6 py-3 font-bold text-white hover:bg-[hsl(var(--bansal-orange))]/90"
+                className="inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--vidhigya-orange))] px-6 py-3 font-bold text-white hover:bg-[hsl(var(--vidhigya-orange))]/90"
               >
                 <ShoppingCart className="h-4 w-4" />
                 Add to Cart

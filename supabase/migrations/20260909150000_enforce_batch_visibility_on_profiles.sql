@@ -4,7 +4,7 @@
 -- from being set to a disabled batch, or to a centre_specific batch this
 -- student's centre was never granted, at the data layer:
 --   - "Centre staff update their students" RLS locks centre_id/school_id/
---     roll_number/is_bansal_offline_student on UPDATE but never validates
+--     roll_number/is_offline_student on UPDATE but never validates
 --     batch_id.
 --   - bulk-import (and any other edge function) writes profiles.batch_id
 --     via the service-role client, which bypasses RLS entirely — an RLS fix

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ShoppingBag, Loader2, Search, Download, X as XIcon } from "lucide-react";
+import { LuShoppingBag as ShoppingBag, LuLoaderCircle as Loader2, LuSearch as Search, LuDownload as Download, LuX as XIcon } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { toast } from "sonner";
@@ -126,7 +126,7 @@ const AdminOrdersPage = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <ShoppingBag className="h-6 w-6 text-bansal-orange" /> E-Store Orders
+            <ShoppingBag className="h-6 w-6 text-vidhigya-orange" /> E-Store Orders
           </h1>
           <p className="text-sm text-muted-foreground">Track payments, shipping, and customer orders</p>
         </div>

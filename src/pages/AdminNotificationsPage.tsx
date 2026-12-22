@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, Bell, Clock, Users, Eye } from "lucide-react";
+import { LuSend as Send, LuBell as Bell, LuClock as Clock, LuUsers as Users, LuEye as Eye } from "react-icons/lu";
 
 const sentNotifications = [
   { title: "JEE Mock Test #12 Live Now", target: "JEE Students", sentTo: 4232, openRate: "68%", date: "2026-03-30" },

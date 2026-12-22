@@ -5,7 +5,7 @@ ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'center_admin';
 -- 2. Profile additions
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS center_id uuid REFERENCES public.centers(id) ON DELETE SET NULL,
-  ADD COLUMN IF NOT EXISTS is_bansal_offline_student boolean NOT NULL DEFAULT false;
+  ADD COLUMN IF NOT EXISTS is_offline_student boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS idx_profiles_center_id ON public.profiles(center_id);
 
 -- 3. Enquiries additions + widened source check
@@ -221,12 +221,12 @@ BEGIN
   BEGIN
     v_center_id := NULLIF(NEW.raw_user_meta_data ->> 'center_id', '')::uuid;
   EXCEPTION WHEN OTHERS THEN v_center_id := NULL; END;
-  v_is_offline := COALESCE((NEW.raw_user_meta_data ->> 'is_bansal_offline_student')::boolean, false);
+  v_is_offline := COALESCE((NEW.raw_user_meta_data ->> 'is_offline_student')::boolean, false);
 
   INSERT INTO public.profiles (
     user_id, full_name, phone, avatar_url,
     target_exam, class_level, city, country,
-    center_id, is_bansal_offline_student
+    center_id, is_offline_student
   )
   VALUES (
     NEW.id,

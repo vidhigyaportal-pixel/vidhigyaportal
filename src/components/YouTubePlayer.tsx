@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useId } from "react";
-import {
-  Play, Pause, RotateCcw, RotateCw, Volume2, VolumeX, Maximize, Minimize,
-  Captions, Settings, Loader2,
-} from "lucide-react";
+import { LuPlay as Play, LuPause as Pause, LuRotateCcw as RotateCcw, LuRotateCw as RotateCw, LuVolume2 as Volume2, LuVolumeX as VolumeX, LuMaximize as Maximize, LuMinimize as Minimize, LuCaptions as Captions, LuSettings as Settings, LuLoaderCircle as Loader2 } from "react-icons/lu";
 
 // Minimal shape of the YouTube IFrame Player API we rely on.
 type YTPlayer = {

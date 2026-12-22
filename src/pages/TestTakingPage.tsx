@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Flag, Clock, Loader2, AlertTriangle, X, ZoomIn, ZoomOut, Delete, Info, Menu, Flame, CheckCircle2, LifeBuoy, Send, ShieldAlert } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuArrowRight as ArrowRight, LuFlag as Flag, LuClock as Clock, LuLoaderCircle as Loader2, LuTriangleAlert as AlertTriangle, LuX as X, LuZoomIn as ZoomIn, LuZoomOut as ZoomOut, LuDelete as Delete, LuInfo as Info, LuMenu as Menu, LuFlame as Flame, LuCircleCheck as CheckCircle2, LuLifeBuoy as LifeBuoy, LuSend as Send, LuShieldAlert as ShieldAlert } from "react-icons/lu";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -868,7 +868,7 @@ const TestTakingPage = () => {
       localStorage.removeItem(`attempt:${attemptId}:answers`);
       localStorage.removeItem(`attempt:${attemptId}:statuses`);
     } catch { /* ignore */ }
-    successTargetRef.current = user?.email?.endsWith("@cbt.bansal.local")
+    successTargetRef.current = user?.email?.endsWith("@cbt.vidhigya.local")
       ? "/cbt/submitted"
       : `/tests/${slug}/result/${attemptId}`;
     // When blocked by window-switch we show a dedicated modal instead of success

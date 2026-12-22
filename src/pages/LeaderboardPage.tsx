@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Trophy, Crown, Inbox, Filter } from "lucide-react";
+import { LuTrophy as Trophy, LuCrown as Crown, LuInbox as Inbox, LuFilter as Filter } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";

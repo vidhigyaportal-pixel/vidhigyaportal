@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { Flag, Search, Loader2, AlertTriangle, Clock, CheckCircle2, XCircle, ExternalLink } from "lucide-react";
+import { LuFlag as Flag, LuSearch as Search, LuLoaderCircle as Loader2, LuTriangleAlert as AlertTriangle, LuClock as Clock, LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuExternalLink as ExternalLink } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { Input } from "@/components/ui/input";

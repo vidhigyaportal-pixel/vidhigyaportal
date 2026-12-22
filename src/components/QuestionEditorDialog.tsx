@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, X, Sigma, FlaskConical, Upload, Image as ImageIcon, Trash2 } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuX as X, LuSigma as Sigma, LuFlaskConical as FlaskConical, LuUpload as Upload, LuImage as ImageIcon, LuTrash2 as Trash2 } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";

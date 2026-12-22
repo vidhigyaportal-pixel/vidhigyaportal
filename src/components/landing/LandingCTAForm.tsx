@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Send, CheckCircle2, Loader2, Phone, Mail, User, GraduationCap, MessageCircle } from "lucide-react";
+import { LuSend as Send, LuCircleCheck as CheckCircle2, LuLoaderCircle as Loader2, LuPhone as Phone, LuMail as Mail, LuUser as User, LuGraduationCap as GraduationCap, LuMessageCircle as MessageCircle } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
-import BansalBadge from "@/components/bansal/BansalBadge";
-import BansalButton from "@/components/bansal/BansalButton";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import { toast } from "sonner";
 import { postSubmission } from "@/content/postSubmissionMessages";
 import { sendConfirmation } from "@/lib/sendConfirmation";
@@ -64,13 +64,13 @@ const LandingCTAForm = () => {
   };
 
   return (
-    <section id="lead-form" className="relative py-12 md:py-20 bg-bansal-blue text-white overflow-hidden">
+    <section id="lead-form" className="relative py-12 md:py-20 bg-vidhigya-purple text-white overflow-hidden">
       <div className="absolute inset-0 grid-texture opacity-50" />
       <div className="free-counseling container mx-auto px-4 grid lg:grid-cols-2 gap-10 items-center relative">
         <div>
-          <BansalBadge tone="orange">Free Counselling</BansalBadge>
+          <VidhigyaBadge tone="orange">Free Counselling</VidhigyaBadge>
           <h2 className="mt-4 font-display text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight">
-            Start Your <span className="text-bansal-orange">Rank Journey</span> Today
+            Start Your <span className="text-vidhigya-orange">Rank Journey</span> Today
           </h2>
           <p className="mt-4 text-white/85 max-w-lg">
             Tell us about your goals — a senior Vidhigya counsellor will personally call you within 24 hours with a study
@@ -84,13 +84,13 @@ const LandingCTAForm = () => {
               "No spam. No pressure. Ever.",
             ].map((l) => (
               <li key={l} className="flex items-center gap-2 text-white/90">
-                <CheckCircle2 className="h-4 w-4 text-bansal-orange" /> {l}
+                <CheckCircle2 className="h-4 w-4 text-vidhigya-orange" /> {l}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="rounded-3xl bg-form text-bansal-black p-6 md:p-8 shadow-2xl">
+        <div className="rounded-3xl bg-form text-vidhigya-ink p-6 md:p-8 shadow-2xl">
           {done ? (
             <div className="py-10 text-center">
               <div className="h-16 w-16 rounded-full bg-emerald-100 grid place-items-center mx-auto">
@@ -99,7 +99,7 @@ const LandingCTAForm = () => {
               <h3 className="mt-4 font-display text-xl font-bold">
                 {postSubmission.enquiry.title(form.name.split(" ")[0])}
               </h3>
-              <p className="mt-2 text-sm text-bansal-gray">{postSubmission.enquiry.body(form.phone)}</p>
+              <p className="mt-2 text-sm text-vidhigya-mist">{postSubmission.enquiry.body(form.phone)}</p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                 <a
                   href={postSubmission.enquiry.whatsappHref}
@@ -111,7 +111,7 @@ const LandingCTAForm = () => {
                 </a>
                 <a
                   href={postSubmission.enquiry.callHref}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-bansal-blue/30 text-bansal-blue px-4 py-2 text-xs font-bold hover:bg-bansal-blue hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-vidhigya-purple/30 text-vidhigya-purple px-4 py-2 text-xs font-bold hover:bg-vidhigya-purple hover:text-white transition-colors"
                 >
                   <Phone className="h-3.5 w-3.5" /> {postSubmission.enquiry.callLabel}
                 </a>
@@ -154,9 +154,9 @@ const LandingCTAForm = () => {
                 value={form.message}
                 onChange={update("message")}
                 rows={2}
-                className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
               />
-              <BansalButton variant="cta" type="submit" className="w-full justify-center" disabled={submitting}>
+              <VidhigyaButton variant="cta" type="submit" className="w-full justify-center" disabled={submitting}>
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -164,8 +164,8 @@ const LandingCTAForm = () => {
                     <Send className="h-4 w-4" /> Request Callback
                   </>
                 )}
-              </BansalButton>
-              <p className="text-[11px] text-bansal-gray text-center">
+              </VidhigyaButton>
+              <p className="text-[11px] text-vidhigya-mist text-center">
                 By submitting you agree to be contacted by Vidhigya counsellors. We never share your data.
               </p>
             </form>
@@ -178,20 +178,20 @@ const LandingCTAForm = () => {
 
 const Field = ({ icon, ...rest }: any) => (
   <div className="relative">
-    <span className="absolute inset-y-0 left-3 grid place-items-center text-bansal-gray">{icon}</span>
+    <span className="absolute inset-y-0 left-3 grid place-items-center text-vidhigya-mist">{icon}</span>
     <input
       {...rest}
-      className="w-full rounded-lg border border-border pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange"
+      className="w-full rounded-lg border border-border pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
     />
   </div>
 );
 
 const Select = ({ icon, options, ...rest }: any) => (
   <div className="relative">
-    {icon && <span className="absolute inset-y-0 left-3 grid place-items-center text-bansal-gray">{icon}</span>}
+    {icon && <span className="absolute inset-y-0 left-3 grid place-items-center text-vidhigya-mist">{icon}</span>}
     <select
       {...rest}
-      className={`w-full rounded-lg border border-border ${icon ? "pl-9" : "pl-3"} pr-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-bansal-orange`}
+      className={`w-full rounded-lg border border-border ${icon ? "pl-9" : "pl-3"} pr-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-vidhigya-orange`}
     >
       {options.map((o: string) => (
         <option key={o} value={o}>

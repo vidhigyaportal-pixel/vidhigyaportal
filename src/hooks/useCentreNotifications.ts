@@ -78,7 +78,7 @@ export const useCentreNotifications = () => {
   };
 };
 
-const LAST_SEEN_KEY_PREFIX = "bansal-centre-notifications-last-seen:";
+const LAST_SEEN_KEY_PREFIX = "vidhigya-centre-notifications-last-seen:";
 
 /**
  * Unread state for a centre admin's copy of the bell icon. There is no

@@ -45,9 +45,9 @@ GRANT ALL ON public.chapter_quiz_questions TO service_role;
 -- 4. profiles: centre staff WITH CHECK locked-field protection
 CREATE OR REPLACE FUNCTION public.get_profile_lock_fields(_user_id uuid)
 RETURNS TABLE(centre_id uuid, school_id uuid, batch_id uuid,
-              roll_number text, is_bansal_offline_student boolean)
+              roll_number text, is_offline_student boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT centre_id, school_id, batch_id, roll_number, is_bansal_offline_student
+  SELECT centre_id, school_id, batch_id, roll_number, is_offline_student
   FROM public.profiles WHERE user_id = _user_id
 $$;
 
@@ -62,7 +62,7 @@ WITH CHECK (
   AND NOT (school_id IS DISTINCT FROM (SELECT f.school_id FROM public.get_profile_lock_fields(profiles.user_id) f))
   AND NOT (batch_id IS DISTINCT FROM (SELECT f.batch_id FROM public.get_profile_lock_fields(profiles.user_id) f))
   AND NOT (roll_number IS DISTINCT FROM (SELECT f.roll_number FROM public.get_profile_lock_fields(profiles.user_id) f))
-  AND NOT (is_bansal_offline_student IS DISTINCT FROM (SELECT f.is_bansal_offline_student FROM public.get_profile_lock_fields(profiles.user_id) f))
+  AND NOT (is_offline_student IS DISTINCT FROM (SELECT f.is_offline_student FROM public.get_profile_lock_fields(profiles.user_id) f))
 );
 
 -- 5. live_classes: fix profiles.id -> profiles.user_id

@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle } from "lucide-react";
+import { LuCircleCheck as CheckCircle2, LuCircleX as XCircle } from "react-icons/lu";
 import MathRenderer from "@/components/MathRenderer";
 
 export type MatchItem = { key: string; text: string };

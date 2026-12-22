@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X, Loader2, Send } from "lucide-react";
+import { LuX as X, LuLoaderCircle as Loader2, LuSend as Send } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { isValidIndianPhone } from "@/lib/validators";
@@ -48,11 +48,11 @@ export const CenterOfflineSections = ({ centerId, centerCity }: { centerId: stri
                     className="h-56 w-full object-cover transition-transform group-hover:scale-105"
                   />
                   {(b.title || b.subtitle) && (
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bansal-blue/95 to-transparent p-5">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-vidhigya-purple/95 to-transparent p-5">
                       {b.title && <p className="font-display font-bold text-white text-lg">{b.title}</p>}
                       {b.subtitle && <p className="text-sm text-white/85">{b.subtitle}</p>}
                       {b.cta_label && (
-                        <span className="mt-2 inline-block text-xs font-bold text-bansal-orange">{b.cta_label} →</span>
+                        <span className="mt-2 inline-block text-xs font-bold text-vidhigya-orange">{b.cta_label} →</span>
                       )}
                     </div>
                   )}
@@ -65,14 +65,14 @@ export const CenterOfflineSections = ({ centerId, centerCity }: { centerId: stri
 
       <section className="py-12 bg-white">
         <div className="container mx-auto px-4 max-w-3xl">
-          <div className="rounded-2xl border border-border bg-bansal-cream p-6 md:p-8">
-            <h2 className="font-display text-2xl font-bold text-bansal-black">Admission Enquiry — {centerCity}</h2>
+          <div className="rounded-2xl border border-border bg-vidhigya-cream p-6 md:p-8">
+            <h2 className="font-display text-2xl font-bold text-vidhigya-ink">Admission Enquiry — {centerCity}</h2>
             <p className="text-sm text-muted-foreground mt-1">
               Share your details and the centre team will reach out within 24 hours.
             </p>
             <button
               onClick={() => setAdmissionOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-bansal-orange px-5 py-3 text-sm font-bold text-white hover:opacity-90"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-vidhigya-orange px-5 py-3 text-sm font-bold text-white hover:opacity-90"
             >
               <Send className="h-4 w-4" /> Open enquiry form
             </button>
@@ -133,7 +133,7 @@ export const AdmissionEnquiryModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="w-full max-w-md rounded-2xl bg-form p-6 space-y-3">
         <div className="flex items-start justify-between">
-          <h3 className="font-display text-lg font-bold text-bansal-black">Admission Enquiry — {centerCity}</h3>
+          <h3 className="font-display text-lg font-bold text-vidhigya-ink">Admission Enquiry — {centerCity}</h3>
           <button onClick={onClose}>
             <X className="h-5 w-5 text-muted-foreground" />
           </button>
@@ -188,7 +188,7 @@ export const AdmissionEnquiryModal = ({
         <button
           onClick={submit}
           disabled={submitting}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-bansal-orange py-2.5 text-sm font-bold text-white disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-vidhigya-orange py-2.5 text-sm font-bold text-white disabled:opacity-60"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send enquiry
         </button>

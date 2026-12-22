@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Download, FileSpreadsheet, Loader2, Lock, Unlock, X, User2, UserX, UserCheck, Send, GitMerge, Search, MessageSquare } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuDownload as Download, LuFileSpreadsheet as FileSpreadsheet, LuLoaderCircle as Loader2, LuLock as Lock, LuLockOpen as Unlock, LuX as X, LuUserRound as User2, LuUserX as UserX, LuUserCheck as UserCheck, LuSend as Send, LuGitMerge as GitMerge, LuSearch as Search, LuMessageSquare as MessageSquare } from "react-icons/lu";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import type jsPDF from "jspdf";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Upload, Trash2, ArrowUp, ArrowDown, Plus, Save } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuUpload as Upload, LuTrash2 as Trash2, LuArrowUp as ArrowUp, LuArrowDown as ArrowDown, LuPlus as Plus, LuSave as Save } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import AspectRatioHint from "@/components/admin/AspectRatioHint";

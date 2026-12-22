@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Save, Trash2, ToggleLeft, ToggleRight } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPlus as Plus, LuSave as Save, LuTrash2 as Trash2, LuToggleLeft as ToggleLeft, LuToggleRight as ToggleRight } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 

@@ -1,27 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Play,
-  CheckCircle2,
-  Clock,
-  ShieldCheck,
-  ChevronDown,
-  Loader2,
-  Lock,
-  FileText,
-  Video,
-  ArrowRight,
-  Tag,
-  GraduationCap,
-  MapPin,
-  BadgeCheck,
-  BookOpen,
-  ClipboardList,
-  HelpCircle,
-  Backpack,
-  Shirt,
-  Umbrella,
-  CreditCard,
-} from "lucide-react";
+import { LuPlay as Play, LuCircleCheck as CheckCircle2, LuClock as Clock, LuShieldCheck as ShieldCheck, LuChevronDown as ChevronDown, LuLoaderCircle as Loader2, LuLock as Lock, LuFileText as FileText, LuVideo as Video, LuArrowRight as ArrowRight, LuTag as Tag, LuGraduationCap as GraduationCap, LuMapPin as MapPin, LuBadgeCheck as BadgeCheck, LuBookOpen as BookOpen, LuClipboardList as ClipboardList, LuCircleHelp as HelpCircle, LuBackpack as Backpack, LuShirt as Shirt, LuUmbrella as Umbrella, LuCreditCard as CreditCard } from "react-icons/lu";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useCourseDetail } from "@/hooks/useCourseDetail";
@@ -39,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import CourseEnquiryDialog from "@/components/CourseEnquiryDialog";
 import { trackCtaClick } from "@/lib/metaPixel";
-import { Sparkles } from "lucide-react";
+import { LuSparkles as Sparkles } from "react-icons/lu";
 import Seo, { SITE_URL } from "@/components/Seo";
 
 type EnrollmentInfo = {
@@ -50,7 +28,7 @@ type EnrollmentInfo = {
   last_accessed_at: string | null;
 };
 
-// ----- Fallback data (Bansal-styled demo) -----
+// ----- Fallback data (demo content) -----
 
 export const SERVICE_OPTIONS = [
   { key: "study_material", icon: BookOpen, label: "Study Material" },
@@ -353,21 +331,21 @@ const CourseDetailPage = () => {
           )}
 
           {/* BOOST Scholarship Strip */}
-          <section className="relative overflow-hidden rounded-2xl bg-bansal-blue text-white">
+          <section className="relative overflow-hidden rounded-2xl bg-vidhigya-purple text-white">
             <div className="absolute inset-0 grid-texture opacity-50" />
-            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-bansal-orange/20 blur-3xl" />
+            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-vidhigya-orange/20 blur-3xl" />
             <div className="relative px-5 py-6 sm:px-6 sm:py-8">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <span className="inline-flex items-center rounded-full bg-bansal-orange px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                  <span className="inline-flex items-center rounded-full bg-vidhigya-orange px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
                     {boost.card.badge}
                   </span>
                   <h3 className="mt-3 font-display text-xl font-extrabold leading-tight sm:text-2xl">
                     {boost.card.title}
                   </h3>
                   <p className="mt-2 text-sm text-white/85">
-                    Up to <span className="font-bold text-bansal-orange">{boost.card.scholarship}</span>. Open to {boost.card.classRange}. Just{" "}
-                    <span className="font-bold text-bansal-orange">₹{boost.priceInr}</span> to register.
+                    Up to <span className="font-bold text-vidhigya-orange">{boost.card.scholarship}</span>. Open to {boost.card.classRange}. Just{" "}
+                    <span className="font-bold text-vidhigya-orange">₹{boost.priceInr}</span> to register.
                   </p>
                   {boost.examDateLabels.length > 0 && (
                     <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -383,7 +361,7 @@ const CourseDetailPage = () => {
                 <div className="shrink-0 text-left sm:text-right">
                   <Link
                     to="/boost"
-                    className="inline-flex items-center gap-2 rounded-lg bg-bansal-orange px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-bansal-orange-dark"
+                    className="inline-flex items-center gap-2 rounded-lg bg-vidhigya-orange px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-vidhigya-orange-dark"
                   >
                     {boost.card.ctaLabel} <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -407,7 +385,7 @@ const CourseDetailPage = () => {
             ) : (
               <>
                 <div>
-                  <p className="text-sm font-bold text-foreground">{course.name} — Vidhigya Kota</p>
+                  <p className="text-sm font-bold text-foreground">{course.name} — Vidhigya</p>
                   <p className="text-xs text-primary mt-1">
                     {mode} Classroom Program · {category}
                   </p>
@@ -417,7 +395,7 @@ const CourseDetailPage = () => {
                   <DetailRow label="Course Name" value={course.name} />
                   <DetailRow label="Eligibility" value="Class X Pass" />
                   <DetailRow label="Mode" value={`${mode} Classroom Coaching`} />
-                  <DetailRow label="Location" value="Vidhigya, Kota" icon={MapPin} />
+                  <DetailRow label="Location" value="Vidhigya, Indore" icon={MapPin} />
                   <DetailRow label="Target Exam" value={`${category} — 2028`} />
                   <DetailRow label="Admission Process" value="Direct / BOOST" icon={BadgeCheck} />
                 </div>

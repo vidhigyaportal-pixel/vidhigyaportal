@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, Check, CheckCheck, Megaphone } from "lucide-react";
+import { LuBell as Bell, LuCheck as Check, LuCheckCheck as CheckCheck, LuMegaphone as Megaphone } from "react-icons/lu";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppStore } from "@/store/useAppStore";
 import { useAuth } from "@/context/AuthContext";

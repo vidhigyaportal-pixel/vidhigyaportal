@@ -1,6 +1,6 @@
 // One-shot CBT setup:
 // - Ensures Kota center, courses, and the 7 batches exist.
-// - Creates one auth user per roster row (email = roll@cbt.bansal.local, password = phone),
+// - Creates one auth user per roster row (email = roll@cbt.vidhigya.local, password = phone),
 //   sets profile (roll_number, batch, center, etc.), grants student role, enrolls in matching course.
 // Idempotent: existing students (matched by roll_number / email) are updated, not duplicated.
 
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
 
     for (const r of rows) {
       try {
-        const email = `${r.roll_number}@cbt.bansal.local`.toLowerCase();
+        const email = `${r.roll_number}@cbt.vidhigya.local`.toLowerCase();
         const courseId = courseIdByKey[normaliseCourseKey(r.course)];
         const batchId = batchIdByKey[batchKey(normaliseCourseKey(r.course), r.batch_code)];
 
@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
         if (!userId) {
           const { data: created, error: cErr } = await admin.auth.admin.createUser({
             email,
-            password: r.phone || "bansal@123",
+            password: r.phone || "Vidhigya@123",
             email_confirm: true,
             user_metadata: { full_name: r.full_name },
           });
@@ -213,7 +213,7 @@ Deno.serve(async (req) => {
           city: "Kota",
           state: "Rajasthan",
           country: "India",
-          is_bansal_offline_student: true,
+          is_offline_student: true,
           onboarding_completed: true,
           phone_verified: true,
         }, { onConflict: "user_id" });

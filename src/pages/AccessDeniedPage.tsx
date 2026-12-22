@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ShieldAlert, ArrowLeft, LogOut, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { LuShieldAlert as ShieldAlert, LuArrowLeft as ArrowLeft, LuLogOut as LogOut, LuLayoutDashboard as LayoutDashboard, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 import { useAuth } from "@/context/AuthContext";
 import Seo from "@/components/Seo";
 

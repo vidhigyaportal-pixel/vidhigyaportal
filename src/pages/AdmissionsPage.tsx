@@ -1,18 +1,7 @@
 import { Link } from "react-router-dom";
 import admissionsHero from "@/assets/admissions-hero.png";
-import {
-  GraduationCap,
-  FileText,
-  ClipboardCheck,
-  Trophy,
-  Medal,
-  Award,
-  CheckCircle2,
-  ArrowRight,
-  Sparkles,
-  Users,
-} from "lucide-react";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { LuGraduationCap as GraduationCap, LuFileText as FileText, LuClipboardCheck as ClipboardCheck, LuTrophy as Trophy, LuMedal as Medal, LuAward as Award, LuCircleCheck as CheckCircle2, LuArrowRight as ArrowRight, LuSparkles as Sparkles, LuUsers as Users } from "react-icons/lu";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
 
 const steps = [

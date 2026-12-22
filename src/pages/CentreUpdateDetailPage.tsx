@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Calendar, Megaphone, Share2 } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuCalendar as Calendar, LuMegaphone as Megaphone, LuShare2 as Share2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { copyToClipboard } from "@/lib/clipboard";
 
@@ -78,7 +78,7 @@ const CentreUpdateDetailPage = () => {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-bansal-cream/30">
+      <main className="min-h-screen bg-vidhigya-cream/30">
         <div className="container mx-auto max-w-3xl px-4 py-16 text-sm text-muted-foreground">
           Loading…
         </div>
@@ -88,9 +88,9 @@ const CentreUpdateDetailPage = () => {
 
   if (!item) {
     return (
-      <main className="min-h-screen bg-bansal-cream/30">
+      <main className="min-h-screen bg-vidhigya-cream/30">
         <div className="container mx-auto max-w-3xl px-4 py-16 text-center">
-          <h1 className="font-display text-2xl font-bold text-bansal-black mb-2">
+          <h1 className="font-display text-2xl font-bold text-vidhigya-ink mb-2">
             Update not found
           </h1>
           <p className="text-sm text-muted-foreground mb-4">
@@ -98,7 +98,7 @@ const CentreUpdateDetailPage = () => {
           </p>
           <Link
             to={`/centres/${slug}/updates`}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-bansal-orange hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-vidhigya-orange hover:underline"
           >
             <ArrowLeft className="h-4 w-4" /> All updates
           </Link>
@@ -108,17 +108,17 @@ const CentreUpdateDetailPage = () => {
   }
 
   return (
-    <main className="min-h-screen bg-bansal-cream/30">
+    <main className="min-h-screen bg-vidhigya-cream/30">
       <article className="container mx-auto max-w-3xl px-4 py-10">
         <Link
           to={`/centres/${slug}/updates`}
-          className="inline-flex items-center gap-1.5 text-sm text-bansal-orange hover:underline mb-4"
+          className="inline-flex items-center gap-1.5 text-sm text-vidhigya-orange hover:underline mb-4"
         >
           <ArrowLeft className="h-4 w-4" /> All updates
         </Link>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-          <Calendar className="h-3.5 w-3.5 text-bansal-orange" />
+          <Calendar className="h-3.5 w-3.5 text-vidhigya-orange" />
           {new Date(item.posted_at).toLocaleDateString("en-IN", {
             day: "numeric",
             month: "short",
@@ -126,13 +126,13 @@ const CentreUpdateDetailPage = () => {
           })}
           {centre && (
             <>
-              <span className="text-bansal-orange">·</span>
+              <span className="text-vidhigya-orange">·</span>
               <span>Vidhigya · {displayName}</span>
             </>
           )}
         </div>
 
-        <h1 className="font-display text-3xl md:text-4xl font-black text-bansal-black mb-5 leading-tight">
+        <h1 className="font-display text-3xl md:text-4xl font-black text-vidhigya-ink mb-5 leading-tight">
           {item.title}
         </h1>
 
@@ -144,20 +144,20 @@ const CentreUpdateDetailPage = () => {
           />
         )}
 
-        <div className="prose prose-sm max-w-none text-bansal-black/90 whitespace-pre-line leading-relaxed">
+        <div className="prose prose-sm max-w-none text-vidhigya-ink/90 whitespace-pre-line leading-relaxed">
           {item.body}
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-5">
           <button
             onClick={handleShare}
-            className="inline-flex items-center gap-1.5 rounded-full border border-bansal-orange/40 bg-white px-4 py-2 text-sm font-bold text-bansal-orange hover:bg-bansal-orange hover:text-white transition"
+            className="inline-flex items-center gap-1.5 rounded-full border border-vidhigya-orange/40 bg-white px-4 py-2 text-sm font-bold text-vidhigya-orange hover:bg-vidhigya-orange hover:text-white transition"
           >
             <Share2 className="h-4 w-4" /> Share
           </button>
           <Link
             to={`/centres/${slug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-bansal-black hover:text-bansal-orange"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-vidhigya-ink hover:text-vidhigya-orange"
           >
             About this centre
           </Link>
@@ -165,15 +165,15 @@ const CentreUpdateDetailPage = () => {
 
         {related.length > 0 && (
           <section className="mt-12">
-            <h2 className="font-display text-xl font-bold text-bansal-black mb-4 flex items-center gap-2">
-              <Megaphone className="h-5 w-5 text-bansal-orange" /> More from this centre
+            <h2 className="font-display text-xl font-bold text-vidhigya-ink mb-4 flex items-center gap-2">
+              <Megaphone className="h-5 w-5 text-vidhigya-orange" /> More from this centre
             </h2>
             <div className="grid sm:grid-cols-3 gap-4">
               {related.map((r) => (
                 <Link
                   key={r.id}
                   to={`/centres/${slug}/updates/${r.id}`}
-                  className="group rounded-xl border border-border bg-card p-4 hover:shadow-md hover:border-bansal-orange/40 transition"
+                  className="group rounded-xl border border-border bg-card p-4 hover:shadow-md hover:border-vidhigya-orange/40 transition"
                 >
                   {r.image_url && (
                     <img
@@ -189,7 +189,7 @@ const CentreUpdateDetailPage = () => {
                       month: "short",
                     })}
                   </div>
-                  <h3 className="font-display text-sm font-bold text-bansal-black group-hover:text-bansal-orange line-clamp-2">
+                  <h3 className="font-display text-sm font-bold text-vidhigya-ink group-hover:text-vidhigya-orange line-clamp-2">
                     {r.title}
                   </h3>
                 </Link>

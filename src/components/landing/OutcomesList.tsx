@@ -1,4 +1,4 @@
-import { CheckCircle2 } from "lucide-react";
+import { LuCircleCheck as CheckCircle2 } from "react-icons/lu";
 
 export default function OutcomesList({ items }: { items: string[] }) {
   if (!items?.length) return null;

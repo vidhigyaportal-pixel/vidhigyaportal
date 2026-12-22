@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Loader2, ShoppingCart, Tag, Trophy, BookOpen, Video, ClipboardList, Shirt, Umbrella, HelpCircle, Backpack } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuCircleCheck as CheckCircle2, LuLoaderCircle as Loader2, LuShoppingCart as ShoppingCart, LuTag as Tag, LuTrophy as Trophy, LuBookOpen as BookOpen, LuVideo as Video, LuClipboardList as ClipboardList, LuShirt as Shirt, LuUmbrella as Umbrella, LuCircleHelp as HelpCircle, LuBackpack as Backpack } from "react-icons/lu";
 import { useTestSeriesDetail, useTestSeriesImages } from "@/hooks/useTestSeries";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "sonner";
@@ -89,7 +89,7 @@ const TestSeriesDetailPage = () => {
             <ArrowLeft className="h-4 w-4" /> All Test Series
           </Link>
           <div className="mt-4 flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-[hsl(var(--bansal-orange))]" />
+            <Trophy className="h-5 w-5 text-[hsl(var(--vidhigya-orange))]" />
             {item.target_exam && (
               <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold">{item.target_exam}</span>
             )}
@@ -113,7 +113,7 @@ const TestSeriesDetailPage = () => {
               <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {(item.features ?? []).map((f) => (
                   <li key={f} className="flex items-start gap-2 text-sm">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 text-[hsl(var(--bansal-orange))]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 text-[hsl(var(--vidhigya-orange))]" />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -162,7 +162,7 @@ const TestSeriesDetailPage = () => {
             <button
               id="cta-enroll-test-series"
               onClick={handleEnroll}
-              className="mt-5 w-full rounded-xl bg-[hsl(var(--bansal-orange))] py-3 font-bold text-white hover:bg-[hsl(var(--bansal-orange))]/90 inline-flex items-center justify-center gap-2"
+              className="mt-5 w-full rounded-xl bg-[hsl(var(--vidhigya-orange))] py-3 font-bold text-white hover:bg-[hsl(var(--vidhigya-orange))]/90 inline-flex items-center justify-center gap-2"
             >
               <ShoppingCart className="h-4 w-4" />
               Enroll Now

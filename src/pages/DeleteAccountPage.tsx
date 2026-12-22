@@ -1,13 +1,13 @@
-import { Clock3, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { LuClock3 as Clock3, LuMail as Mail, LuShieldCheck as ShieldCheck, LuTrash2 as Trash2 } from "react-icons/lu";
 import Seo from "@/components/Seo";
-import BansalBadge from "@/components/bansal/BansalBadge";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 
-const REQUEST_EMAIL = "admin@bansal.ac.in";
-const requestSubject = "Bansal App Account Deletion Request";
+const REQUEST_EMAIL = "info@vidhigya.in";
+const requestSubject = "Vidhigya App Account Deletion Request";
 const requestBody = [
-  "Hello Bansal Classes Support,",
+  "Hello Vidhigya Support,",
   "",
-  "I want to permanently delete my Bansal app account and associated data.",
+  "I want to permanently delete my Vidhigya app account and associated data.",
   "",
   "Registered email address or mobile number:",
   "Full name:",
@@ -19,19 +19,19 @@ const requestHref = `mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent(reques
 const DeleteAccountPage = () => (
   <div className="min-h-screen bg-background">
     <Seo
-      title="Delete Your Bansal App Account"
-      description="Request permanent deletion of your Bansal app account and associated personal data."
+      title="Delete Your Vidhigya App Account"
+      description="Request permanent deletion of your Vidhigya app account and associated personal data."
       path="/delete-account"
     />
 
-    <section className="bg-gradient-to-br from-bansal-blue to-bansal-blue-dark py-14 text-white">
+    <section className="bg-gradient-to-br from-vidhigya-purple to-vidhigya-purple-dark py-14 text-white">
       <div className="container mx-auto max-w-3xl px-4 text-center">
-        <BansalBadge tone="orange" className="mb-3">
+        <VidhigyaBadge tone="orange" className="mb-3">
           Account &amp; Data
-        </BansalBadge>
-        <h1 className="font-display text-4xl font-extrabold">Delete your Bansal account</h1>
+        </VidhigyaBadge>
+        <h1 className="font-display text-4xl font-extrabold">Delete your Vidhigya account</h1>
         <p className="mt-4 text-white/85">
-          This page is for users of the Bansal app, provided by Bansal Classes, who want their account and associated
+          This page is for users of the Vidhigya app, provided by Vidhigya, who want their account and associated
           data permanently deleted.
         </p>
       </div>
@@ -40,19 +40,19 @@ const DeleteAccountPage = () => (
     <section className="py-12">
       <div className="container mx-auto max-w-3xl space-y-10 px-4 text-foreground">
         <div>
-          <h2 className="font-display text-2xl font-bold text-bansal-blue">How to request deletion</h2>
+          <h2 className="font-display text-2xl font-bold text-vidhigya-purple">How to request deletion</h2>
           <ol className="mt-4 list-decimal space-y-3 pl-6 leading-relaxed">
             <li>
-              Email <a className="font-semibold text-bansal-orange underline" href={requestHref}>{REQUEST_EMAIL}</a> from
+              Email <a className="font-semibold text-vidhigya-orange underline" href={requestHref}>{REQUEST_EMAIL}</a> from
               your registered email address. If you registered using a mobile number, include that number in the email.
             </li>
-            <li>Use the subject &quot;Bansal App Account Deletion Request&quot; and include your full name.</li>
+            <li>Use the subject &quot;Vidhigya App Account Deletion Request&quot; and include your full name.</li>
             <li>We may contact you to verify that you own the account. Never send your password or one-time password.</li>
             <li>After verification, we will complete the deletion request within 30 days and confirm by email.</li>
           </ol>
           <a
             href={requestHref}
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-bansal-orange px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-bansal-orange-dark focus:outline-none focus:ring-2 focus:ring-bansal-orange focus:ring-offset-2"
+            className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-vidhigya-orange px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-vidhigya-orange-dark focus:outline-none focus:ring-2 focus:ring-vidhigya-orange focus:ring-offset-2"
           >
             <Mail className="h-4 w-4" />
             Request account deletion
@@ -61,8 +61,8 @@ const DeleteAccountPage = () => (
 
         <div className="grid gap-5 md:grid-cols-2">
           <article className="rounded-xl border border-border bg-card p-6">
-            <Trash2 className="mb-3 h-6 w-6 text-bansal-orange" />
-            <h2 className="font-display text-xl font-bold text-bansal-blue">Data that will be deleted</h2>
+            <Trash2 className="mb-3 h-6 w-6 text-vidhigya-orange" />
+            <h2 className="font-display text-xl font-bold text-vidhigya-purple">Data that will be deleted</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
               <li>Your login account and profile information, including your name, email address, and mobile number.</li>
               <li>Course enrolments, learning progress, saved activity, and preferences linked to your account.</li>
@@ -71,8 +71,8 @@ const DeleteAccountPage = () => (
           </article>
 
           <article className="rounded-xl border border-border bg-card p-6">
-            <ShieldCheck className="mb-3 h-6 w-6 text-bansal-orange" />
-            <h2 className="font-display text-xl font-bold text-bansal-blue">Data that may be retained</h2>
+            <ShieldCheck className="mb-3 h-6 w-6 text-vidhigya-orange" />
+            <h2 className="font-display text-xl font-bold text-vidhigya-purple">Data that may be retained</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
               <li>
                 Transaction, order, invoice, and payment records may be retained for up to 8 financial years when
@@ -85,9 +85,9 @@ const DeleteAccountPage = () => (
 
         <div className="rounded-xl bg-muted p-6">
           <div className="flex gap-3">
-            <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-bansal-orange" />
+            <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-vidhigya-orange" />
             <div>
-              <h2 className="font-display text-lg font-bold text-bansal-blue">Deletion and backup period</h2>
+              <h2 className="font-display text-lg font-bold text-vidhigya-purple">Deletion and backup period</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Account deletion is completed within 30 days after verification. Deleted data may remain in encrypted
                 backups for up to 90 additional days before it is removed through the normal backup lifecycle. It will
@@ -98,7 +98,7 @@ const DeleteAccountPage = () => (
         </div>
 
         <p className="text-sm text-muted-foreground">
-          Need help? Contact <a className="font-semibold text-bansal-orange underline" href={`mailto:${REQUEST_EMAIL}`}>{REQUEST_EMAIL}</a>.
+          Need help? Contact <a className="font-semibold text-vidhigya-orange underline" href={`mailto:${REQUEST_EMAIL}`}>{REQUEST_EMAIL}</a>.
         </p>
       </div>
     </section>

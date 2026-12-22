@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
-import {
-  Award, ArrowRight, Clock, Check, X, Loader2, TrendingUp,
-  IndianRupee, AlertCircle,
-} from "lucide-react";
+import { LuAward as Award, LuArrowRight as ArrowRight, LuClock as Clock, LuCheck as Check, LuX as X, LuLoaderCircle as Loader2, LuTrendingUp as TrendingUp, LuIndianRupee as IndianRupee, LuCircleAlert as AlertCircle } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -31,9 +28,9 @@ const payTone: Record<string, string> = {
 };
 
 const statusTone: Record<string, string> = {
-  registered: "bg-bansal-blue/10 text-bansal-blue border-bansal-blue/20",
+  registered: "bg-vidhigya-purple/10 text-vidhigya-purple border-vidhigya-purple/20",
   confirmed: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  attended: "bg-bansal-orange/10 text-bansal-orange border-bansal-orange/20",
+  attended: "bg-vidhigya-orange/10 text-vidhigya-orange border-vidhigya-orange/20",
   cancelled: "bg-muted text-muted-foreground border-border",
 };
 
@@ -95,7 +92,7 @@ const StaffDashboardPage = () => {
     <div className="p-4 lg:p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-black font-display text-foreground flex items-center gap-2">
-          <Award className="h-6 w-6 text-bansal-orange" /> BOOST Registrations Dashboard
+          <Award className="h-6 w-6 text-vidhigya-orange" /> BOOST Registrations Dashboard
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Overview of BOOST exam registrations across centres and cities.
@@ -106,11 +103,11 @@ const StaffDashboardPage = () => {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {[
           { label: "Total Registrations", value: stats.total, color: "text-foreground", icon: Award },
-          { label: "Last 7 days", value: stats.last7, color: "text-bansal-orange", icon: TrendingUp },
+          { label: "Last 7 days", value: stats.last7, color: "text-vidhigya-orange", icon: TrendingUp },
           { label: "Pending Payment", value: stats.pendingPay, color: "text-amber-600", icon: Clock },
           { label: "Paid", value: stats.paid, color: "text-emerald-600", icon: Check },
           { label: "Failed", value: stats.failed, color: "text-rose-600", icon: X },
-          { label: "Revenue (Paid)", value: `₹${stats.revenue.toLocaleString()}`, color: "text-bansal-blue", icon: IndianRupee },
+          { label: "Revenue (Paid)", value: `₹${stats.revenue.toLocaleString()}`, color: "text-vidhigya-purple", icon: IndianRupee },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between">
@@ -152,7 +149,7 @@ const StaffDashboardPage = () => {
               const meta = [r.class_level, r.target_exam, r.city].filter(Boolean).join(" · ");
               return (
                 <li key={r.id} className="flex items-center gap-4 p-4 hover:bg-muted/40 transition-colors">
-                  <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-bansal-orange to-amber-500 text-white font-display font-extrabold text-sm grid place-items-center shrink-0">
+                  <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-vidhigya-orange to-amber-500 text-white font-display font-extrabold text-sm grid place-items-center shrink-0">
                     {r.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
                   </div>
                   <div className="flex-1 min-w-0">

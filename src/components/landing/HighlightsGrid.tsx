@@ -1,5 +1,5 @@
 import type { Highlight } from "@/lib/landingSchemas";
-import * as Icons from "lucide-react";
+import { iconByName } from "@/lib/iconByName";
 
 export default function HighlightsGrid({ items }: { items: Highlight[] }) {
   if (!items?.length) return null;
@@ -8,7 +8,7 @@ export default function HighlightsGrid({ items }: { items: Highlight[] }) {
       <h2 className="text-center font-display text-3xl font-black lg:text-4xl">Why this program</h2>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((h, i) => {
-          const Icon = (Icons as any)[h.icon] || Icons.Sparkles;
+          const Icon = iconByName(h.icon);
           return (
             <div
               key={i}

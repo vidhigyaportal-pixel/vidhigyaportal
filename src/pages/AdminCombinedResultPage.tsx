@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Download, FileSpreadsheet, Loader2, MessageSquare, User2, X } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuDownload as Download, LuFileSpreadsheet as FileSpreadsheet, LuLoaderCircle as Loader2, LuMessageSquare as MessageSquare, LuUserRound as User2, LuX as X } from "react-icons/lu";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";

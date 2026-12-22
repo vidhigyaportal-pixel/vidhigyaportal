@@ -1,18 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import {
-  ClipboardCheck,
-  Plus,
-  LayoutDashboard,
-  ListChecks,
-  CalendarClock,
-  Trophy,
-  Library,
-  FileBarChart,
-  Upload,
-  AlertTriangle,
-  LifeBuoy,
-} from "lucide-react";
+import { LuClipboardCheck as ClipboardCheck, LuPlus as Plus, LuLayoutDashboard as LayoutDashboard, LuListChecks as ListChecks, LuCalendarClock as CalendarClock, LuTrophy as Trophy, LuLibrary as Library, LuFileChartColumnIncreasing as FileBarChart, LuUpload as Upload, LuTriangleAlert as AlertTriangle, LuLifeBuoy as LifeBuoy } from "react-icons/lu";
 import AdminTestsHubPage from "./AdminTestsHubPage";
 import AdminTestsPage from "./AdminTestsPage";
 import AdminTestSeriesPage from "./AdminTestSeriesPage";

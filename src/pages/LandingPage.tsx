@@ -1,39 +1,11 @@
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  BookOpen,
-  Users,
-  Award,
-  MapPin,
-  GraduationCap,
-  Sparkles,
-  Trophy,
-  Quote,
-  Play,
-  Star,
-  ShieldCheck,
-  Target,
-  Headphones,
-  Atom,
-  Stethoscope,
-  Sprout,
-  CheckCircle2,
-  Microscope,
-  ClipboardCheck,
-  Brain,
-  Lightbulb,
-  FlaskConical,
-  Calculator,
-  PenTool,
-  BarChart3,
-  Building2,
-} from "lucide-react";
-import BansalButton from "@/components/bansal/BansalButton";
+import { LuArrowRight as ArrowRight, LuBookOpen as BookOpen, LuUsers as Users, LuAward as Award, LuMapPin as MapPin, LuGraduationCap as GraduationCap, LuSparkles as Sparkles, LuTrophy as Trophy, LuQuote as Quote, LuPlay as Play, LuStar as Star, LuShieldCheck as ShieldCheck, LuTarget as Target, LuHeadphones as Headphones, LuAtom as Atom, LuStethoscope as Stethoscope, LuSprout as Sprout, LuCircleCheck as CheckCircle2, LuMicroscope as Microscope, LuClipboardCheck as ClipboardCheck, LuBrain as Brain, LuLightbulb as Lightbulb, LuFlaskConical as FlaskConical, LuCalculator as Calculator, LuPenTool as PenTool, LuChartColumn as BarChart3, LuBuilding2 as Building2 } from "react-icons/lu";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import { trackCtaClick } from "@/lib/metaPixel";
-import BansalCard from "@/components/bansal/BansalCard";
-import BansalStat from "@/components/bansal/BansalStat";
-import BansalBadge from "@/components/bansal/BansalBadge";
-import { GlowBlob, GridTexture, DotTexture, CornerSparkles, FloatingIcons } from "@/components/bansal/BansalDecor";
+import VidhigyaCard from "@/components/vidhigya/VidhigyaCard";
+import VidhigyaStat from "@/components/vidhigya/VidhigyaStat";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
+import { GlowBlob, GridTexture, DotTexture, CornerSparkles, FloatingIcons } from "@/components/vidhigya/VidhigyaDecor";
 import { useSiteTestimonials, useSiteStats } from "@/hooks/useSiteContent";
 import { useCentreCount } from "@/hooks/useCenters";
 import ToppersWall from "@/components/landing/ToppersWall";
@@ -65,9 +37,9 @@ const iconMap: Record<string, any> = {
 };
 
 
-import toppersImage from "@/assets/bansal-toppers-v2.jpg";
-import indiaMap from "@/assets/bansal-pan-india.webp";
-import appMockup from "@/assets/bansal-app-v2.webp";
+import toppersImage from "@/assets/toppers-illustration.jpg";
+import indiaMap from "@/assets/india-map.webp";
+import appMockup from "@/assets/app-mockup.webp";
 import featureMentorship from "@/assets/feature-mentorship.webp";
 import featureTrackProgress from "@/assets/feature-track-progress.webp";
 import streamJee from "@/assets/stream-jee.webp";
@@ -102,10 +74,10 @@ const streams = [
 ];
 
 const achievements = [
-  { value: "Since 1981", label: "Trusted Legacy", icon: Award },
-  { value: "85+", label: "Centres", icon: Building2 },
-  { value: "1,00,000+", label: "Engineers & Doctors Produced", icon: GraduationCap },
-  { value: "Kota", label: "Where it all began", icon: ShieldCheck },
+  { value: "Since 2014", label: "Training law aspirants", icon: Award },
+  { value: "8", label: "Centres", icon: Building2 },
+  { value: "950+", label: "NLU selections (Classroom Programme)", icon: GraduationCap },
+  { value: "Indore", label: "Where it all began", icon: ShieldCheck },
 ];
 
 const pillars = [
@@ -113,7 +85,7 @@ const pillars = [
   {
     icon: BookOpen,
     title: "Legendary Material",
-    desc: "Refined since 1981 across generations of toppers and JEE/NEET patterns.",
+    desc: "Refined every year for the latest CLAT, IPMAT and CUET patterns.",
   },
   { icon: Target, title: "Personal Mentor", desc: "One-to-one mentor for every student — no one studies alone." },
   { icon: Headphones, title: "24×7 Support", desc: "Doubt solving, test analysis, and round-the-clock guidance." },
@@ -135,7 +107,7 @@ const expertise = [
   {
     Icon: PenTool,
     title: "Vidhigya Curriculum",
-    desc: "The legendary modules that have shaped toppers since 1981 — refined every year for new exam patterns.",
+    desc: "LAWgical Series concept & practice modules — refined every year for new exam patterns.",
     bullets: ["DPPs & sheets", "Sectional + full tests", "Detailed solution videos"],
   },
   {
@@ -197,7 +169,7 @@ const LandingPage = () => {
       />
       <WelcomeEnquiryPopup />
       {/* 1. HERO */}
-      <section className="relative bg-bansal-blue text-white overflow-hidden">
+      <section className="relative bg-vidhigya-purple text-white overflow-hidden">
         <div className="absolute inset-0 grid-texture opacity-60" />
         <GlowBlob color="orange" size="lg" className="-right-32 -top-32" />
         <GlowBlob color="white" size="lg" className="-left-32 -bottom-32" />
@@ -205,37 +177,36 @@ const LandingPage = () => {
 
         <div className="relative container mx-auto px-4 py-10 md:py-20 lg:py-24 grid lg:grid-cols-[1fr_1.5fr] gap-8 md:gap-10 items-center">
           <div className="animate-fade-in-up">
-            <BansalBadge tone="orange">
-              <Sparkles className="h-3 w-3 mr-1" /> Since 1981 · Kota, Rajasthan
-            </BansalBadge>
+            <VidhigyaBadge tone="orange">
+              <Sparkles className="h-3 w-3 mr-1" /> Since 2014 · Indore, Madhya Pradesh
+            </VidhigyaBadge>
             <h1 className="mt-5 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight">
-              Ideal Guidance. <span className="text-bansal-orange">Exceptional Results.</span>
+              Ideal Guidance. <span className="text-vidhigya-orange">Exceptional Results.</span>
             </h1>
             <p className="mt-5 text-base md:text-lg text-white/85 max-w-xl">
-              India's most trusted JEE &amp; NEET coaching institute since 1981. Powering dreams from Kota to every
-              corner of India.
+              Preparation for CLAT, AILET, CLAT PG, IPMAT and CUET since 2014, from Indore to centres across India.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link id="cta-explore-courses" to="/courses" onClick={() => trackCtaClick("cta-explore-courses")}>
-                <BansalButton variant="cta">
+                <VidhigyaButton variant="cta">
                   Explore Courses <ArrowRight className="h-4 w-4" />
-                </BansalButton>
+                </VidhigyaButton>
               </Link>
               <Link id="cta-enquire-now" to="/contact" onClick={() => trackCtaClick("cta-enquire-now")}>
-                <BansalButton variant="ghost-white">Enquire Now</BansalButton>
+                <VidhigyaButton variant="ghost-white">Enquire Now</VidhigyaButton>
               </Link>
             </div>
 
             {/* Trust strip */}
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/75">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-bansal-orange" /> Since 1981
+                <ShieldCheck className="h-4 w-4 text-vidhigya-orange" /> Since 2014
               </span>
               <span className="flex items-center gap-1.5">
-                <GraduationCap className="h-4 w-4 text-bansal-orange" /> 1,00,000+ IITians, NITians & Doctors
+                <GraduationCap className="h-4 w-4 text-vidhigya-orange" /> 950+ NLU selections
               </span>
               <span className="flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-bansal-orange" /> {centreCount}+ Centres
+                <MapPin className="h-4 w-4 text-vidhigya-orange" /> {centreCount}+ Centres
               </span>
             </div>
           </div>
@@ -260,8 +231,8 @@ const LandingPage = () => {
               { Icon: Building2, value: `${centreCount}+`, label: "Offline Centres" },
             ].map(({ Icon, value, label }) => (
               <div key={label} className="text-center">
-                <Icon className="h-5 w-5 mx-auto text-bansal-orange mb-1.5" />
-                <BansalStat value={value} label={label} />
+                <Icon className="h-5 w-5 mx-auto text-vidhigya-orange mb-1.5" />
+                <VidhigyaStat value={value} label={label} />
               </div>
             ))}
           </div>
@@ -269,36 +240,36 @@ const LandingPage = () => {
       </section>
 
       {/* 3. ACHIEVEMENTS */}
-      <section className="relative py-10 md:py-16 bg-bansal-orange-light/40 section-decor">
+      <section className="relative py-10 md:py-16 bg-vidhigya-orange-light/40 section-decor">
         <DotTexture tone="orange" className="opacity-50 decor-fade" />
         <GlowBlob color="orange" size="md" className="right-0 top-0" />
         <div className="relative container mx-auto px-4">
           <div className="flex items-end justify-between flex-wrap gap-4 mb-6 md:mb-8">
             <div>
-              <BansalBadge tone="orange">Our Legacy</BansalBadge>
-              <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
+              <VidhigyaBadge tone="orange">Our Legacy</VidhigyaBadge>
+              <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-vidhigya-ink">
                 Numbers That Speak for Themselves
               </h2>
             </div>
             <Link
               to="/achievements"
-              className="text-sm font-semibold text-bansal-blue hover:text-bansal-orange inline-flex items-center gap-1"
+              className="text-sm font-semibold text-vidhigya-purple hover:text-vidhigya-orange inline-flex items-center gap-1"
             >
               View Wall of Fame <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {liveAchievements.map((a) => (
-              <BansalCard key={a.label} className="relative !p-4 sm:!p-5 text-center">
+              <VidhigyaCard key={a.label} className="relative !p-4 sm:!p-5 text-center">
                 <CornerSparkles position="tr" />
-                <div className="mx-auto h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-bansal-orange/10 flex items-center justify-center">
-                  <a.icon className="h-5 w-5 sm:h-6 sm:w-6 text-bansal-orange" />
+                <div className="mx-auto h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-vidhigya-orange/10 flex items-center justify-center">
+                  <a.icon className="h-5 w-5 sm:h-6 sm:w-6 text-vidhigya-orange" />
                 </div>
-                <div className="mt-2.5 font-display text-2xl sm:text-3xl font-extrabold text-bansal-blue">
+                <div className="mt-2.5 font-display text-2xl sm:text-3xl font-extrabold text-vidhigya-purple">
                   {a.value}
                 </div>
-                <div className="mt-1 text-[11px] sm:text-xs font-medium text-bansal-gray">{a.label}</div>
-              </BansalCard>
+                <div className="mt-1 text-[11px] sm:text-xs font-medium text-vidhigya-mist">{a.label}</div>
+              </VidhigyaCard>
             ))}
           </div>
         </div>
@@ -317,11 +288,11 @@ const LandingPage = () => {
         />
         <div className="relative container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-8 md:mb-10">
-            <BansalBadge tone="orange">Choose Your Stream</BansalBadge>
-            <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
-              Pick the <span className="text-bansal-orange">Path to Your Dream</span>
+            <VidhigyaBadge tone="orange">Choose Your Stream</VidhigyaBadge>
+            <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-vidhigya-ink">
+              Pick the <span className="text-vidhigya-orange">Path to Your Dream</span>
             </h2>
-            <p className="mt-2 text-sm md:text-base text-bansal-gray">
+            <p className="mt-2 text-sm md:text-base text-vidhigya-mist">
               JEE, NEET or Pre Foundation — every stream is engineered for serious scholars and supported by mentors
               who've coached the country's top ranks.
             </p>
@@ -333,7 +304,7 @@ const LandingPage = () => {
                 key={s.title}
                 to={s.to}
                 aria-label={`Explore ${s.title} courses`}
-                className="group relative block rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl hover-lift transition-all ring-1 ring-border bg-bansal-blue"
+                className="group relative block rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl hover-lift transition-all ring-1 ring-border bg-vidhigya-purple"
               >
                 <div className="relative aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5]">
                   <img
@@ -342,14 +313,14 @@ const LandingPage = () => {
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-bansal-blue/95 via-bansal-blue/40 to-transparent" />
-                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 text-bansal-blue px-3 py-1.5 text-[11px] font-bold shadow">
-                    <s.Icon className="h-3.5 w-3.5 text-bansal-orange" /> {s.subtitle}
+                  <div className="absolute inset-0 bg-gradient-to-t from-vidhigya-purple/95 via-vidhigya-purple/40 to-transparent" />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 text-vidhigya-purple px-3 py-1.5 text-[11px] font-bold shadow">
+                    <s.Icon className="h-3.5 w-3.5 text-vidhigya-orange" /> {s.subtitle}
                   </span>
                   <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white">
                     <div className="font-display text-2xl sm:text-3xl font-extrabold">{s.title}</div>
                     <p className="mt-1.5 text-xs sm:text-sm text-white/85 line-clamp-2">{s.tagline}</p>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-bansal-orange">
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-vidhigya-orange">
                       Explore <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
@@ -363,53 +334,53 @@ const LandingPage = () => {
       {/* 4. WHY VIDHIGYA — removed */}
 
       {/* 4b. VIDHIGYA EXPERTISE */}
-      <section className="relative py-12 md:py-20 bg-gradient-to-br from-bansal-blue-light/50 to-bansal-orange-light/30 section-decor">
+      <section className="relative py-12 md:py-20 bg-gradient-to-br from-vidhigya-purple-light/50 to-vidhigya-orange-light/30 section-decor">
         <DotTexture tone="blue" className="opacity-30" />
         <GlowBlob color="orange" size="md" className="-right-20 -bottom-20" />
         <div className="relative container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-8 md:mb-10">
-            <BansalBadge tone="blue">Vidhigya Expertise</BansalBadge>
-            <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
-              The Three Pillars of a <span className="text-bansal-orange">Vidhigya Topper</span>
+            <VidhigyaBadge tone="blue">Vidhigya Expertise</VidhigyaBadge>
+            <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-vidhigya-ink">
+              The Three Pillars of a <span className="text-vidhigya-orange">Vidhigya Topper</span>
             </h2>
-            <p className="mt-2 text-sm md:text-base text-bansal-gray">
+            <p className="mt-2 text-sm md:text-base text-vidhigya-mist">
               Decades of teaching wisdom, modern test technology and a curriculum sharpened by every JEE & NEET pattern
               shift — all working for one student: you.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-4 md:gap-6 stagger-children">
             {expertise.map((e) => (
-              <BansalCard key={e.title} className="relative !p-5 sm:!p-6">
+              <VidhigyaCard key={e.title} className="relative !p-5 sm:!p-6">
                 <CornerSparkles position="tr" tone="blue" />
-                <div className="h-12 w-12 rounded-xl bg-bansal-blue text-white flex items-center justify-center shadow-blue">
+                <div className="h-12 w-12 rounded-xl bg-vidhigya-purple text-white flex items-center justify-center shadow-blue">
                   <e.Icon className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 font-display text-lg font-bold text-bansal-black">{e.title}</h3>
-                <p className="mt-2 text-sm text-bansal-gray">{e.desc}</p>
+                <h3 className="mt-4 font-display text-lg font-bold text-vidhigya-ink">{e.title}</h3>
+                <p className="mt-2 text-sm text-vidhigya-mist">{e.desc}</p>
                 <ul className="mt-4 space-y-1.5">
                   {e.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2 text-xs sm:text-sm text-bansal-black">
-                      <CheckCircle2 className="h-4 w-4 text-bansal-orange shrink-0 mt-0.5" /> {b}
+                    <li key={b} className="flex items-start gap-2 text-xs sm:text-sm text-vidhigya-ink">
+                      <CheckCircle2 className="h-4 w-4 text-vidhigya-orange shrink-0 mt-0.5" /> {b}
                     </li>
                   ))}
                 </ul>
-              </BansalCard>
+              </VidhigyaCard>
             ))}
           </div>
         </div>
       </section>
 
       {/* 6. CLP vs DLP */}
-      <section className="relative py-12 md:py-20 bg-bansal-blue-light/40 section-decor">
+      <section className="relative py-12 md:py-20 bg-vidhigya-purple-light/40 section-decor">
         <GlowBlob color="blue" size="md" className="-left-20 top-10" />
         <GlowBlob color="orange" size="md" className="-right-20 bottom-10" />
         <div className="relative container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto">
-            <BansalBadge tone="blue">Teaching Programs</BansalBadge>
-            <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
-              Two Ways to Learn - the <span className="text-bansal-orange">Vidhigya Way</span>
+            <VidhigyaBadge tone="blue">Teaching Programs</VidhigyaBadge>
+            <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-vidhigya-ink">
+              Two Ways to Learn - the <span className="text-vidhigya-orange">Vidhigya Way</span>
             </h2>
-            <p className="mt-3 text-sm md:text-base text-bansal-gray">
+            <p className="mt-3 text-sm md:text-base text-vidhigya-mist">
               Whether you walk into a Vidhigya center or learn from home, the standards stay legendary.
             </p>
           </div>
@@ -432,32 +403,32 @@ const LandingPage = () => {
                 link: "/e-store",
               },
             ].map((p) => (
-              <BansalCard key={p.title} className="!p-5 sm:!p-6 flex flex-col h-full">
+              <VidhigyaCard key={p.title} className="!p-5 sm:!p-6 flex flex-col h-full">
                 <div className="flex items-start gap-4">
                   <div
-                    className={`h-12 w-12 sm:h-14 sm:w-14 rounded-xl ${p.tone === "blue" ? "bg-bansal-blue" : "bg-bansal-orange"} flex items-center justify-center shrink-0`}
+                    className={`h-12 w-12 sm:h-14 sm:w-14 rounded-xl ${p.tone === "blue" ? "bg-vidhigya-purple" : "bg-vidhigya-orange"} flex items-center justify-center shrink-0`}
                   >
                     <p.Icon className="h-6 w-6 sm:h-7 sm:w-7 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-bansal-black">{p.title}</h3>
-                    <p className="mt-1.5 text-bansal-gray text-sm">{p.desc}</p>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-vidhigya-ink">{p.title}</h3>
+                    <p className="mt-1.5 text-vidhigya-mist text-sm">{p.desc}</p>
                   </div>
                 </div>
                 <ul className="mt-5 space-y-2 flex-1">
                   {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm text-bansal-black">
-                      <CheckCircle2 className="h-4 w-4 text-bansal-orange shrink-0 mt-0.5" /> {f}
+                    <li key={f} className="flex items-start gap-2 text-sm text-vidhigya-ink">
+                      <CheckCircle2 className="h-4 w-4 text-vidhigya-orange shrink-0 mt-0.5" /> {f}
                     </li>
                   ))}
                 </ul>
                 <Link
                   to={p.link}
-                  className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-bansal-blue hover:text-bansal-orange"
+                  className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-vidhigya-purple hover:text-vidhigya-orange"
                 >
                   Know More <ArrowRight className="h-4 w-4" />
                 </Link>
-              </BansalCard>
+              </VidhigyaCard>
             ))}
           </div>
         </div>
@@ -467,8 +438,8 @@ const LandingPage = () => {
       <section className="py-12 md:py-20 bg-white">
         <div className="container mx-auto px-4 space-y-8 md:space-y-10">
           <div className="text-center max-w-2xl mx-auto">
-            <BansalBadge tone="orange">Built-In Advantages</BansalBadge>
-            <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
+            <VidhigyaBadge tone="orange">Built-In Advantages</VidhigyaBadge>
+            <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-vidhigya-ink">
               Built for Every Learner's Journey
             </h2>
           </div>
@@ -480,7 +451,7 @@ const LandingPage = () => {
       </section>
 
       {/* 7. BOOST */}
-      <section className="py-12 md:py-16 bg-bansal-blue text-white relative overflow-hidden">
+      <section className="py-12 md:py-16 bg-vidhigya-purple text-white relative overflow-hidden">
         <div className="absolute inset-0 grid-texture opacity-50" />
         <GlowBlob color="orange" size="lg" className="-right-20 -top-20" />
         <FloatingIcons
@@ -493,13 +464,13 @@ const LandingPage = () => {
         />
         <div className="relative container mx-auto px-4 grid lg:grid-cols-2 gap-8 items-center">
           <div>
-            <BansalBadge tone="orange">{boost.card.badge}</BansalBadge>
+            <VidhigyaBadge tone="orange">{boost.card.badge}</VidhigyaBadge>
             <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight">
               {boost.card.title}
             </h2>
             <p className="mt-4 text-sm md:text-base text-white/85">
-              Up to <span className="text-bansal-orange font-bold">{boost.card.scholarship}</span>. Open to {boost.card.classRange}. Just{" "}
-              <span className="text-bansal-orange font-bold">₹{boost.priceInr}</span> to register.
+              Up to <span className="text-vidhigya-orange font-bold">{boost.card.scholarship}</span>. Open to {boost.card.classRange}. Just{" "}
+              <span className="text-vidhigya-orange font-bold">₹{boost.priceInr}</span> to register.
             </p>
             {boost.examDateLabels.length > 0 && (
               <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -519,9 +490,9 @@ const LandingPage = () => {
               onClick={() => trackCtaClick("cta-boost-explore")}
               className="inline-block"
             >
-              <BansalButton variant="cta" className="text-base px-8 py-4">
+              <VidhigyaButton variant="cta" className="text-base px-8 py-4">
                 {boost.card.ctaLabel} <ArrowRight className="h-5 w-5" />
-              </BansalButton>
+              </VidhigyaButton>
             </Link>
             {boost.applyBeforeLabel && <p className="mt-3 text-xs text-white/70">{boost.applyBeforeLabel}</p>}
           </div>
@@ -529,27 +500,27 @@ const LandingPage = () => {
       </section>
 
       {/* 8. TESTIMONIALS */}
-      <section className="relative py-12 md:py-20 bg-bansal-orange-light/30 section-decor">
+      <section className="relative py-12 md:py-20 bg-vidhigya-orange-light/30 section-decor">
         <DotTexture tone="orange" className="opacity-40 decor-fade" />
         <div className="relative container mx-auto px-4">
           <div className="grid lg:grid-cols-3 gap-6 md:gap-8 items-center mb-10 md:mb-12">
             <div className="lg:col-span-1">
-              <BansalBadge tone="orange">Toppers Speak</BansalBadge>
-              <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black">
-                Voices of <span className="text-bansal-orange">Excellence</span>
+              <VidhigyaBadge tone="orange">Toppers Speak</VidhigyaBadge>
+              <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-vidhigya-ink">
+                Voices of <span className="text-vidhigya-orange">Excellence</span>
               </h2>
-              <p className="mt-3 text-sm md:text-base text-bansal-gray">
+              <p className="mt-3 text-sm md:text-base text-vidhigya-mist">
                 Students share their experiences with courses, tests and study support.
               </p>
               <Link
                 to="/achievements"
-                className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-bansal-blue hover:text-bansal-orange"
+                className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-vidhigya-purple hover:text-vidhigya-orange"
               >
                 See All Toppers <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             <div className="lg:col-span-2">
-              <div className="rounded-3xl overflow-hidden shadow-xl aspect-[16/9] bg-bansal-cream/40 flex items-center justify-center p-2 sm:p-3">
+              <div className="rounded-3xl overflow-hidden shadow-xl aspect-[16/9] bg-vidhigya-cream/40 flex items-center justify-center p-2 sm:p-3">
                 <img
                   src={toppersImage}
                   alt="Vidhigya toppers with awards"
@@ -561,23 +532,23 @@ const LandingPage = () => {
           </div>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 stagger-children">
             {liveTestimonials.map((t) => (
-              <BansalCard key={t.name} className="relative !p-5">
-                <Quote className="h-7 w-7 text-bansal-blue/20" />
+              <VidhigyaCard key={t.name} className="relative !p-5">
+                <Quote className="h-7 w-7 text-vidhigya-purple/20" />
                 <CornerSparkles position="br" />
-                <p className="mt-3 text-sm sm:text-base text-bansal-black leading-relaxed">"{t.quote}"</p>
+                <p className="mt-3 text-sm sm:text-base text-vidhigya-ink leading-relaxed">"{t.quote}"</p>
                 <div className="mt-5 flex items-center gap-3">
-                  <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-bansal-blue text-white flex items-center justify-center font-display font-bold text-sm">
+                  <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-vidhigya-purple text-white flex items-center justify-center font-display font-bold text-sm">
                     {t.name
                       .split(" ")
                       .map((n) => n[0])
                       .join("")}
                   </div>
                   <div>
-                    <div className="font-display font-bold text-bansal-black text-sm">{t.name}</div>
-                    <div className="text-[11px] sm:text-xs font-semibold text-bansal-orange">{t.rank}</div>
+                    <div className="font-display font-bold text-vidhigya-ink text-sm">{t.name}</div>
+                    <div className="text-[11px] sm:text-xs font-semibold text-vidhigya-orange">{t.rank}</div>
                   </div>
                 </div>
-              </BansalCard>
+              </VidhigyaCard>
             ))}
           </div>
         </div>
@@ -588,19 +559,18 @@ const LandingPage = () => {
         <GridTexture tone="blue" className="opacity-30 decor-fade" />
         <div className="relative container mx-auto px-4 grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
           <div>
-            <BansalBadge tone="blue">Pan-India Presence</BansalBadge>
-            <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-bansal-black leading-tight">
-              {centreCount}+ Centres Across <span className="text-bansal-orange">India</span>
+            <VidhigyaBadge tone="blue">Pan-India Presence</VidhigyaBadge>
+            <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-vidhigya-ink leading-tight">
+              {centreCount}+ Centres Across <span className="text-vidhigya-orange">India</span>
             </h2>
-            <p className="mt-4 text-sm md:text-base text-bansal-gray">
-              From our headquarters in Kota to every major city — find a Vidhigya centre near you and start your journey
-              with India's most trusted coaching legacy.
+            <p className="mt-4 text-sm md:text-base text-vidhigya-mist">
+              From our head office in Indore to centres across India — find a Vidhigya centre near you and start your journey.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {["Kota", "Delhi", "Bengaluru", "Hyderabad", "Pune", "Lucknow"].map((c) => (
+              {["Indore", "Delhi", "Noida", "Bhopal", "Ranchi", "Prayagraj"].map((c) => (
                 <span
                   key={c}
-                  className="rounded-full bg-bansal-blue-light text-bansal-blue px-3 py-1 text-xs font-semibold"
+                  className="rounded-full bg-vidhigya-purple-light text-vidhigya-purple px-3 py-1 text-xs font-semibold"
                 >
                   <MapPin className="inline h-3 w-3 mr-1" />
                   {c}
@@ -613,13 +583,13 @@ const LandingPage = () => {
               onClick={() => trackCtaClick("cta-find-centre")}
               className="inline-block mt-7"
             >
-              <BansalButton variant="primary">
+              <VidhigyaButton variant="primary">
                 Find a Centre <ArrowRight className="h-4 w-4" />
-              </BansalButton>
+              </VidhigyaButton>
             </Link>
           </div>
           <div className="relative max-w-sm mx-auto lg:max-w-none w-full">
-            <div className="aspect-square rounded-3xl bg-gradient-to-br from-bansal-blue-light to-bansal-orange-light/40 p-6 sm:p-8 flex items-center justify-center relative overflow-hidden">
+            <div className="aspect-square rounded-3xl bg-gradient-to-br from-vidhigya-purple-light to-vidhigya-orange-light/40 p-6 sm:p-8 flex items-center justify-center relative overflow-hidden">
               <DotTexture tone="blue" className="opacity-40" />
               <img
                 src={indiaMap}
@@ -633,12 +603,12 @@ const LandingPage = () => {
       </section>
 
       {/* 10. APP CTA */}
-      <section className="py-14 md:py-16 bg-bansal-orange text-white relative overflow-hidden">
+      <section className="py-14 md:py-16 bg-vidhigya-orange text-white relative overflow-hidden">
         <GlowBlob color="white" size="lg" className="-right-20 -top-20" />
         <GlowBlob color="white" size="md" className="-left-20 -bottom-20" />
         <div className="relative container mx-auto px-4 grid lg:grid-cols-2 gap-8 md:gap-10 items-center">
           <div>
-            <BansalBadge tone="gray">Coming Soon</BansalBadge>
+            <VidhigyaBadge tone="gray">Coming Soon</VidhigyaBadge>
             <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold">
               The Vidhigya App
             </h2>
@@ -656,7 +626,7 @@ const LandingPage = () => {
                 </span>
               ))}
             </div>
-            <div className="mt-6 inline-flex items-center gap-3 rounded-xl bg-bansal-black px-5 py-3">
+            <div className="mt-6 inline-flex items-center gap-3 rounded-xl bg-vidhigya-ink px-5 py-3">
               <Play className="h-6 w-6 text-white" />
               <div>
                 <div className="text-[10px] uppercase tracking-wide text-white/70">Coming soon on</div>

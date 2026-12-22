@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { Loader2, X } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuX as X } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAppStore } from "@/store/useAppStore";
 import { createCashfreeOrder, openCashfreeCheckout } from "@/lib/cashfree";
-import BansalButton from "@/components/bansal/BansalButton";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import CityAutocompleteInput from "@/components/CityAutocompleteInput";
 import CouponInput from "@/components/CouponInput";
 
@@ -61,7 +61,7 @@ function onlyDigitsInput(e: React.FormEvent<HTMLInputElement>) {
 }
 
 const inputClass =
-  "w-full mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bansal-orange";
+  "w-full mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-vidhigya-orange";
 
 export default function TestSeriesRegistrationModal({ open, onClose, testSeries }: Props) {
   const user = useAppStore((s) => s.user);
@@ -182,7 +182,7 @@ export default function TestSeriesRegistrationModal({ open, onClose, testSeries 
       <div className="relative w-full max-w-lg bg-form rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 flex items-center justify-between p-5 border-b border-border bg-form">
           <div>
-            <h2 className="font-display text-xl font-bold text-bansal-black">Register for {testSeries.title}</h2>
+            <h2 className="font-display text-xl font-bold text-vidhigya-ink">Register for {testSeries.title}</h2>
             <p className="text-xs text-muted-foreground">Just a few details before you proceed to payment.</p>
           </div>
           <button type="button" onClick={onClose} className="p-1 hover:bg-muted rounded">
@@ -260,8 +260,8 @@ export default function TestSeriesRegistrationModal({ open, onClose, testSeries 
             </div>
           </div>
 
-          <div className="rounded-lg bg-bansal-cream/50 border border-bansal-orange/30 p-4 text-sm">
-            <div className="font-semibold text-bansal-black">
+          <div className="rounded-lg bg-vidhigya-cream/50 border border-vidhigya-orange/30 p-4 text-sm">
+            <div className="font-semibold text-vidhigya-ink">
               Enrollment fee: ₹{(basePrice - discount).toLocaleString("en-IN")}
               {discount > 0 && (
                 <span className="ml-2 text-xs font-normal text-muted-foreground line-through">
@@ -292,9 +292,9 @@ export default function TestSeriesRegistrationModal({ open, onClose, testSeries 
             >
               Cancel
             </button>
-            <BansalButton variant="cta" disabled={submitting} type="submit">
+            <VidhigyaButton variant="cta" disabled={submitting} type="submit">
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue to payment"}
-            </BansalButton>
+            </VidhigyaButton>
           </div>
         </form>
       </div>

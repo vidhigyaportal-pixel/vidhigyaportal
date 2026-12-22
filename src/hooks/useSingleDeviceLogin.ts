@@ -11,7 +11,7 @@ import { generateId } from "@/lib/uuid";
  *
  * Pass `null` to disable enforcement (e.g. for admins/kiosks).
  */
-const sessionKey = (uid: string) => `bansal_device_session:${uid}`;
+const sessionKey = (uid: string) => `vidhigya_device_session:${uid}`;
 
 const detectDevice = () => {
   if (typeof navigator === "undefined") return "Unknown device";

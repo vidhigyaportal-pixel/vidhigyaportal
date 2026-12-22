@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
  * owned by, and whether it's global. Shared by CreateCoursePage,
  * CreateTestPage and CreateTestSeriesPage so the rule lives in one place:
  * a franchise centre admin owns + keeps their own content centre-local;
- * everyone else (admin/super_admin) creates HQ-owned, Kota-local content by
+ * everyone else (admin/super_admin) creates HQ-owned, HQ-local content by
  * default (global visibility is a separate, explicit opt-in in the relevant
  * form, not decided here).
  */

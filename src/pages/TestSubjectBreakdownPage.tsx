@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  XCircle,
-  MinusCircle,
-  Target,
-  Loader2,
-} from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuCircleMinus as MinusCircle, LuTarget as Target, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { calcPercent } from "@/lib/progress";
 import MathRenderer from "@/components/MathRenderer";

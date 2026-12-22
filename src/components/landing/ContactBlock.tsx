@@ -1,5 +1,5 @@
 import type { ContactBlock as TC } from "@/lib/landingSchemas";
-import { Phone, MessageCircle, Mail, MapPin } from "lucide-react";
+import { LuPhone as Phone, LuMessageCircle as MessageCircle, LuMail as Mail, LuMapPin as MapPin } from "react-icons/lu";
 
 export default function ContactBlock({ contact }: { contact: TC }) {
   return (

@@ -1,5 +1,5 @@
 -- Reinstates the shared-parent / private-child model for the Question Bank:
--- centre staff can READ Bansal's global bank (centre_id IS NULL) but cannot
+-- centre staff can READ HQ's global bank (centre_id IS NULL) but cannot
 -- author, edit or delete it — that stays admin/super_admin only. Centre staff
 -- keep full CRUD on their own centre's rows only (unchanged, see
 -- "Centre admins manage own centre question bank"), and never see another

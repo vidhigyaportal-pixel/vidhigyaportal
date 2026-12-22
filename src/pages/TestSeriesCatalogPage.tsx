@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardCheck, Loader2, Tag, Trophy } from "lucide-react";
+import { LuClipboardCheck as ClipboardCheck, LuLoaderCircle as Loader2, LuTag as Tag, LuTrophy as Trophy } from "react-icons/lu";
 import { useTestSeriesList } from "@/hooks/useTestSeries";
 import testSeriesHero from "@/assets/test-series-hero.webp";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
 
 const exams = ["All", "JEE Advanced", "JEE (Main)", "NEET", "Foundation"];
@@ -16,7 +16,7 @@ const TestSeriesCatalogPage = () => {
     <div className="bg-background">
       <Seo
         title="AITS for JEE & NEET | Vidhigya All India Test Series"
-        description="Join Vidhigya AITS for JEE and NEET. Attempt national-level tests, analyse performance with AIR predictor and prepare with Bansal-grade analytics."
+        description="Join Vidhigya AITS for JEE and NEET. Attempt national-level tests, analyse performance with AIR predictor and prepare with detailed analytics."
         path="/test-series"
         jsonLd={{
           "@context": "https://schema.org",
@@ -36,7 +36,7 @@ const TestSeriesCatalogPage = () => {
           </div>
           <h1 className="mt-4 font-display text-4xl md:text-5xl font-black">Test Series</h1>
           <p className="mt-3 max-w-2xl text-white/80">
-            JEE (Main), JEE Advanced, NEET and Foundation test series with AIR predictor and Bansal-grade analytics.
+            JEE (Main), JEE Advanced, NEET and Foundation test series with AIR predictor and detailed analytics.
           </p>
         </div>
       </section>
@@ -49,8 +49,8 @@ const TestSeriesCatalogPage = () => {
               onClick={() => setExam(e)}
               className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
                 exam === e
-                  ? "border-[hsl(var(--bansal-orange))] bg-[hsl(var(--bansal-orange))] text-white"
-                  : "border-border bg-card text-foreground hover:border-[hsl(var(--bansal-orange))]"
+                  ? "border-[hsl(var(--vidhigya-orange))] bg-[hsl(var(--vidhigya-orange))] text-white"
+                  : "border-border bg-card text-foreground hover:border-[hsl(var(--vidhigya-orange))]"
               }`}
             >
               {e}
@@ -80,7 +80,7 @@ const TestSeriesCatalogPage = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       {t.target_exam && (
-                        <span className="rounded-full bg-[hsl(var(--bansal-orange))]/10 px-2.5 py-0.5 text-[10px] font-bold text-[hsl(var(--bansal-orange))]">
+                        <span className="rounded-full bg-[hsl(var(--vidhigya-orange))]/10 px-2.5 py-0.5 text-[10px] font-bold text-[hsl(var(--vidhigya-orange))]">
                           {t.target_exam}
                         </span>
                       )}

@@ -15,7 +15,7 @@
  *
  * `globalFlagColumn` is for `courses` / `tests` / `test_series`, which per
  * ADR 0001 use a *different* mechanism for HQ-wide content: every row has a
- * real owning `centre_id` (backfilled to Kota), and reach is controlled by a
+ * real owning `centre_id` (backfilled to HQ), and reach is controlled by a
  * separate `is_global` boolean instead of a NULL centre_id. Pass
  * `"is_global"` for those tables or `centre_id.is.null` will never match and
  * franchise centres will see zero HQ/global rows. Mirrors the pattern already

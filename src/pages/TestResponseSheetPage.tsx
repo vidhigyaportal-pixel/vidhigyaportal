@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Loader2, MinusCircle, Printer, Sparkles, XCircle } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuCircleCheck as CheckCircle2, LuLoaderCircle as Loader2, LuCircleMinus as MinusCircle, LuPrinter as Printer, LuSparkles as Sparkles, LuCircleX as XCircle } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { TestImage } from "@/components/test/TestImage";

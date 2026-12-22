@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     // local dev), so fall back to the production domain in that case.
     const referer = req.headers.get("origin") || req.headers.get("referer") || "";
     let origin = (() => { try { return new URL(referer).origin; } catch { return ""; } })();
-    if (!origin.startsWith("https://")) origin = "https://bansal.ac.in";
+    if (!origin.startsWith("https://")) origin = "https://www.vidhigya.com";
     const returnUrl = `${origin}/boost/payment-return?reg_id=${reg.id}`;
 
     // Cashfree order_id: max 50 chars, alphanumeric + _-. Prefix to disambiguate from regular orders.

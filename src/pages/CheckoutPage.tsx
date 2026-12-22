@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuLoaderCircle as Loader2, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 import { useAppStore } from "@/store/useAppStore";
 import { startCashfreeCheckout } from "@/lib/cashfree";
 import { toast } from "sonner";
@@ -174,7 +174,7 @@ const CheckoutPage = () => {
               <button
                 onClick={placeOrder}
                 disabled={placing || cart.length === 0}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[hsl(var(--bansal-orange))] py-3 font-bold text-white hover:bg-[hsl(var(--bansal-orange))]/90 disabled:opacity-50"
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[hsl(var(--vidhigya-orange))] py-3 font-bold text-white hover:bg-[hsl(var(--vidhigya-orange))]/90 disabled:opacity-50"
               >
                 {placing && <Loader2 className="h-4 w-4 animate-spin" />}
                 Pay ₹{total.toLocaleString("en-IN")}

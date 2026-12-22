@@ -3308,7 +3308,7 @@ export type Database = {
           goal: string | null
           id: string
           is_associated_to_school: boolean
-          is_bansal_offline_student: boolean
+          is_offline_student: boolean
           is_suspended: boolean
           onboarding_completed: boolean
           parent_phone: string | null
@@ -3341,7 +3341,7 @@ export type Database = {
           goal?: string | null
           id?: string
           is_associated_to_school?: boolean
-          is_bansal_offline_student?: boolean
+          is_offline_student?: boolean
           is_suspended?: boolean
           onboarding_completed?: boolean
           parent_phone?: string | null
@@ -3374,7 +3374,7 @@ export type Database = {
           goal?: string | null
           id?: string
           is_associated_to_school?: boolean
-          is_bansal_offline_student?: boolean
+          is_offline_student?: boolean
           is_suspended?: boolean
           onboarding_completed?: boolean
           parent_phone?: string | null
@@ -6015,7 +6015,7 @@ export type Database = {
         Returns: {
           batch_id: string
           centre_id: string
-          is_bansal_offline_student: boolean
+          is_offline_student: boolean
           roll_number: string
           school_id: string
         }[]
@@ -6024,7 +6024,7 @@ export type Database = {
         Args: { _user_id: string }
         Returns: {
           centre_id: string
-          is_bansal_offline_student: boolean
+          is_offline_student: boolean
           roll_number: string
           school_id: string
         }[]

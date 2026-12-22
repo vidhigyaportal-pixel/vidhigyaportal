@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, Flame, Mail, Eye, EyeOff, Phone, User, MapPin, Check, Sparkles, Loader2, Building2 } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuFlame as Flame, LuMail as Mail, LuEye as Eye, LuEyeOff as EyeOff, LuPhone as Phone, LuUser as User, LuMapPin as MapPin, LuCheck as Check, LuSparkles as Sparkles, LuLoaderCircle as Loader2, LuBuilding2 as Building2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
 
@@ -38,7 +38,7 @@ const SignupPage = () => {
     class_level: "Class 11",
     city: "",
     country: "India",
-    is_bansal_offline_student: "no" as "yes" | "no",
+    is_offline_student: "no" as "yes" | "no",
     centre_id: "",
   });
 
@@ -74,7 +74,7 @@ const SignupPage = () => {
       toast.error("Password must be at least 8 characters");
       return;
     }
-    if (form.is_bansal_offline_student === "yes" && !form.centre_id) {
+    if (form.is_offline_student === "yes" && !form.centre_id) {
       toast.error("Please select your Vidhigya centre");
       return;
     }
@@ -94,8 +94,8 @@ const SignupPage = () => {
           class_level: form.class_level,
           city: form.city,
           country: form.country,
-          is_bansal_offline_student: form.is_bansal_offline_student === "yes",
-          centre_id: form.is_bansal_offline_student === "yes" ? form.centre_id : "",
+          is_offline_student: form.is_offline_student === "yes",
+          centre_id: form.is_offline_student === "yes" ? form.centre_id : "",
         },
       },
     });
@@ -258,9 +258,9 @@ const SignupPage = () => {
                   <button
                     key={v}
                     type="button"
-                    onClick={() => update("is_bansal_offline_student", v)}
+                    onClick={() => update("is_offline_student", v)}
                     className={`flex-1 rounded-md border px-3 py-2 text-xs font-bold uppercase ${
-                      form.is_bansal_offline_student === v
+                      form.is_offline_student === v
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-card text-muted-foreground"
                     }`}
@@ -269,7 +269,7 @@ const SignupPage = () => {
                   </button>
                 ))}
               </div>
-              {form.is_bansal_offline_student === "yes" && (
+              {form.is_offline_student === "yes" && (
                 <select
                   value={form.centre_id}
                   onChange={(e) => update("centre_id", e.target.value)}

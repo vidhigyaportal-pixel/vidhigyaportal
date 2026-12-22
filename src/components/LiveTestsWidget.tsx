@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock, FileText, ChevronRight, Radio, CalendarClock, Trophy } from "lucide-react";
+import { LuClock as Clock, LuFileText as FileText, LuChevronRight as ChevronRight, LuRadio as Radio, LuCalendarClock as CalendarClock, LuTrophy as Trophy } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { examPatternLabel } from "@/lib/examPattern";

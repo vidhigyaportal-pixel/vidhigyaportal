@@ -1,22 +1,9 @@
 import { Link } from "react-router-dom";
 import testsHero from "@/assets/tests-hero.png";
 import Seo from "@/components/Seo";
-import {
-  ClipboardCheck,
-  Timer,
-  BarChart3,
-  Trophy,
-  Brain,
-  Target,
-  Sparkles,
-  CheckCircle2,
-  ArrowRight,
-  Zap,
-  BookMarked,
-  TrendingUp,
-} from "lucide-react";
+import { LuClipboardCheck as ClipboardCheck, LuTimer as Timer, LuChartColumn as BarChart3, LuTrophy as Trophy, LuBrain as Brain, LuTarget as Target, LuSparkles as Sparkles, LuCircleCheck as CheckCircle2, LuArrowRight as ArrowRight, LuZap as Zap, LuBookMarked as BookMarked, LuTrendingUp as TrendingUp } from "react-icons/lu";
 import { useAppStore } from "@/store/useAppStore";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 
 const features = [
   {

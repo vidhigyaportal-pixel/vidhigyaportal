@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, Package } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPackage as Package } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAppStore } from "@/store/useAppStore";
 

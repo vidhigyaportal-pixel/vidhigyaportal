@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Trophy, Target, TrendingUp, RotateCcw, Home, Loader2, CheckCircle2, XCircle,
-  MinusCircle, Clock, Award, ChevronRight, Lock, Medal, Users, Activity, RefreshCcw,
-} from "lucide-react";
+import { LuTrophy as Trophy, LuTarget as Target, LuTrendingUp as TrendingUp, LuRotateCcw as RotateCcw, LuHouse as Home, LuLoaderCircle as Loader2, LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuCircleMinus as MinusCircle, LuClock as Clock, LuAward as Award, LuChevronRight as ChevronRight, LuLock as Lock, LuMedal as Medal, LuUsers as Users, LuActivity as Activity, LuRefreshCcw as RefreshCcw } from "react-icons/lu";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend,
 } from "recharts";
-import { Download } from "lucide-react";
+import { LuDownload as Download } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { calcPercent } from "@/lib/progress";

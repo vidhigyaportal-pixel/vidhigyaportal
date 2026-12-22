@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2, Search, X, ShieldOff, ShieldCheck } from "lucide-react";
+import { LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuLoaderCircle as Loader2, LuSearch as Search, LuX as X, LuShieldOff as ShieldOff, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";

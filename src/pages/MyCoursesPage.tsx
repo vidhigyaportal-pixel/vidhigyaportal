@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
-import { BookOpen, Play, ArrowRight, Sparkles, GraduationCap, Trophy, Zap, FlaskConical, Compass, Atom, Loader2 } from "lucide-react";
+import { LuBookOpen as BookOpen, LuPlay as Play, LuArrowRight as ArrowRight, LuSparkles as Sparkles, LuGraduationCap as GraduationCap, LuTrophy as Trophy, LuZap as Zap, LuFlaskConical as FlaskConical, LuCompass as Compass, LuAtom as Atom, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import SectionHeader from "@/components/SectionHeader";
 import { toast } from "sonner";
 

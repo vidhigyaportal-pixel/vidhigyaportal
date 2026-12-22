@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
-import { Loader2, GraduationCap } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuGraduationCap as GraduationCap } from "react-icons/lu";
 import { toast } from "sonner";
 import { z } from "zod";
 import CityAutocompleteInput from "@/components/CityAutocompleteInput";

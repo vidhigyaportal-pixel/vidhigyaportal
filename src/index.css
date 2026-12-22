@@ -4,18 +4,20 @@
 
 @layer base {
   :root {
-    /* ===== Bansal Classes brand tokens (HSL) ===== */
-    --bansal-blue: 221 70% 33%;          /* #1A3D8F */
-    --bansal-blue-dark: 223 73% 22%;      /* #0F2660 */
-    --bansal-blue-light: 217 64% 94%;     /* #E8EEF9 */
-    --bansal-orange: 25 100% 50%;         /* #FF6A00 */
-    --bansal-orange-dark: 23 100% 44%;    /* #E05E00 */
-    --bansal-orange-light: 22 100% 95%;   /* #FFF0E6 */
-    --bansal-black: 0 0% 7%;              /* #111111 */
-    --bansal-gray: 220 9% 46%;            /* #6B7280 */
-    --bansal-gray-light: 220 14% 96%;     /* #F3F4F6 */
+    /* ===== Vidhigya brand tokens (HSL) — #53067a purple, #f26f43 orange ===== */
+    --vidhigya-purple: 281 91% 25%;        /* #53067a */
+    --vidhigya-purple-dark: 276 85% 15%;   /* #2c0648 */
+    --vidhigya-purple-light: 273 56% 95%;  /* #f3ecfa */
+    --vidhigya-orange: 15 87% 61%;         /* #f26f43 */
+    --vidhigya-orange-dark: 16 77% 39%;    /* #b23f17 */
+    --vidhigya-orange-light: 19 100% 96%;  /* #fff0e9 */
+    --vidhigya-ink: 273 57% 10%;           /* #1b0b28 */
+    --vidhigya-mist: 269 16% 38%;          /* #615271 */
+    --vidhigya-mist-light: 276 47% 97%;    /* #f8f4fb */
+    --vidhigya-cream: 276 47% 97%;         /* #f8f4fb */
+    --vidhigya-plum: 276 89% 10%;          /* #1e0331 */
 
-    /* ===== Semantic tokens (mapped to Bansal) ===== */
+    /* ===== Semantic tokens (mapped to Vidhigya) ===== */
     --background: 0 0% 100%;
     --foreground: 0 0% 7%;
 
@@ -26,28 +28,28 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 7%;
 
-    --primary: 221 70% 33%;
+    --primary: 281 91% 25%;
     --primary-foreground: 0 0% 100%;
-    --primary-dark: 223 73% 22%;
-    --primary-light: 217 64% 94%;
+    --primary-dark: 276 85% 15%;
+    --primary-light: 273 56% 95%;
 
-    --secondary: 25 100% 50%;
+    --secondary: 15 87% 61%;
     --secondary-foreground: 0 0% 100%;
-    --secondary-dark: 23 100% 44%;
-    --secondary-light: 22 100% 95%;
+    --secondary-dark: 16 77% 39%;
+    --secondary-light: 19 100% 96%;
 
     --muted: 220 14% 96%;
     --muted-foreground: 220 9% 46%;
     --muted2: 220 9% 60%;
 
-    --accent: 25 100% 50%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 15 87% 61%;
+    --accent-foreground: 276 89% 10%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --navy: 221 70% 33%;
-    --navy2: 223 73% 22%;
+    --navy: 281 91% 25%;
+    --navy2: 276 85% 15%;
 
     --subject-physics: 221 83% 53%;
     --subject-chemistry: 142 71% 38%;
@@ -56,24 +58,24 @@
 
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 221 70% 33%;
+    --ring: 281 91% 25%;
 
     --radius: 0.75rem;
 
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
     --shadow-md: 0 4px 12px rgba(0,0,0,0.07);
     --shadow-lg: 0 10px 30px rgba(0,0,0,0.10);
-    --shadow-blue: 0 2px 12px rgba(26,61,143,0.12);
-    --shadow-teal: 0 8px 24px rgba(255,106,0,0.20);
+    --shadow-blue: 0 2px 12px rgba(83,6,122,0.12);
+    --shadow-teal: 0 8px 24px rgba(242,111,67,0.20);
 
-    --sidebar-background: 221 70% 33%;
+    --sidebar-background: 281 91% 25%;
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 25 100% 50%;
+    --sidebar-primary: 15 87% 61%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 223 73% 22%;
+    --sidebar-accent: 276 85% 15%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 223 50% 28%;
-    --sidebar-ring: 25 100% 50%;
+    --sidebar-border: 278 60% 22%;
+    --sidebar-ring: 15 87% 61%;
   }
 }
 
@@ -153,7 +155,7 @@
 .stagger-children > *:nth-child(6) { animation-delay: 0.40s; }
 
 .gradient-text {
-  background: linear-gradient(135deg, hsl(var(--bansal-orange)), hsl(var(--bansal-orange-dark)));
+  background: linear-gradient(135deg, hsl(var(--vidhigya-orange)), hsl(var(--vidhigya-orange-dark)));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -165,12 +167,12 @@
 /* Form containers use the form colour even when also a card */
 .form-surface { background: hsl(var(--form)) !important; }
 
-/* Bansal card with blue left accent */
-.bansal-card {
+/* Card with brand-purple left accent */
+.vidhigya-card {
   background: hsl(var(--card));
   border-radius: 0.875rem;
-  box-shadow: 0 2px 12px rgba(26,61,143,0.08);
-  border-left: 4px solid hsl(var(--bansal-blue));
+  box-shadow: 0 2px 12px rgba(83,6,122,0.08);
+  border-left: 4px solid hsl(var(--vidhigya-purple));
 }
 
 /* Horizontal marquee scroll for hero banner */

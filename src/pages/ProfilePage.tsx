@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Flame, Target, ClipboardCheck, Trophy, Loader2, School } from "lucide-react";
+import { LuCamera as Camera, LuFlame as Flame, LuTarget as Target, LuClipboardCheck as ClipboardCheck, LuTrophy as Trophy, LuLoaderCircle as Loader2, LuSchool as School } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAppStore } from "@/store/useAppStore";
 import { useAuth } from "@/context/AuthContext";

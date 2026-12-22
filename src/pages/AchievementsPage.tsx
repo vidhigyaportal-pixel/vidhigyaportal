@@ -1,24 +1,25 @@
 import { useState } from "react";
-import { Trophy, Medal, Star, TrendingUp, Building2 } from "lucide-react";
-import BansalCard from "@/components/bansal/BansalCard";
-import BansalBadge from "@/components/bansal/BansalBadge";
-import BansalButton from "@/components/bansal/BansalButton";
+import { LuTrophy as Trophy, LuMedal as Medal, LuStar as Star, LuTrendingUp as TrendingUp, LuBuilding2 as Building2 } from "react-icons/lu";
+import VidhigyaCard from "@/components/vidhigya/VidhigyaCard";
+import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import achievementsHero from "@/assets/achievements-hero.webp";
-import { FloatingIcons, DotTexture } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture } from "@/components/vidhigya/VidhigyaDecor";
 import { useSitePage } from "@/hooks/useSitePage";
 import Seo from "@/components/Seo";
 import { useToppers } from "@/hooks/useToppers";
 import { useCentreCount } from "@/hooks/useCenters";
-import { MapPin } from "lucide-react";
+import { LuMapPin as MapPin } from "react-icons/lu";
 
 export default function AchievementsPage() {
   const { page: cmsPage } = useSitePage("achievements");
   const { toppers, loading: toppersLoading } = useToppers();
   const centreCount = useCentreCount();
   const milestones = [
-    { icon: Trophy, value: "330+", label: "AIR Top 100 in JEE Advanced 2025" },
-    { icon: Medal, value: "5000+", label: "NEET Qualified" },
-    { icon: Star, value: "25,000+", label: "IITians" },
+    // Vidhigya brochure claims (VID p16–19, IPM p9).
+    { icon: Trophy, value: "6", label: "Students in CLAT 2026 Top 25 AIRs" },
+    { icon: Medal, value: "950+", label: "NLU selections (Classroom Programme)" },
+    { icon: Star, value: "1200+", label: "Selections in Symbiosis, NIRMA, NMIMS & MHCET" },
     { icon: Building2, value: `${centreCount}+`, label: "Centres" },
   ];
   const [examFilter, setExamFilter] = useState<string>("All");
@@ -46,14 +47,14 @@ export default function AchievementsPage() {
         <FloatingIcons defaultTone="white" />
         <DotTexture tone="white" className="opacity-30 decor-fade" />
         <div className="container relative z-10 mx-auto px-4 text-center max-w-3xl">
-          <BansalBadge variant="orange" className="mb-4">
+          <VidhigyaBadge variant="orange" className="mb-4">
             Our Achievements
-          </BansalBadge>
+          </VidhigyaBadge>
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">
-            Toppers Born at <span className="text-bansal-orange">Vidhigya</span>
+            Toppers Born at <span className="text-vidhigya-orange">Vidhigya</span>
           </h1>
           <p className="text-white/85 text-lg">
-            Since 1981. Thousands of IIT &amp; NEET selections. Here are some of the recent stars who walked through our
+            Since 2014. 950+ NLU selections from our Classroom Programme. Here are some of the recent stars who walked through our
             doors.
           </p>
         </div>
@@ -64,13 +65,13 @@ export default function AchievementsPage() {
         <div className="container mx-auto px-4">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto">
             {milestones.map((m) => (
-              <BansalCard key={m.label} className="text-center">
-                <div className="h-12 w-12 mx-auto rounded-lg bg-bansal-orange/10 text-bansal-orange flex items-center justify-center mb-3">
+              <VidhigyaCard key={m.label} className="text-center">
+                <div className="h-12 w-12 mx-auto rounded-lg bg-vidhigya-orange/10 text-vidhigya-orange flex items-center justify-center mb-3">
                   <m.icon className="h-6 w-6" />
                 </div>
-                <div className="font-display text-3xl font-bold text-bansal-blue">{m.value}</div>
+                <div className="font-display text-3xl font-bold text-vidhigya-purple">{m.value}</div>
                 <p className="text-xs text-muted-foreground mt-2">{m.label}</p>
-              </BansalCard>
+              </VidhigyaCard>
             ))}
           </div>
         </div>
@@ -81,7 +82,7 @@ export default function AchievementsPage() {
         <section className="pb-6">
           <div className="container mx-auto px-4 max-w-3xl">
             <div
-              className="prose prose-sm md:prose-base max-w-none prose-headings:font-display prose-headings:text-bansal-blue prose-a:text-bansal-orange"
+              className="prose prose-sm md:prose-base max-w-none prose-headings:font-display prose-headings:text-vidhigya-purple prose-a:text-vidhigya-orange"
               dangerouslySetInnerHTML={{ __html: cmsPage.content_html }}
             />
           </div>
@@ -92,10 +93,10 @@ export default function AchievementsPage() {
       <section className="py-14">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
-            <BansalBadge variant="blue" className="mb-3">
+            <VidhigyaBadge variant="blue" className="mb-3">
               The Wall of Fame
-            </BansalBadge>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-bansal-black">
+            </VidhigyaBadge>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-vidhigya-ink">
               Every Rank. Every Name.
             </h2>
             <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
@@ -111,8 +112,8 @@ export default function AchievementsPage() {
                   onClick={() => { setExamFilter(e); setVisible(48); }}
                   className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                     examFilter === e
-                      ? "bg-bansal-orange text-white border-bansal-orange"
-                      : "bg-white text-bansal-blue border-border hover:border-bansal-orange"
+                      ? "bg-vidhigya-orange text-white border-vidhigya-orange"
+                      : "bg-white text-vidhigya-purple border-border hover:border-vidhigya-orange"
                   }`}
                 >
                   {e}
@@ -125,11 +126,11 @@ export default function AchievementsPage() {
             {filtered.slice(0, visible).map((t) => (
               <div
                 key={t.id}
-                className="group relative rounded-2xl overflow-hidden bg-bansal-blue text-white shadow-md hover:shadow-2xl transition-all p-4 md:p-5 flex flex-col justify-between min-h-[160px]"
+                className="group relative rounded-2xl overflow-hidden bg-vidhigya-purple text-white shadow-md hover:shadow-2xl transition-all p-4 md:p-5 flex flex-col justify-between min-h-[160px]"
               >
-                <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-bansal-orange/20 blur-2xl pointer-events-none" />
+                <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-vidhigya-orange/20 blur-2xl pointer-events-none" />
                 {t.rank_label && (
-                  <span className="self-start rounded-full bg-bansal-orange text-white text-[10px] font-bold px-2.5 py-1 shadow">
+                  <span className="self-start rounded-full bg-vidhigya-orange text-white text-[10px] font-bold px-2.5 py-1 shadow">
                     {t.rank_label}
                   </span>
                 )}
@@ -153,28 +154,28 @@ export default function AchievementsPage() {
 
           {visible < filtered.length && (
             <div className="text-center mt-8">
-              <BansalButton variant="outline" onClick={() => setVisible((v) => v + 48)}>
+              <VidhigyaButton variant="outline" onClick={() => setVisible((v) => v + 48)}>
                 Load more ({filtered.length - visible} remaining)
-              </BansalButton>
+              </VidhigyaButton>
             </div>
           )}
         </div>
       </section>
 
       {/* CTA */}
-      <section className="py-14 bg-bansal-blue text-white">
+      <section className="py-14 bg-vidhigya-purple text-white">
         <div className="container mx-auto px-4 text-center max-w-2xl">
-          <TrendingUp className="h-12 w-12 text-bansal-orange mx-auto mb-4" />
+          <TrendingUp className="h-12 w-12 text-vidhigya-orange mx-auto mb-4" />
           <h2 className="font-display text-3xl font-bold mb-3">Be the next name on this wall.</h2>
           <p className="text-white/80 mb-6">
             Start your journey with India's most trusted JEE/NEET coaching. Win up to 90% scholarship via BOOST.
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
             <a href="/boost">
-              <BansalButton variant="cta">Register for BOOST</BansalButton>
+              <VidhigyaButton variant="cta">Register for BOOST</VidhigyaButton>
             </a>
             <a href="/contact">
-              <BansalButton variant="ghost-white">Talk to Counsellor</BansalButton>
+              <VidhigyaButton variant="ghost-white">Talk to Counsellor</VidhigyaButton>
             </a>
           </div>
         </div>

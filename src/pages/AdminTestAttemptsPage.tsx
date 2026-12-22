@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Loader2, Eye, Trash2, Download, RotateCcw, RefreshCcw, CheckCircle2, XCircle, Clock, Play, Radio, AlertTriangle } from "lucide-react";
+import { LuSearch as Search, LuLoaderCircle as Loader2, LuEye as Eye, LuTrash2 as Trash2, LuDownload as Download, LuRotateCcw as RotateCcw, LuRefreshCcw as RefreshCcw, LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuClock as Clock, LuPlay as Play, LuRadio as Radio, LuTriangleAlert as AlertTriangle } from "react-icons/lu";
 
 import { format } from "date-fns";
 import { toast } from "sonner";

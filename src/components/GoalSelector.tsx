@@ -1,4 +1,4 @@
-import { ChevronDown, Target } from "lucide-react";
+import { LuChevronDown as ChevronDown, LuTarget as Target } from "react-icons/lu";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";

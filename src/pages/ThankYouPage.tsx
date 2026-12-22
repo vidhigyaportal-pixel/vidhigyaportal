@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Clock, PartyPopper } from "lucide-react";
+import { LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuClock as Clock, LuPartyPopper as PartyPopper } from "react-icons/lu";
 import Seo from "@/components/Seo";
 
 export type ThankYouModule = "e_store" | "course" | "test_series" | "boost";
@@ -74,7 +74,7 @@ const ThankYouPage = ({ module }: { module?: ThankYouModule }) => {
             {copy.directBody}
           </p>
           <div className="mt-6 flex flex-col gap-2">
-            <Link to={copy.primaryLink} className="rounded-xl bg-[hsl(var(--bansal-orange))] py-2.5 font-bold text-white">
+            <Link to={copy.primaryLink} className="rounded-xl bg-[hsl(var(--vidhigya-orange))] py-2.5 font-bold text-white">
               {copy.primaryLabel}
             </Link>
             <Link to="/" className="text-xs text-muted-foreground underline">
@@ -148,13 +148,13 @@ const ThankYouPage = ({ module }: { module?: ThankYouModule }) => {
           <p className="mt-3 text-lg font-black text-foreground">₹{Number(state.amount).toLocaleString("en-IN")}</p>
         )}
         {state.admitCardNumber && (
-          <div className="mt-5 inline-block rounded-xl bg-bansal-cream border-2 border-bansal-orange px-6 py-3">
+          <div className="mt-5 inline-block rounded-xl bg-vidhigya-cream border-2 border-vidhigya-orange px-6 py-3">
             <div className="text-[10px] font-semibold text-muted-foreground uppercase">Admit card</div>
-            <div className="font-mono text-xl font-bold text-bansal-blue mt-1">{state.admitCardNumber}</div>
+            <div className="font-mono text-xl font-bold text-vidhigya-purple mt-1">{state.admitCardNumber}</div>
           </div>
         )}
         <div className="mt-6 flex flex-col gap-2">
-          <Link to={copy.primaryLink} className="rounded-xl bg-[hsl(var(--bansal-orange))] py-2.5 font-bold text-white">
+          <Link to={copy.primaryLink} className="rounded-xl bg-[hsl(var(--vidhigya-orange))] py-2.5 font-bold text-white">
             {copy.primaryLabel}
           </Link>
           <Link to="/" className="text-xs text-muted-foreground underline">

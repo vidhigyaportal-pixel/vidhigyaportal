@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Star, Loader2, ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { LuStar as Star, LuLoaderCircle as Loader2, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuLock as Lock } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";

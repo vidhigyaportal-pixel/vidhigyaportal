@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ImageIcon, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuImage as ImageIcon, LuX as X, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 
 type Photo = {
@@ -73,14 +73,14 @@ const CentreGalleryPublicPage = () => {
   const displayName = centre ? `${centre.city}${centre.area && centre.area !== centre.city ? ` — ${centre.area}` : ""}` : "";
 
   return (
-    <main className="min-h-screen bg-bansal-cream/30">
+    <main className="min-h-screen bg-vidhigya-cream/30">
       <div className="container mx-auto max-w-6xl px-4 py-10">
-        <Link to={`/centres/${slug}`} className="inline-flex items-center gap-1.5 text-sm text-bansal-orange hover:underline mb-4">
+        <Link to={`/centres/${slug}`} className="inline-flex items-center gap-1.5 text-sm text-vidhigya-orange hover:underline mb-4">
           <ArrowLeft className="h-4 w-4" /> Back to centre
         </Link>
         <header className="mb-6">
-          <h1 className="font-display text-3xl md:text-4xl font-black text-bansal-black flex items-center gap-2">
-            <ImageIcon className="h-7 w-7 text-bansal-orange" /> Gallery
+          <h1 className="font-display text-3xl md:text-4xl font-black text-vidhigya-ink flex items-center gap-2">
+            <ImageIcon className="h-7 w-7 text-vidhigya-orange" /> Gallery
           </h1>
           {centre && <p className="text-sm text-muted-foreground mt-1">Vidhigya · {displayName}</p>}
         </header>
@@ -94,8 +94,8 @@ const CentreGalleryPublicPage = () => {
                 onClick={() => setFilter(k)}
                 className={`rounded-full px-3 py-1.5 text-xs font-bold border transition-colors ${
                   filter === k
-                    ? "bg-bansal-orange text-white border-bansal-orange"
-                    : "bg-white text-bansal-black border-border hover:border-bansal-orange/60"
+                    ? "bg-vidhigya-orange text-white border-vidhigya-orange"
+                    : "bg-white text-vidhigya-ink border-border hover:border-vidhigya-orange/60"
                 }`}
               >
                 {k === "all" ? "All" : KIND_LABEL[k as Photo["kind"]]} · {count}
@@ -126,12 +126,12 @@ const CentreGalleryPublicPage = () => {
                     loading="lazy"
                     className="w-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
                   />
-                  <span className="absolute top-2 left-2 rounded-full bg-bansal-orange text-white text-[10px] font-bold uppercase px-2 py-0.5">
+                  <span className="absolute top-2 left-2 rounded-full bg-vidhigya-orange text-white text-[10px] font-bold uppercase px-2 py-0.5">
                     {p.kind}
                   </span>
                 </div>
                 {p.caption && (
-                  <p className="px-3 py-2 text-xs text-left text-bansal-black/80 line-clamp-2">{p.caption}</p>
+                  <p className="px-3 py-2 text-xs text-left text-vidhigya-ink/80 line-clamp-2">{p.caption}</p>
                 )}
               </button>
             ))}

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Phone, Sparkles } from "lucide-react";
+import { LuArrowLeft as ArrowLeft, LuLoaderCircle as Loader2, LuPhone as Phone, LuSparkles as Sparkles } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
-import BansalLogo from "@/components/bansal/BansalLogo";
-import BansalButton from "@/components/bansal/BansalButton";
+import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
+import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import Seo from "@/components/Seo";
 
 type Step = "phone" | "otp" | "name";
@@ -18,8 +18,14 @@ const LoginPage = () => {
 
   useEffect(() => {
     if (loading || !session || !roleReady) return;
-    if (isStaff) return navigate("/admin/dashboard", { replace: true });
-    if (isCenterAdmin) return navigate("/admin/students", { replace: true });
+    if (isStaff) {
+      navigate("/admin/dashboard", { replace: true });
+      return;
+    }
+    if (isCenterAdmin) {
+      navigate("/admin/students", { replace: true });
+      return;
+    }
     // Check the profile (source of truth) before forcing the name step —
     // admin-created students have a profile name even without user_metadata.
     let cancelled = false;
@@ -185,48 +191,48 @@ const LoginPage = () => {
       {/* Left brand panel */}
       <div
         className="hidden lg:flex w-[55%] flex-col justify-between p-12 text-white relative overflow-hidden"
-        style={{ background: "linear-gradient(135deg, hsl(var(--bansal-blue-dark)) 0%, hsl(var(--bansal-blue)) 100%)" }}
+        style={{ background: "linear-gradient(135deg, hsl(var(--vidhigya-purple-dark)) 0%, hsl(var(--vidhigya-purple)) 100%)" }}
       >
         <div className="absolute inset-0 grid-texture opacity-40" />
-        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-bansal-orange/20 blur-3xl" />
+        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-vidhigya-orange/20 blur-3xl" />
 
         <div className="relative">
-          <BansalLogo className="h-14 w-auto" variant="white" />
+          <VidhigyaLogo className="h-14 w-auto" variant="white" />
         </div>
 
         <div className="relative max-w-md animate-fade-in-up">
-          <Sparkles className="h-8 w-8 text-bansal-orange mb-4" />
+          <Sparkles className="h-8 w-8 text-vidhigya-orange mb-4" />
           <p className="font-display text-3xl md:text-4xl font-bold leading-tight">
-            "Believe in yourself and strive for excellence with unwavering dedication."
+            "Education is not information but formation."
           </p>
-          <p className="font-accent mt-5 text-white/85">— Late Shri Bansal Sir, Founder</p>
+          <p className="font-accent mt-5 text-white/85">— Prof. (Dr.) R. Venkata Rao, then Vice-Chancellor, NLSIU Bengaluru</p>
         </div>
 
         <div className="relative font-accent text-white/80 text-sm">
-          Ideal for Scholars · Kota, Rajasthan
+          Vidhigya · Indore, Madhya Pradesh
         </div>
       </div>
 
       {/* Right form panel */}
       <div className="flex flex-1 items-center justify-center bg-form p-6">
         <div className="w-full max-w-sm animate-fade-in-up">
-          <Link to="/" className="inline-flex items-center gap-1.5 mb-6 text-sm font-medium text-bansal-gray hover:text-bansal-blue">
+          <Link to="/" className="inline-flex items-center gap-1.5 mb-6 text-sm font-medium text-vidhigya-mist hover:text-vidhigya-purple">
             <ArrowLeft className="h-4 w-4" /> Back to home
           </Link>
 
           <div className="lg:hidden mb-6">
-            <BansalLogo className="h-10 w-auto" />
+            <VidhigyaLogo className="h-10 w-auto" />
           </div>
 
           {step === "phone" && (
             <>
-              <h2 className="font-display text-3xl font-extrabold text-bansal-black">Welcome</h2>
-              <p className="mt-1 text-sm text-bansal-gray">Login with your mobile number to continue.</p>
+              <h2 className="font-display text-3xl font-extrabold text-vidhigya-ink">Welcome</h2>
+              <p className="mt-1 text-sm text-vidhigya-mist">Login with your mobile number to continue.</p>
 
               <div className="mt-8">
-                <label className="text-sm font-semibold text-bansal-black">Mobile Number</label>
-                <div className="mt-2 flex items-stretch rounded-lg border-2 border-border focus-within:border-bansal-blue overflow-hidden">
-                  <div className="px-3 flex items-center bg-bansal-gray-light text-sm font-semibold text-bansal-black border-r border-border">
+                <label className="text-sm font-semibold text-vidhigya-ink">Mobile Number</label>
+                <div className="mt-2 flex items-stretch rounded-lg border-2 border-border focus-within:border-vidhigya-purple overflow-hidden">
+                  <div className="px-3 flex items-center bg-vidhigya-mist-light text-sm font-semibold text-vidhigya-ink border-r border-border">
                     +91
                   </div>
                   <input
@@ -236,26 +242,26 @@ const LoginPage = () => {
                     value={mobile}
                     onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
                     placeholder="10-digit mobile"
-                    className="flex-1 px-3 py-3 text-sm text-bansal-black placeholder:text-bansal-gray outline-none"
+                    className="flex-1 px-3 py-3 text-sm text-vidhigya-ink placeholder:text-vidhigya-mist outline-none"
                   />
                 </div>
               </div>
 
-              <BansalButton variant="primary" onClick={sendOtp} disabled={submitting} className="w-full mt-6">
+              <VidhigyaButton variant="primary" onClick={sendOtp} disabled={submitting} className="w-full mt-6">
                 {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending OTP...</> : <><Phone className="h-4 w-4" /> Send OTP</>}
-              </BansalButton>
+              </VidhigyaButton>
 
-              <p className="mt-4 text-xs text-bansal-gray text-center">
-                By continuing you agree to our <Link to="/terms" className="text-bansal-blue font-semibold">Terms</Link> &amp; <Link to="/privacy" className="text-bansal-blue font-semibold">Privacy Policy</Link>.
+              <p className="mt-4 text-xs text-vidhigya-mist text-center">
+                By continuing you agree to our <Link to="/terms" className="text-vidhigya-purple font-semibold">Terms</Link> &amp; <Link to="/privacy" className="text-vidhigya-purple font-semibold">Privacy Policy</Link>.
               </p>
             </>
           )}
 
           {step === "otp" && (
             <>
-              <h2 className="font-display text-3xl font-extrabold text-bansal-black">Verify OTP</h2>
-              <p className="mt-1 text-sm text-bansal-gray">
-                We sent a 6-digit code to <span className="font-semibold text-bansal-black">+91 {mobile}</span>.
+              <h2 className="font-display text-3xl font-extrabold text-vidhigya-ink">Verify OTP</h2>
+              <p className="mt-1 text-sm text-vidhigya-mist">
+                We sent a 6-digit code to <span className="font-semibold text-vidhigya-ink">+91 {mobile}</span>.
               </p>
 
               <div className="mt-8 flex gap-2 justify-between">
@@ -269,26 +275,26 @@ const LoginPage = () => {
                     value={d}
                     onChange={(e) => handleOtpChange(i, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                    className="h-14 w-12 rounded-lg border-2 border-border bg-white text-center font-display text-xl font-bold text-bansal-black focus:border-bansal-blue outline-none"
+                    className="h-14 w-12 rounded-lg border-2 border-border bg-white text-center font-display text-xl font-bold text-vidhigya-ink focus:border-vidhigya-purple outline-none"
                   />
                 ))}
               </div>
 
-              <div className="mt-3 text-xs text-bansal-gray">
+              <div className="mt-3 text-xs text-vidhigya-mist">
                 {resendIn > 0 ? (
-                  <>Resend OTP in <span className="font-semibold text-bansal-black">{resendIn}s</span></>
+                  <>Resend OTP in <span className="font-semibold text-vidhigya-ink">{resendIn}s</span></>
                 ) : (
-                  <button onClick={sendOtp} className="font-semibold text-bansal-blue hover:text-bansal-orange">Resend OTP</button>
+                  <button onClick={sendOtp} className="font-semibold text-vidhigya-purple hover:text-vidhigya-orange">Resend OTP</button>
                 )}
               </div>
 
-              <BansalButton variant="cta" onClick={verifyOtp} disabled={submitting} className="w-full mt-6">
+              <VidhigyaButton variant="cta" onClick={verifyOtp} disabled={submitting} className="w-full mt-6">
                 {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Verifying...</> : "Verify & Continue"}
-              </BansalButton>
+              </VidhigyaButton>
 
               <button
                 onClick={() => { setStep("phone"); setOtp(["", "", "", "", "", ""]); }}
-                className="w-full mt-3 text-xs text-bansal-gray hover:text-bansal-blue"
+                className="w-full mt-3 text-xs text-vidhigya-mist hover:text-vidhigya-purple"
               >
                 Change mobile number
               </button>
@@ -299,23 +305,23 @@ const LoginPage = () => {
 
           {step === "name" && (
             <>
-              <h2 className="font-display text-3xl font-extrabold text-bansal-black">Welcome aboard!</h2>
-              <p className="mt-1 text-sm text-bansal-gray">Tell us your name so we can personalise your dashboard.</p>
+              <h2 className="font-display text-3xl font-extrabold text-vidhigya-ink">Welcome aboard!</h2>
+              <p className="mt-1 text-sm text-vidhigya-mist">Tell us your name so we can personalise your dashboard.</p>
 
               <div className="mt-8">
-                <label className="text-sm font-semibold text-bansal-black">Full Name</label>
+                <label className="text-sm font-semibold text-vidhigya-ink">Full Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Aarav Sharma"
-                  className="mt-2 w-full rounded-lg border-2 border-border bg-white px-3 py-3 text-sm text-bansal-black placeholder:text-bansal-gray focus:border-bansal-blue outline-none"
+                  className="mt-2 w-full rounded-lg border-2 border-border bg-white px-3 py-3 text-sm text-vidhigya-ink placeholder:text-vidhigya-mist focus:border-vidhigya-purple outline-none"
                 />
               </div>
 
-              <BansalButton variant="primary" onClick={saveName} disabled={submitting} className="w-full mt-6">
+              <VidhigyaButton variant="primary" onClick={saveName} disabled={submitting} className="w-full mt-6">
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue"}
-              </BansalButton>
+              </VidhigyaButton>
             </>
           )}
         </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Image as ImageIcon, Loader2, X } from "lucide-react";
+import { LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuImage as ImageIcon, LuLoaderCircle as Loader2, LuX as X } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
 
@@ -18,13 +18,13 @@ const AlbumCarousel = ({ images, title }: { images: AlbumImage[]; title: string 
 
   return (
     <section className="rounded-2xl bg-card border border-border shadow-sm p-6 md:p-8">
-      <h2 className="text-center text-xl md:text-2xl font-bold text-bansal-blue mb-2">{title}</h2>
-      <div className="mx-auto w-14 h-0.5 bg-bansal-orange/70 mb-6" />
+      <h2 className="text-center text-xl md:text-2xl font-bold text-vidhigya-purple mb-2">{title}</h2>
+      <div className="mx-auto w-14 h-0.5 bg-vidhigya-orange/70 mb-6" />
       <div className="relative">
         {start > 0 && (
           <button
             onClick={prev}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 md:-translate-x-5 z-10 rounded-full bg-white shadow-md p-2 border border-border hover:bg-bansal-blue hover:text-white"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 md:-translate-x-5 z-10 rounded-full bg-white shadow-md p-2 border border-border hover:bg-vidhigya-purple hover:text-white"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -32,7 +32,7 @@ const AlbumCarousel = ({ images, title }: { images: AlbumImage[]; title: string 
         {start + perPage < images.length && (
           <button
             onClick={next}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 md:translate-x-5 z-10 rounded-full bg-white shadow-md p-2 border border-border hover:bg-bansal-blue hover:text-white"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 md:translate-x-5 z-10 rounded-full bg-white shadow-md p-2 border border-border hover:bg-vidhigya-purple hover:text-white"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -65,7 +65,7 @@ const AlbumCarousel = ({ images, title }: { images: AlbumImage[]; title: string 
               <button
                 key={i}
                 onClick={() => setStart(i * perPage)}
-                className={`h-2 rounded-full transition-all ${active ? "w-6 bg-bansal-blue" : "w-2 bg-bansal-blue/30"}`}
+                className={`h-2 rounded-full transition-all ${active ? "w-6 bg-vidhigya-purple" : "w-2 bg-vidhigya-purple/30"}`}
               />
             );
           })}
@@ -144,15 +144,15 @@ const GalleryImagesPage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-bansal-blue-light/30 to-background">
+    <div className="min-h-screen bg-gradient-to-b from-vidhigya-purple-light/30 to-background">
       <Seo
         title="Photo Gallery | Vidhigya"
         description="Photos from Vidhigya campus life — celebrations, events and student moments."
         path="/gallery/images"
       />
-      <section className="bg-bansal-blue text-white py-14">
+      <section className="bg-vidhigya-purple text-white py-14">
         <div className="container mx-auto px-4 text-center">
-          <ImageIcon className="h-10 w-10 mx-auto mb-3 text-bansal-orange" />
+          <ImageIcon className="h-10 w-10 mx-auto mb-3 text-vidhigya-orange" />
           <h1 className="text-3xl md:text-4xl font-black">Image Gallery</h1>
           <p className="mt-2 text-white/80 max-w-2xl mx-auto">
             Moments from the Vidhigya campus — celebrations, events, and student life.
@@ -163,7 +163,7 @@ const GalleryImagesPage = () => {
       <div className="container mx-auto px-4 py-10 space-y-8">
         {loading ? (
           <div className="flex h-40 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-bansal-blue" />
+            <Loader2 className="h-6 w-6 animate-spin text-vidhigya-purple" />
           </div>
         ) : albums.length === 0 ? (
           <div className="rounded-2xl bg-card border border-dashed border-border p-12 text-center text-muted-foreground">

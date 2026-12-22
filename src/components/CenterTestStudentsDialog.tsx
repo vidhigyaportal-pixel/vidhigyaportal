@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Search, X, Trash2, UserPlus, Check } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuSearch as Search, LuX as X, LuTrash2 as Trash2, LuUserPlus as UserPlus, LuCheck as Check } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";

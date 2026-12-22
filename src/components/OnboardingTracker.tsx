@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Circle, Target, User as UserIcon, Video, BookOpen, ClipboardCheck, X } from "lucide-react";
+import { LuCircleCheck as CheckCircle2, LuCircle as Circle, LuTarget as Target, LuUser as UserIcon, LuVideo as Video, LuBookOpen as BookOpen, LuClipboardCheck as ClipboardCheck, LuX as X } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
@@ -13,7 +13,7 @@ interface Step {
   done: boolean;
 }
 
-const DISMISS_KEY = "bansal:onboarding_celebrated_v1";
+const DISMISS_KEY = "vidhigya:onboarding_celebrated_v1";
 
 const OnboardingTracker = () => {
   const { user } = useAuth();

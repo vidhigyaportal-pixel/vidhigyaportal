@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Boxes, Loader2, Search, ShoppingBag, ShoppingCart, Tag } from "lucide-react";
+import { LuBookOpen as BookOpen, LuBoxes as Boxes, LuLoaderCircle as Loader2, LuSearch as Search, LuShoppingBag as ShoppingBag, LuShoppingCart as ShoppingCart, LuTag as Tag } from "react-icons/lu";
 import { useBooks } from "@/hooks/useBooks";
 import { useModulePacks } from "@/hooks/useModulePacks";
 import { useAppStore } from "@/store/useAppStore";
 import CartDrawer from "@/components/CartDrawer";
 import { toast } from "sonner";
 import estoreHero from "@/assets/estore-hero.webp";
-import { FloatingIcons, DotTexture, GlowBlob } from "@/components/bansal/BansalDecor";
+import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
 
 const examFilters = ["All", "JEE Advanced", "JEE (Main)", "NEET", "Foundation"];
@@ -63,7 +63,7 @@ const EStorePage = () => {
             >
               <ShoppingCart className="h-5 w-5" />
               {cartCount > 0 && (
-                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--bansal-orange))] px-1 text-[10px] font-black">
+                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--vidhigya-orange))] px-1 text-[10px] font-black">
                   {cartCount}
                 </span>
               )}
@@ -76,13 +76,13 @@ const EStorePage = () => {
         <div className="inline-flex rounded-xl border border-border bg-card p-1">
           <button
             onClick={() => setTab("books")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${tab === "books" ? "bg-[hsl(var(--bansal-orange))] text-white" : "text-muted-foreground hover:text-foreground"}`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${tab === "books" ? "bg-[hsl(var(--vidhigya-orange))] text-white" : "text-muted-foreground hover:text-foreground"}`}
           >
             <BookOpen className="h-4 w-4" /> Books
           </button>
           <button
             onClick={() => setTab("packs")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${tab === "packs" ? "bg-[hsl(var(--bansal-orange))] text-white" : "text-muted-foreground hover:text-foreground"}`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${tab === "packs" ? "bg-[hsl(var(--vidhigya-orange))] text-white" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Boxes className="h-4 w-4" /> Module Packs
           </button>
@@ -138,18 +138,18 @@ const EStorePage = () => {
                     className="group overflow-hidden rounded-2xl border border-border bg-card transition-all hover:shadow-xl"
                   >
                     <Link to={`/e-store/${b.slug}`} className="block">
-                      <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-[hsl(var(--bansal-orange))]/15 to-[hsl(var(--navy))]/10">
+                      <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-[hsl(var(--vidhigya-orange))]/15 to-[hsl(var(--navy))]/10">
                         {b.cover_url ? (
                           <img src={b.cover_url} alt={b.title} className="h-full w-full object-cover" />
                         ) : (
-                          <BookOpen className="h-16 w-16 text-[hsl(var(--bansal-orange))]" />
+                          <BookOpen className="h-16 w-16 text-[hsl(var(--vidhigya-orange))]" />
                         )}
                       </div>
                     </Link>
                     <div className="space-y-2 p-5">
                       <div className="flex flex-wrap gap-1.5">
                         {b.target_exam && (
-                          <span className="rounded-full bg-[hsl(var(--bansal-orange))]/10 px-2 py-0.5 text-[10px] font-bold text-[hsl(var(--bansal-orange))]">
+                          <span className="rounded-full bg-[hsl(var(--vidhigya-orange))]/10 px-2 py-0.5 text-[10px] font-bold text-[hsl(var(--vidhigya-orange))]">
                             {b.target_exam}
                           </span>
                         )}
@@ -197,7 +197,7 @@ const EStorePage = () => {
                             });
                             toast.success("Added to cart");
                           }}
-                          className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[hsl(var(--bansal-orange))]/10 py-2 text-xs font-bold text-[hsl(var(--bansal-orange))] hover:bg-[hsl(var(--bansal-orange))]/20"
+                          className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[hsl(var(--vidhigya-orange))]/10 py-2 text-xs font-bold text-[hsl(var(--vidhigya-orange))] hover:bg-[hsl(var(--vidhigya-orange))]/20"
                         >
                           <ShoppingCart className="h-3.5 w-3.5" /> Add to Cart
                         </button>
@@ -227,16 +227,16 @@ const EStorePage = () => {
                   className="group overflow-hidden rounded-2xl border border-border bg-card transition-all hover:shadow-xl"
                 >
                   <Link to={`/e-store/pack/${p.slug}`}>
-                    <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-[hsl(var(--bansal-orange))]/15 to-[hsl(var(--navy))]/10">
+                    <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-[hsl(var(--vidhigya-orange))]/15 to-[hsl(var(--navy))]/10">
                       {p.cover_url ? (
                         <img src={p.cover_url} alt={p.title} className="h-full w-full object-cover" />
                       ) : (
-                        <Boxes className="h-16 w-16 text-[hsl(var(--bansal-orange))]" />
+                        <Boxes className="h-16 w-16 text-[hsl(var(--vidhigya-orange))]" />
                       )}
                     </div>
                   </Link>
                   <div className="space-y-2 p-5">
-                    <span className="inline-block rounded-full bg-[hsl(var(--bansal-orange))]/10 px-2 py-0.5 text-[10px] font-bold text-[hsl(var(--bansal-orange))]">
+                    <span className="inline-block rounded-full bg-[hsl(var(--vidhigya-orange))]/10 px-2 py-0.5 text-[10px] font-bold text-[hsl(var(--vidhigya-orange))]">
                       Module Pack
                     </span>
                     <Link to={`/e-store/pack/${p.slug}`}>
@@ -268,7 +268,7 @@ const EStorePage = () => {
                         });
                         toast.success("Added to cart");
                       }}
-                      className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[hsl(var(--bansal-orange))]/10 py-2 text-xs font-bold text-[hsl(var(--bansal-orange))] hover:bg-[hsl(var(--bansal-orange))]/20"
+                      className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[hsl(var(--vidhigya-orange))]/10 py-2 text-xs font-bold text-[hsl(var(--vidhigya-orange))] hover:bg-[hsl(var(--vidhigya-orange))]/20"
                     >
                       <ShoppingCart className="h-3.5 w-3.5" /> Add to Cart
                     </button>

@@ -93,10 +93,10 @@ Deno.serve(async (req) => {
       const seed = (roll_number || phone || crypto.randomUUID().slice(0, 8))
         .replace(/[^a-zA-Z0-9]/g, "")
         .toLowerCase();
-      email = `student-${seed}-${Date.now().toString(36)}@bansal.local`;
+      email = `student-${seed}-${Date.now().toString(36)}@students.vidhigya.local`;
     }
     if (!password || password.length < 8) {
-      password = `Bansal@${Math.random().toString(36).slice(2, 10)}`;
+      password = `Vidhigya@${Math.random().toString(36).slice(2, 10)}`;
     }
 
     // Find or create auth user
@@ -155,7 +155,7 @@ Deno.serve(async (req) => {
       parent_phone,
       dob,
       student_status,
-      is_bansal_offline_student: true,
+      is_offline_student: true,
     };
 
     const { error: pErr } = await admin

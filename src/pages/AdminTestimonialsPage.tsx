@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Save, Trash2, Pencil, Star } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuPlus as Plus, LuSave as Save, LuTrash2 as Trash2, LuPencil as Pencil, LuStar as Star } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -134,7 +134,7 @@ const AdminTestimonialsPage = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-base font-bold">{r.name}</span>
                 {r.rank_label && (
-                  <span className="rounded-full bg-bansal-orange/10 text-bansal-orange text-[11px] font-bold px-2 py-0.5">
+                  <span className="rounded-full bg-vidhigya-orange/10 text-vidhigya-orange text-[11px] font-bold px-2 py-0.5">
                     {r.rank_label}
                   </span>
                 )}

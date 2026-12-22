@@ -3,7 +3,7 @@
 DELETE FROM public.active_sessions s
 USING auth.users u
 WHERE s.user_id = u.id
-  AND u.email LIKE '%@cbt.bansal.local';
+  AND u.email LIKE '%@cbt.vidhigya.local';
 
 -- 2) Replace literal "None"/"nan"/"NaN"/"null" phones on profiles with NULL
 UPDATE public.profiles

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Loader2, Copy, ShieldCheck, Monitor, Globe } from "lucide-react";
+import { LuLoaderCircle as Loader2, LuCopy as Copy, LuShieldCheck as ShieldCheck, LuMonitor as Monitor, LuGlobe as Globe } from "react-icons/lu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CBT_KIOSK_URL } from "@/lib/brand";
