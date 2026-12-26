@@ -5,24 +5,27 @@ import { useTestSeriesList } from "@/hooks/useTestSeries";
 import testSeriesHero from "@/assets/test-series-hero.webp";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
+import { STREAMS_WITH_ALL, type Stream } from "@/lib/constants";
+import { matchesStream } from "@/lib/examStream";
 
-const exams = ["All", "JEE Advanced", "JEE (Main)", "NEET", "Foundation"];
+// Filter chips come from the shared taxonomy (streams); matching lives in src/lib/examStream.ts.
 
 const TestSeriesCatalogPage = () => {
-  const [exam, setExam] = useState("All");
-  const { list, loading } = useTestSeriesList(exam);
+  const [exam, setExam] = useState<"All" | Stream>("All");
+  const { list: allSeries, loading } = useTestSeriesList("All");
+  const list = allSeries.filter((t) => matchesStream(t.target_exam, exam));
 
   return (
     <div className="bg-background">
       <Seo
-        title="AITS for JEE & NEET | Vidhigya All India Test Series"
-        description="Join Vidhigya AITS for JEE and NEET. Attempt national-level tests, analyse performance with AIR predictor and prepare with detailed analytics."
+        title="Test Series for CLAT, AILET, CLAT PG, IPMAT & CUET | Vidhigya"
+        description="Vidhigya test series for CLAT, AILET, CLAT PG, IPMAT and CUET — full-length mocks, sectional and topic tests, with ClatifAI score analysis."
         path="/test-series"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "Vidhigya All India Test Series (AITS)",
-          description: "JEE (Main), JEE Advanced, NEET and Foundation test series with AIR predictor.",
+          name: "Vidhigya Test Series",
+          description: "CLAT, AILET, CLAT PG, IPMAT and CUET test series — full-length, sectional and topic tests.",
         }}
       />
       <section className="relative overflow-hidden bg-[hsl(var(--navy))] py-16 text-white">
@@ -32,18 +35,19 @@ const TestSeriesCatalogPage = () => {
         <DotTexture tone="white" className="opacity-30 decor-fade" />
         <div className="container relative z-10 mx-auto px-4 max-w-6xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur">
-            <Trophy className="h-3.5 w-3.5" /> All India Test Series
+            <Trophy className="h-3.5 w-3.5" /> Intelligent Test System
           </div>
           <h1 className="mt-4 font-display text-4xl md:text-5xl font-black">Test Series</h1>
           <p className="mt-3 max-w-2xl text-white/80">
-            JEE (Main), JEE Advanced, NEET and Foundation test series with AIR predictor and detailed analytics.
+            Full-length mocks, sectional tests and topic tests for law (CLAT, AILET, CLAT PG), management (IPMAT) and
+            CUET — with ClatifAI score analysis and mock analysis sessions.
           </p>
         </div>
       </section>
 
       <section className="container mx-auto px-4 max-w-6xl py-10 space-y-6">
         <div className="flex flex-wrap gap-2">
-          {exams.map((e) => (
+          {STREAMS_WITH_ALL.map((e) => (
             <button
               key={e}
               onClick={() => setExam(e)}

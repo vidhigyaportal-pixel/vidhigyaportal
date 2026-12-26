@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { prpsmsSend, toDestNumber, toE164, sha256Hex } from "../_shared/prpsms.ts";
+import { sendSms, renderTemplate, toDestNumber, toE164, sha256Hex } from "../_shared/saakshi-sms.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,6 +9,14 @@ const corsHeaders = {
 
 const PURPOSES = ["signup", "login", "password_reset", "sensitive_action"] as const;
 type Purpose = typeof PURPOSES[number];
+
+// Fills the "for {#var#}" slot of the OTP template.
+const OTP_PURPOSE_LABEL: Record<Purpose, string> = {
+  signup: "Vidhigya sign-up.",
+  login: "Vidhigya login.",
+  password_reset: "password reset.",
+  sensitive_action: "verification.",
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -47,18 +55,23 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Too many OTP requests. Please try again later." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // Generate 6-digit OTP and build the DLT-approved message text directly
-    // (no template-name lookup — the exact wording must match what's
-    // registered with the SMS provider for this sender mask).
+    // Generate a 6-digit OTP and fill Vidhigya's DLT-approved OTP template
+    // (sender VDHGYA, DLT template id 1407167575463315311):
+    //   "Hello, {#var#} is your One Time Password(OTP) for {#var#} This OTP is valid till {#var#}. -Vidhigya"
+    // The fixed text must match the approved template exactly, or the SMS is blocked.
     const otp = String(Math.floor(100000 + Math.random() * 900000));
-    const rendered = `Dear Applicant, ${otp} is your verification code for Online Application at Vidhigya. Team Vidhigya`;
+    const expiresAtDate = new Date(Date.now() + 10 * 60_000);
+    const validTill = expiresAtDate.toLocaleTimeString("en-IN", {
+      timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true,
+    }).toUpperCase() + " IST";
+    const rendered = renderTemplate("OTP", { otp, purpose: OTP_PURPOSE_LABEL[purpose as Purpose], valid_till: validTill });
 
-    const sendResult = await prpsmsSend({ to: dest, body: rendered });
+    const sendResult = await sendSms({ to: dest, body: rendered });
 
     if (!sendResult.ok) {
       await supabase.from("sms_send_log").insert({
         to_phone: e164,
-        template_name: "CodeRed",
+        template_name: "OTP",
         vars: { otp: "******" },
         rendered_body: rendered,
         purpose: `otp:${purpose}`,
@@ -71,7 +84,7 @@ Deno.serve(async (req) => {
     }
 
     const otpHash = await sha256Hex(`${e164}:${purpose}:${otp}`);
-    const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
+    const expiresAt = expiresAtDate.toISOString();
     const ip = req.headers.get("x-forwarded-for") || null;
 
     await supabase.from("phone_otps").insert({
@@ -80,7 +93,7 @@ Deno.serve(async (req) => {
 
     await supabase.from("sms_send_log").insert({
       to_phone: e164,
-      template_name: "CodeRed",
+      template_name: "OTP",
       vars: { otp: "******" },
       rendered_body: rendered,
       purpose: `otp:${purpose}`,

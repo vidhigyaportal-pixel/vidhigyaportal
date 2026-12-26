@@ -33,7 +33,7 @@ export default function AchievementsPage() {
     <div className="min-h-screen bg-background">
       <Seo
         title="Achievements & Results | Vidhigya"
-        description="Vidhigya JEE and NEET results — top ranks, selections and achievements from students across our centres in India."
+        description="Vidhigya results in CLAT, AILET, CLAT PG, IPMAT and CUET — ranks and NLU selections reported by Vidhigya from its students across India."
         path="/achievements"
       />
       {/* Hero */}
@@ -169,7 +169,7 @@ export default function AchievementsPage() {
           <TrendingUp className="h-12 w-12 text-vidhigya-orange mx-auto mb-4" />
           <h2 className="font-display text-3xl font-bold mb-3">Be the next name on this wall.</h2>
           <p className="text-white/80 mb-6">
-            Start your journey with India's most trusted JEE/NEET coaching. Win up to 90% scholarship via BOOST.
+            Start your CLAT, AILET, IPMAT or CUET preparation with Vidhigya. Win up to 90% scholarship via BOOST.
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
             <a href="/boost">

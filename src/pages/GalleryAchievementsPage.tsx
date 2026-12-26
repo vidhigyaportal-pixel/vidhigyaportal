@@ -34,7 +34,7 @@ const GalleryAchievementsPage = () => {
     <div className="min-h-screen bg-background">
       <Seo
         title="Achievement Posters | Vidhigya"
-        description="Achievement posters celebrating Vidhigya students' top ranks in JEE and NEET."
+        description="Achievement posters celebrating Vidhigya students' ranks and selections in CLAT, AILET, CLAT PG, IPMAT and CUET."
         path="/gallery/achievements"
       />
       {/* Hero */}

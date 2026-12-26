@@ -31,6 +31,8 @@ export type Center = {
   address: string;
   phone: string;
   isHQ?: boolean;
+  /** Bhopal is Vidhigya's corporate office (confirmed by Vidhigya 2026-12-23); Indore is the head office. */
+  isCorporateOffice?: boolean;
   established?: number;
   theme: CenterTheme;
   email?: string;
@@ -51,6 +53,7 @@ const make = (
     address?: string;
     phone?: string;
     isHQ?: boolean;
+    isCorporateOffice?: boolean;
     established?: number;
     email?: string;
     verified?: boolean;
@@ -73,6 +76,7 @@ const make = (
     address: opts.address ?? `${area ? area + ", " : ""}${city}, ${state}`,
     phone: opts.phone ?? PHONE_DEFAULT,
     isHQ: opts.isHQ,
+    isCorporateOffice: opts.isCorporateOffice,
     established: opts.established,
     theme,
     email: opts.email,
@@ -81,6 +85,7 @@ const make = (
 };
 
 // Vidhigya centres as printed in the brochures (IPM p12, CUET p6, PG p8).
+// Indore = Head Office, Bhopal = Corporate Office, all others = Centre (confirmed by Vidhigya 2026-12-23).
 // Gwalior, Bhopal and Bilaspur have alternate addresses in other brochures
 // (knowledge-base conflicts #3 and #4) — confirm before treating them as final.
 export const CENTERS: Center[] = [
@@ -93,6 +98,7 @@ export const CENTERS: Center[] = [
   }),
   make("Bhopal", "Madhya Pradesh", "Central", "plains", {
     address: "Plot No. 142, Zone 2, MP Nagar, Behind SBI Bank, Bhopal (M.P.)",
+    isCorporateOffice: true,
     verified: true,
   }),
   make("Delhi", "Delhi", "North", "metro", {

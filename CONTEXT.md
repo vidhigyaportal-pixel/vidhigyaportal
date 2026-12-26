@@ -297,9 +297,9 @@ column was renamed to `is_offline_student`.
 3. Regenerate `src/integrations/supabase/types.ts` (`supabase gen types`) — it is
    also stale for other columns (≈33 pre-existing `tsc` errors).
 4. Register Vidhigya's own SMS (DLT) templates and sender ID with the SMS provider —
-   all 19 template texts in `supabase/functions/_shared/prpsms.ts` (and the OTP text in
-   `prpsms-send-otp`) changed, and `PRPSMS_SENDER_DEFAULT` is still the inherited
-   sender mask. SMS will not deliver until this is done.
+   all 19 template texts in `supabase/functions/_shared/saakshi-sms.ts` (and the OTP text in
+   `prpsms-send-otp`) changed, and the sender ID now comes from the `SAAKSHI_SENDER_ID` secret (provider: Saakshi bulk SMS, 2026-12-24).
+   SMS will not deliver until the templates match the DLT-approved ones.
 
 **Still to do (content/product, not yet started):**
 - Academic model is still JEE/NEET: streams, PAN-India batch codes, exam patterns,

@@ -43,8 +43,8 @@ const mapRow = (r: any): DBCenter => ({
 });
 
 const sortCentres = (list: DBCenter[]): DBCenter[] => {
-  const isPinned = (c: DBCenter) =>
-    !!c.is_pinned || c.isHQ || c.city.toLowerCase() === "kota";
+  // Pinned centres (admin flag) and the HQ sort first; everything else is alphabetical by city.
+  const isPinned = (c: DBCenter) => !!c.is_pinned || !!c.isHQ;
   const pinned = list
     .filter(isPinned)
     .sort((a, b) => a.city.localeCompare(b.city, "en", { sensitivity: "base" }));

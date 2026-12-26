@@ -51,8 +51,9 @@ const downloadTemplate = async () => {
   const XLSX = await import("xlsx");
   const sample = [
     TEMPLATE_HEADERS,
-    ["INORGANIC CHEMISTRY", "01-Chemical Bonding", "01-IOC-XII-Chemical Bonding Lec-01", "", "https://youtu.be/BOVROvp4YHc"],
-    ["INORGANIC CHEMISTRY", "01-Chemical Bonding", "01-IOC-XII-Chemical Bonding Lec-02", "Hybridisation", "https://youtu.be/2rt-3OfOREQ"],
+    // Example rows only — replace the subject/chapter names and the placeholder video links with real ones.
+    ["Legal Reasoning", "01-Law of Torts", "01-LR-Law of Torts Lec-01", "", "https://youtu.be/VIDEO_ID_01"],
+    ["Legal Reasoning", "01-Law of Torts", "01-LR-Law of Torts Lec-02", "Negligence", "https://youtu.be/VIDEO_ID_02"],
   ];
   const ws = XLSX.utils.aoa_to_sheet(sample);
   const wb = XLSX.utils.book_new();

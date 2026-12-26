@@ -115,7 +115,8 @@ export default function AdminAlumniSubmissionsPage() {
       .from("toppers")
       .insert({
         name: s.full_name,
-        exam: s.exam ?? "JEE",
+        // toppers.exam is required; don't guess an exam for the alumnus when they left it blank.
+        exam: s.exam ?? "Not specified",
         rank_label: s.rank_label ?? null,
         year: s.batch_year ?? null,
         batch_year: s.batch_year ?? null,

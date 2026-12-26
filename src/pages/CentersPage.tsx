@@ -159,11 +159,18 @@ export default function CentersPage() {
                     {c.isHQ && (
                       <div className="absolute top-3 left-3">
                         <VidhigyaBadge tone="orange" className="flex items-center gap-1 shadow-lg">
-                          <Star className="h-3 w-3" fill="currentColor" /> Headquarters
+                          <Star className="h-3 w-3" fill="currentColor" /> Head Office
                         </VidhigyaBadge>
                       </div>
                     )}
-                    {c.verified && !c.isHQ && (
+                    {c.isCorporateOffice && !c.isHQ && (
+                      <div className="absolute top-3 left-3">
+                        <VidhigyaBadge tone="orange" className="flex items-center gap-1 shadow-lg">
+                          <Building2 className="h-3 w-3" /> Corporate Office
+                        </VidhigyaBadge>
+                      </div>
+                    )}
+                    {c.verified && !c.isHQ && !c.isCorporateOffice && (
                       <div className="absolute top-3 left-3">
                         <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-vidhigya-purple shadow">
                           <ShieldCheck className="h-3 w-3" /> Verified

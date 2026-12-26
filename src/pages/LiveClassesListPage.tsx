@@ -3,13 +3,21 @@ import { LuVideo as Video, LuCalendar as Calendar, LuClock as Clock, LuUsers as 
 import { Link } from "react-router-dom";
 import { useLiveClasses } from "@/hooks/useLiveClasses";
 import LiveBadge from "@/components/LiveBadge";
+import { STREAMS, SUBJECTS_BY_STREAM } from "@/lib/constants";
 
-const subjectColors: Record<string, string> = {
-  Physics: "from-blue-500 to-blue-600",
-  Chemistry: "from-green-500 to-green-600",
-  Mathematics: "from-purple-500 to-purple-600",
-  Biology: "from-pink-500 to-pink-600",
-};
+// Card colours keyed by the shared subject taxonomy; unknown subjects fall back to the brand gradient.
+const SUBJECT_GRADIENTS = [
+  "from-blue-500 to-blue-600",
+  "from-green-500 to-green-600",
+  "from-purple-500 to-purple-600",
+  "from-pink-500 to-pink-600",
+  "from-amber-500 to-amber-600",
+];
+const subjectColors: Record<string, string> = Object.fromEntries(
+  STREAMS.flatMap((stream) =>
+    SUBJECTS_BY_STREAM[stream].map((subject, i) => [subject, SUBJECT_GRADIENTS[i % SUBJECT_GRADIENTS.length]]),
+  ),
+);
 
 const formatDate = (iso: string) => {
   const d = new Date(iso);

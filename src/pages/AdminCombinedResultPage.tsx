@@ -559,7 +559,7 @@ const AdminCombinedResultPage = () => {
               </div>
 
               <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-[11px] text-amber-800">
-                SMS will be delivered via PRPSMS DLT route to both the student and parent number
+                SMS will be delivered on the DLT transactional route to both the student and parent number
                 (if registered). Contacts without a mobile number on file will be skipped.
               </div>
             </div>

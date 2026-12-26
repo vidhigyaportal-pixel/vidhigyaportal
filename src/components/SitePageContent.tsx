@@ -16,7 +16,7 @@ const SitePageContent = ({ slug, fallbackTitle, badge = "Legal" }: Props) => {
 
   return (
     <div className="bg-background">
-      <Seo title={title} raw description={`${title} for Vidhigya — India's most trusted IIT-JEE and NEET coaching institute.`} path={`/${slug}`} />
+      <Seo title={title} raw description={`${title} for Vidhigya — coaching for CLAT, AILET, CLAT PG, IPMAT and CUET since 2014.`} path={`/${slug}`} />
       <section className="bg-gradient-to-br from-vidhigya-purple to-vidhigya-purple-dark text-white py-14">
         <div className="container mx-auto px-4 max-w-3xl text-center">
           <VidhigyaBadge tone="orange" className="mb-3">

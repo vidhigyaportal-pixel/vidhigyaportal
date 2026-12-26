@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { renderTemplate, prpsmsSend, toDestNumber, toE164, TEMPLATES, TemplateName } from "../_shared/prpsms.ts";
+import { renderTemplate, sendSms, toDestNumber, toE164, TEMPLATES, TemplateName } from "../_shared/saakshi-sms.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
         try {
           const dest = toDestNumber(r.phone);
           const body = renderTemplate(bc.template_name as TemplateName, r.vars || {});
-          const res = await prpsmsSend({ to: dest, body });
+          const res = await sendSms({ to: dest, body });
           await supabase.from("sms_broadcast_recipients").update({
             status: res.ok ? "sent" : "failed",
             provider_msg_id: res.msg_id ?? null,

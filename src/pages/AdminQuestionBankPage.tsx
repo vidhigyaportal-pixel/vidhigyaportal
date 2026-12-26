@@ -11,7 +11,7 @@ const AdminQuestionBankPage = () => {
         <div>
           <h1 className="text-xl font-bold text-foreground">Question Bank</h1>
           <p className="text-xs text-muted-foreground">
-            Author and manage questions reusable across tests. Supports LaTeX math and chemistry equations.
+            Author and manage questions reusable across tests. Supports LaTeX for quantitative questions.
           </p>
         </div>
       </div>

@@ -197,7 +197,7 @@ const AdminTestimonialsPage = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold">
-                    Rank label (e.g. AIR 47 — JEE 2024)
+                    Rank label (e.g. AIR 12 — CLAT 2026)
                   </label>
                   <input
                     className="w-full rounded-lg border px-3 py-2 text-sm"

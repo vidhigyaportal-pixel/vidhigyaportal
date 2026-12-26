@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
-import { LuBookOpen as BookOpen, LuPlay as Play, LuArrowRight as ArrowRight, LuSparkles as Sparkles, LuGraduationCap as GraduationCap, LuTrophy as Trophy, LuZap as Zap, LuFlaskConical as FlaskConical, LuCompass as Compass, LuAtom as Atom, LuLoaderCircle as Loader2 } from "react-icons/lu";
+import { LuBookOpen as BookOpen, LuPlay as Play, LuArrowRight as ArrowRight, LuSparkles as Sparkles, LuGraduationCap as GraduationCap, LuTrophy as Trophy, LuScale as Scale, LuBriefcase as Briefcase, LuLandmark as Landmark, LuGavel as Gavel, LuLanguages as Languages, LuNewspaper as Newspaper, LuBrain as Brain, LuSigma as Sigma, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import SectionHeader from "@/components/SectionHeader";
 import { toast } from "sonner";
 
@@ -30,19 +30,27 @@ type Enrollment = {
   course: Course;
 };
 
+// Keyed by the shared taxonomy: a course's `subject` may hold a stream ("Law UG") or a section name.
 const subjectIcon: Record<string, React.ElementType> = {
-  Physics: Zap,
-  Chemistry: FlaskConical,
-  Maths: Compass,
-  Biology: Atom,
+  "Law UG": Scale,
+  "Law PG": Scale,
+  Management: Briefcase,
+  CUET: Landmark,
+  Judiciary: Gavel,
+  "English Language": Languages,
+  "Current Affairs & GK": Newspaper,
+  "Legal Reasoning": Scale,
+  "Logical Reasoning": Brain,
+  "Quantitative Techniques": Sigma,
   All: GraduationCap,
 };
 
 const subjectGradient: Record<string, string> = {
-  Physics: "from-primary to-primary-dark",
-  Chemistry: "from-secondary to-secondary-dark",
-  Maths: "from-accent to-primary",
-  Biology: "from-secondary to-accent",
+  "Law UG": "from-primary to-primary-dark",
+  "Law PG": "from-secondary to-secondary-dark",
+  Management: "from-accent to-primary",
+  CUET: "from-secondary to-accent",
+  Judiciary: "from-primary-dark to-secondary-dark",
   All: "from-primary to-accent",
 };
 

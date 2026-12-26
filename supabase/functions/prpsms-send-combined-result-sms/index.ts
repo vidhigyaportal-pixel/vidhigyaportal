@@ -3,7 +3,7 @@
 // prpsms-send-result-sms, but merges two test rosters the same way
 // AdminCombinedResultPage.tsx does (by roll_number, falling back to user_id).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { prpsmsSend, renderTemplate, toDestNumber } from "../_shared/prpsms.ts";
+import { sendSms, renderTemplate, toDestNumber } from "../_shared/saakshi-sms.ts";
 import { buildSmsResultField, compareSubjects, subjectCodes } from "../_shared/subjects.ts";
 
 const corsHeaders = {
@@ -202,7 +202,7 @@ Deno.serve(async (req) => {
       const vars = { name, test_name: testName, date: dateStr, result: resultField };
       const body = renderTemplate("Result", vars);
 
-      const res = await prpsmsSend({ to: dest, body });
+      const res = await sendSms({ to: dest, body });
       await supabase.from("sms_send_log").insert({
         to_phone: `+91${dest}`,
         template_name: "Result",
@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
         let parentDest: string | null = null;
         try { parentDest = toDestNumber(parentRaw); } catch { parentDest = null; }
         if (parentDest && parentDest !== dest) {
-          const pRes = await prpsmsSend({ to: parentDest, body });
+          const pRes = await sendSms({ to: parentDest, body });
           await supabase.from("sms_send_log").insert({
             to_phone: `+91${parentDest}`,
             template_name: "Result",

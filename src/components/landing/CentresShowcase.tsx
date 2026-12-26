@@ -37,8 +37,8 @@ const CentresShowcase = () => {
             A Vidhigya Centre Near <span className="text-vidhigya-orange">You</span>
           </h2>
           <p className="mt-2 text-sm md:text-base text-vidhigya-mist">
-            {centreCount}+ centres across India — every one staffed with master mentors, libraries and the same Vidhigya
-            curriculum.
+            {centreCount}+ centres across India, from our head office in Indore — find the one nearest you, or learn
+            online with the same Vidhigya study material.
           </p>
           <div className="mt-5 max-w-md mx-auto relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-vidhigya-mist" />

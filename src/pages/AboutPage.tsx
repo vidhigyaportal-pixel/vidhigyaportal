@@ -11,7 +11,13 @@ export default function AboutPage() {
     ? profiles
         .filter((p) => p.is_active)
         .map((p) => ({ slug: p.slug, name: p.name, title: p.title ?? "", credentials: p.headline ?? "", photo: p.hero_photo_url }))
-    : founders.map((f) => ({ slug: f.slug, name: f.name, title: f.title, credentials: f.credentials, photo: null as string | null }));
+    : founders.map((f) => ({
+        slug: f.slug,
+        name: f.name,
+        title: f.title,
+        credentials: `${f.credentials} · ${f.experienceYears} years of experience`,
+        photo: null as string | null,
+      }));
 
   return (
     <div>
@@ -27,7 +33,8 @@ export default function AboutPage() {
           inaugurated by {instituteFacts.inauguratedBy}. Courses cover {instituteFacts.verticals.join(", ")}.
         </p>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Centres: {instituteFacts.centres.join(" · ")}. Head office: {instituteFacts.headOffice}.
+          Centres: {instituteFacts.centres.join(" · ")}. Head office: {instituteFacts.headOffice}. Corporate
+          office: {instituteFacts.corporateOffice}.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/courses" className={buttonVariants()}>Explore courses</Link>
@@ -47,7 +54,7 @@ export default function AboutPage() {
               >
                 <div className="h-20 w-20 overflow-hidden rounded-full bg-vidhigya-purple-light grid place-items-center">
                   {l.photo ? (
-                    <img src={l.photo} alt={l.name} className="h-full w-full object-cover" loading="lazy" />
+                    <img src={l.photo} alt={l.name} className="h-full w-full object-cover object-top" loading="lazy" />
                   ) : (
                     <span className="font-display text-2xl font-extrabold text-vidhigya-purple">{initialsOf(l.name)}</span>
                   )}

@@ -77,14 +77,14 @@ const LandingCTAForm = () => {
             Start Your <span className="text-vidhigya-orange">Rank Journey</span> Today
           </h2>
           <p className="mt-4 text-white/85 max-w-lg">
-            Tell us about your goals — a senior Vidhigya counsellor will personally call you within 24 hours with a study
-            plan, scholarship eligibility and the right batch for you.
+            Tell us about your goals — a Vidhigya counsellor will call you to help you choose the right programme and
+            batch for CLAT, AILET, CLAT PG, IPMAT or CUET.
           </p>
           <ul className="mt-6 space-y-2 text-sm">
             {[
-              "Personalised batch recommendation",
-              "Scholarship eligibility check",
-              "EMI & fee structure walkthrough",
+              "Personalised programme recommendation",
+              "Fees & batch details for your centre",
+              "Help choosing classroom or online",
               "No spam. No pressure. Ever.",
             ].map((l) => (
               <li key={l} className="flex items-center gap-2 text-white/90">
@@ -123,7 +123,7 @@ const LandingCTAForm = () => {
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-3">
-              <h3 className="font-display text-lg font-bold mb-2">Book your free 15-min call</h3>
+              <h3 className="font-display text-lg font-bold mb-2">Book a counselling call</h3>
               <Field
                 icon={<User className="h-4 w-4" />}
                 placeholder="Student / Parent name"

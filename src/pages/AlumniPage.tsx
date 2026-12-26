@@ -563,9 +563,9 @@ function SubmitStoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange
             label="Batch year"
             value={form.batch_year}
             onChange={(v) => set("batch_year", v)}
-            placeholder="e.g. 2008"
+            placeholder="e.g. 2019"
           />
-          <Field label="Exam" value={form.exam} onChange={(v) => set("exam", v)} placeholder="JEE / NEET" />
+          <Field label="Exam" value={form.exam} onChange={(v) => set("exam", v)} placeholder="CLAT / AILET / IPMAT" />
           <Field
             label="Rank / Score"
             value={form.rank_label}

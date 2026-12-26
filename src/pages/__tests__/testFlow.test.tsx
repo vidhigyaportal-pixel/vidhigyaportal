@@ -134,8 +134,8 @@ const baseQuestions = (): Row[] => [
   {
     id: "q1",
     position: 1,
-    subject: "Physics",
-    topic: "Kinematics",
+    subject: "Legal Reasoning",
+    topic: "Law of Torts",
     question_text: "1 + 1 = ?",
     question_image_url: null,
     question_type: "single",
@@ -152,8 +152,8 @@ const baseQuestions = (): Row[] => [
   {
     id: "q2",
     position: 2,
-    subject: "Math",
-    topic: "Algebra",
+    subject: "Quantitative Techniques",
+    topic: "Arithmetic",
     question_text: "2 * 3 = ?",
     question_image_url: null,
     question_type: "single",

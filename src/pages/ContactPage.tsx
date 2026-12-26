@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LuMail as Mail, LuPhone as Phone, LuMapPin as MapPin, LuMessageCircle as MessageCircle, LuSend as Send, LuCircleCheck as CheckCircle2, LuLoaderCircle as Loader2, LuClock as Clock, LuChevronDown as ChevronDown } from "react-icons/lu";
+import { LuMail as Mail, LuPhone as Phone, LuMapPin as MapPin, LuMessageCircle as MessageCircle, LuSend as Send, LuCircleCheck as CheckCircle2, LuLoaderCircle as Loader2, LuChevronDown as ChevronDown } from "react-icons/lu";
 import { z } from "zod";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +11,7 @@ import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/Vidhi
 import SubmissionSuccess from "@/components/SubmissionSuccess";
 import { sendConfirmation } from "@/lib/sendConfirmation";
 import Seo from "@/components/Seo";
+import { STREAMS, STREAM_LABELS } from "@/lib/constants";
 import { useFranchiseContacts } from "@/hooks/useFranchiseContacts";
 import { useContactChannels, type ContactChannel } from "@/hooks/useContactChannels";
 import { getEnquiryAttribution } from "@/lib/enquiryAttribution";
@@ -118,7 +119,7 @@ export default function ContactPage() {
           </h1>
           <p className="text-white/85 text-lg">
             Have questions about courses, admissions, BOOST, or careers? Drop us a message — a Vidhigya counsellor will
-            respond within 24 hours.
+            get back to you.
           </p>
         </div>
       </section>
@@ -131,7 +132,7 @@ export default function ContactPage() {
               {submitted ? (
                 <SubmissionSuccess
                   title="Thank you! Your message is on its way."
-                  message="Our admissions team will call you within the next 24 hours. Please keep your phone handy."
+                  message="Our admissions team will call you back. Please keep your phone handy."
                   onReset={() => setSubmitted(false)}
                   ctaLabel="Back to Home"
                 />
@@ -194,9 +195,11 @@ export default function ContactPage() {
                         className="mt-1 w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-vidhigya-ink focus:outline-none focus:ring-2 focus:ring-vidhigya-orange"
                       >
                         <option value="">Select a topic</option>
-                        <option value="JEE Admission">JEE Admission</option>
-                        <option value="NEET Admission">NEET Admission</option>
-                        <option value="Foundation (Class 5-10)">Foundation (Class 5-10)</option>
+                        {STREAMS.map((s) => (
+                          <option key={s} value={`${s} Admission`}>
+                            {STREAM_LABELS[s]} — Admission
+                          </option>
+                        ))}
                         <option value="BOOST Scholarship">BOOST Scholarship</option>
                         <option value="Centre Visit">Centre Visit</option>
                         <option value="Careers">Careers</option>
@@ -306,10 +309,6 @@ export default function ContactPage() {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   1st, 2nd & 4th Floor, Tulsi Tower, Geeta Bhawan Sq., A.B. Road, Indore (M.P.), India
                 </p>
-                <div className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
-                  <Clock className="h-4 w-4 text-vidhigya-orange mt-0.5" />
-                  <span>Mon–Sat · 9:00 AM – 7:00 PM IST</span>
-                </div>
                 <a
                   href="https://www.google.com/maps/search/?api=1&query=Vidhigya+Tulsi+Tower+Geeta+Bhawan+Indore"
                   target="_blank"

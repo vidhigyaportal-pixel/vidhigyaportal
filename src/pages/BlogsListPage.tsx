@@ -36,7 +36,7 @@ const BlogsListPage = () => {
     <div className="container mx-auto px-4 py-10 max-w-6xl">
       <Seo
         title="Blog | Vidhigya"
-        description="Exam strategies, study tips and student stories from Vidhigya — India's most trusted IIT-JEE and NEET coaching institute."
+        description="Exam strategies, study tips and student stories from Vidhigya — coaching for CLAT, AILET, CLAT PG, IPMAT and CUET since 2014."
         path="/blog"
       />
       <h1 className="text-3xl sm:text-4xl font-black mb-2">Blog</h1>

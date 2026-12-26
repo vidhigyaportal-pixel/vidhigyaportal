@@ -114,8 +114,8 @@ const AdminCentersPage = () => {
     const list = (data ?? []) as Center[];
     // Alphabetical by city with pinned (incl. HQ) first
     list.sort((a, b) => {
-      const aPin = (a as any).is_pinned || a.is_hq || a.city.toLowerCase() === "kota" ? 0 : 1;
-      const bPin = (b as any).is_pinned || b.is_hq || b.city.toLowerCase() === "kota" ? 0 : 1;
+      const aPin = (a as any).is_pinned || a.is_hq ? 0 : 1;
+      const bPin = (b as any).is_pinned || b.is_hq ? 0 : 1;
       if (aPin !== bPin) return aPin - bPin;
       return a.city.localeCompare(b.city, "en", { sensitivity: "base" });
     });
@@ -344,7 +344,7 @@ const AdminCentersPage = () => {
     { key: "verified", label: "Verified", parse: parseBool, example: "true" },
     { key: "is_published", label: "Published", parse: parseBool, example: "true" },
     { key: "sort_order", label: "Sort Order", parse: (v) => Number(v), example: "10" },
-    { key: "slug", label: "Slug", example: "kota-rajeev-gandhi-nagar" },
+    { key: "slug", label: "Slug", example: "bhopal-mp-nagar" },
   ];
 
   return (
@@ -417,19 +417,19 @@ const AdminCentersPage = () => {
           <div className="grid gap-3 md:grid-cols-3">
             <input
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-              placeholder="Students mentored (e.g. 1L+)"
+              placeholder="Students mentored (centre's own verified figure)"
               value={(form.students_mentored as string) ?? ""}
               onChange={(e) => setForm({ ...form, students_mentored: e.target.value })}
             />
             <input
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm md:col-span-2"
-              placeholder="Students mentored note (e.g. Since 1991)"
+              placeholder="Students mentored note (e.g. Since 2014)"
               value={(form.students_mentored_note as string) ?? ""}
               onChange={(e) => setForm({ ...form, students_mentored_note: e.target.value })}
             />
             <input
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-              placeholder="Selections count (e.g. 2,500+)"
+              placeholder="Selections count (centre's own verified figure)"
               value={(form.selections_count as string) ?? ""}
               onChange={(e) => setForm({ ...form, selections_count: e.target.value })}
             />
@@ -444,7 +444,7 @@ const AdminCentersPage = () => {
             />
             <input
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-              placeholder="Selections note (e.g. JEE & NEET combined)"
+              placeholder="Selections note (e.g. CLAT & AILET combined)"
               value={(form.selections_note as string) ?? ""}
               onChange={(e) => setForm({ ...form, selections_note: e.target.value })}
             />

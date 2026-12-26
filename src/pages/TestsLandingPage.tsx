@@ -5,31 +5,32 @@ import { LuClipboardCheck as ClipboardCheck, LuTimer as Timer, LuChartColumn as 
 import { useAppStore } from "@/store/useAppStore";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 
+// Copy follows the brochure "Intelligent Test System" (KB §3.4 CLAT, §3.6 IPMAT/CUET, §3.7 CLAT PG).
 const features = [
   {
     icon: Timer,
     title: "Real Exam Simulation",
-    description: "Take tests in a distraction-free, full-screen environment that mirrors the JEE, NEET and Board exam interface — including timers, palette and section switching.",
+    description: "Take tests in a distraction-free, full-screen environment with the exam's sections, timer and question palette — the way CLAT, AILET, IPMAT and CUET papers are attempted.",
   },
   {
     icon: Brain,
-    title: "Adaptive Difficulty",
-    description: "Our engine learns from your accuracy and adjusts question difficulty so you're always challenged at the right level — not too easy, not too hard.",
+    title: "ClatifAI Score Analysis",
+    description: "ClatifAI, Vidhigya's AI-based score analyser, shows where you stand after every mock.",
   },
   {
     icon: BarChart3,
-    title: "Deep Analytics",
-    description: "After every test you get topic-level accuracy, time-spent breakdowns, weak chapters and a comparison with the topper's attempt.",
+    title: "Topic-wise Analysis",
+    description: "Pinpoint strengths and weaknesses topic by topic, and track them over time in the Mock Analysis Diary.",
   },
   {
     icon: Trophy,
-    title: "All-India Rank Predictor",
-    description: "See where you stand across thousands of aspirants with percentile, rank and band-wise comparison after every major mock.",
+    title: "Vidhigya India Open Mocks",
+    description: "Open mocks and CLAT Before CLAT give you a real-exam rehearsal before the actual paper.",
   },
   {
     icon: BookMarked,
-    title: "Solutions & Explanations",
-    description: "Every question comes with a detailed text + video solution explaining the concept, the trap, and the fastest way to solve it.",
+    title: "Mock Analysis Sessions",
+    description: "Mentors break down each question — concepts, strategies and common mistakes — so you can fix them fast.",
   },
   {
     icon: Zap,
@@ -39,18 +40,19 @@ const features = [
 ];
 
 const testTypes = [
-  { name: "Chapter Tests", desc: "Master one chapter at a time with focused 30-min tests." },
-  { name: "Subject Tests", desc: "Full-length subject quizzes after every module." },
-  { name: "Mini Mocks", desc: "1-hour quick mocks to keep you exam-fit." },
-  { name: "Full Mocks", desc: "Real-time, real-pattern, real-difficulty full-length tests." },
-  { name: "Previous Years", desc: "Solve PYQs from the last 20 years with detailed solutions." },
-  { name: "Custom Tests", desc: "Build your own test from chapters and difficulty levels." },
+  { name: "Topic Tests", desc: "Regular tests after each topic to lock in concepts." },
+  { name: "Sectional Tests", desc: "Section-wise tests — English, Current Affairs & GK, Legal and Logical Reasoning, Quant and more." },
+  { name: "Full-Length Mocks", desc: "Weekly full-length mock tests on the latest exam pattern." },
+  { name: "Daily Current Affairs Test", desc: "A quick daily check on the news you have covered." },
+  { name: "Weekly Quizzes", desc: "Super Saturday Weekly Quiz (CLAT) and GKuiz weekly current affairs quiz (IPMAT, CUET)." },
+  { name: "CLAT Before CLAT", desc: "A full rehearsal of exam day before the real CLAT." },
 ];
 
+// Counts as printed for Vidhigya's 2-year CLAT classroom programmes (KB §3.1, "Aspire" / "Vision+").
 const stats = [
-  { value: "10,000+", label: "Practice Questions" },
-  { value: "500+", label: "Mock Tests" },
-  { value: "50+", label: "Previous Year Papers" },
+  { value: "150+", label: "Mock Tests · 2-yr CLAT" },
+  { value: "275+", label: "Topic Tests · 2-yr CLAT" },
+  { value: "100+", label: "Sectional Tests · 2-yr CLAT" },
   { value: "24/7", label: "Anytime Access" },
 ];
 
@@ -61,7 +63,7 @@ const TestsLandingPage = () => {
     <div className="bg-background">
       <Seo
         title="Online Tests & Mock Tests | Vidhigya"
-        description="Practice JEE and NEET mock tests, chapter tests and full-syllabus tests with Vidhigya. Instant results, rank analysis and performance tracking."
+        description="Practise CLAT, AILET, CLAT PG, IPMAT and CUET mock tests, sectional tests and topic tests with Vidhigya — with ClatifAI score analysis and mock analysis sessions."
         path="/tests"
       />
       {/* Hero */}
@@ -80,7 +82,7 @@ const TestsLandingPage = () => {
             Tests built to make you <span className="gradient-text">exam-ready</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-white/80 md:text-lg">
-            From chapter quizzes to full-length JEE & NEET mocks — practice with the most advanced testing engine in Indian edtech, designed by IIT & AIIMS toppers.
+            From topic tests to full-length CLAT, AILET, IPMAT and CUET mocks — Vidhigya's Intelligent Test System, with ClatifAI score analysis and mentor-led mock analysis.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -114,7 +116,7 @@ const TestsLandingPage = () => {
         <div className="container mx-auto px-4">
           <div className="text-center animate-fade-in-up">
             <h2 className="font-display text-3xl font-black text-foreground md:text-4xl">Everything in one place</h2>
-            <p className="mt-3 text-muted-foreground">Six pillars that make our test engine the most loved by toppers</p>
+            <p className="mt-3 text-muted-foreground">Six pillars of Vidhigya's Intelligent Test System</p>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3 stagger-children">
             {features.map((f) => (
@@ -162,10 +164,10 @@ const TestsLandingPage = () => {
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-4">
             {[
-              { icon: Target, step: "01", title: "Pick your test", desc: "Select chapter, subject or full mock that fits your goal." },
+              { icon: Target, step: "01", title: "Pick your test", desc: "Select a topic test, sectional test or full mock that fits your goal." },
               { icon: Timer, step: "02", title: "Take in real-time", desc: "Full-screen, distraction-free with auto-save every few seconds." },
-              { icon: CheckCircle2, step: "03", title: "Submit & analyse", desc: "Instant scores, percentile, and detailed solutions." },
-              { icon: TrendingUp, step: "04", title: "Improve weak areas", desc: "Get personalised practice recommendations based on accuracy." },
+              { icon: CheckCircle2, step: "03", title: "Submit & analyse", desc: "Instant scores and a section-wise breakdown of your attempt." },
+              { icon: TrendingUp, step: "04", title: "Improve weak areas", desc: "Review your mistakes in mock analysis and with your Saanidhya mentor." },
             ].map((s) => (
               <div key={s.step} className="relative rounded-2xl border border-border bg-card p-6">
                 <span className="absolute -top-3 left-6 rounded-pill bg-gradient-to-r from-primary to-accent px-3 py-0.5 text-[10px] font-black text-white">
@@ -188,7 +190,7 @@ const TestsLandingPage = () => {
           <Sparkles className="mx-auto h-8 w-8 text-accent mb-4 animate-pulse" />
           <h2 className="font-display text-3xl font-black text-white md:text-5xl">Ready to test your prep?</h2>
           <p className="mt-4 text-lg text-white/90 max-w-lg mx-auto">
-            Join 50,000+ students already practising with Vidhigya's smart test engine.
+            Practise with the same mocks and topic tests Vidhigya's classroom students take.
           </p>
           <Link
             to={user ? "/my-tests" : "/signup"}

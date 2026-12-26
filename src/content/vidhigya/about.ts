@@ -10,6 +10,8 @@ export const instituteFacts = {
   founded: 2014, // VID p2, p4, p5
   inauguratedBy: "Prof. (Dr.) R. Venkata Rao, then Vice-Chancellor, NLSIU Bengaluru", // VID p4
   headOffice: "1st, 2nd & 4th Floor, Tulsi Tower, Geeta Bhawan Sq., A.B. Road, Indore (M.P.)", // IPM p12, CUET p6, PG p8
+  // Bhopal is the corporate office (confirmed by Vidhigya 2026-12-23); address IPM p12, CUET p6.
+  corporateOffice: "Plot No. 142, Zone 2, MP Nagar, Behind SBI Bank, Bhopal (M.P.)",
   email: "info@vidhigya.in", // IPM p12, CUET p6, PG p8
   phone: "9039799000", // IPM p12, CUET p6, PG p8
   phoneDisplay: "+91 90397 99000",
@@ -24,10 +26,11 @@ export type Founder = {
   honorific: string;
   title: string;
   credentials: string;
+  experienceYears: number;
 };
 
-// VID p5; CUET p2; PG p3. Experience years differ between brochures
-// (conflict #1 in the knowledge base), so they are deliberately left out.
+// VID p5; CUET p2; PG p3. Experience years confirmed by Vidhigya on 2026-12-23
+// (resolves knowledge-base conflict #1; the brochures printed older figures).
 export const founders: Founder[] = [
   {
     slug: "baahul-shastri",
@@ -35,6 +38,7 @@ export const founders: Founder[] = [
     honorific: "Sir",
     title: "Founder & Director",
     credentials: "B.A. LL.B, LL.M (Intellectual Property Laws), NLIU Bhopal · UGC NET qualified",
+    experienceYears: 16,
   },
   {
     slug: "kritii-shastri",
@@ -42,6 +46,7 @@ export const founders: Founder[] = [
     honorific: "Ma'am",
     title: "Co-Founder",
     credentials: "B.A. LL.B, LL.M (Environmental Laws), HNLU Raipur · UGC NET qualified",
+    experienceYears: 13,
   },
   {
     slug: "samip-mohan",
@@ -49,6 +54,7 @@ export const founders: Founder[] = [
     honorific: "Sir",
     title: "Co-Founder",
     credentials: "B.A. LL.B, LL.M (Constitutional Laws), NLIU Bhopal",
+    experienceYears: 13,
   },
 ];
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
-import { LuBookOpen as BookOpen, LuChevronRight as ChevronRight, LuFileText as FileText, LuCirclePlay as PlayCircle, LuClipboardCheck as ClipboardCheck, LuArrowLeft as ArrowLeft, LuLoaderCircle as Loader2, LuDownload as Download, LuAtom as Atom, LuFlaskConical as FlaskConical, LuSigma as Sigma, LuLeaf as Leaf, LuGraduationCap as GraduationCap, LuCircleCheck as CheckCircle2, LuClock as Clock, LuLayers as Layers, LuSparkles as Sparkles } from "react-icons/lu";
+import { LuBookOpen as BookOpen, LuChevronRight as ChevronRight, LuFileText as FileText, LuCirclePlay as PlayCircle, LuClipboardCheck as ClipboardCheck, LuArrowLeft as ArrowLeft, LuLoaderCircle as Loader2, LuDownload as Download, LuLanguages as Languages, LuNewspaper as Newspaper, LuSigma as Sigma, LuBrain as Brain, LuScale as Scale, LuGraduationCap as GraduationCap, LuCircleCheck as CheckCircle2, LuClock as Clock, LuLayers as Layers, LuSparkles as Sparkles } from "react-icons/lu";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -13,6 +13,8 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { SUBJECTS, subjectsForStream } from "@/lib/constants";
+import { streamForExam } from "@/lib/examStream";
 
 type Course = { id: string; slug: string; name: string; subject: string; target_exam: string | null };
 type Chapter = { id: string; title: string; position: number; subject: string | null };
@@ -28,40 +30,31 @@ type Profile = { full_name: string | null; avatar_url: string | null };
 type Tab = "videos" | "pdfs" | "quizzes";
 const PAGE_SIZE = 6;
 
+/** Subject tabs for a course: the stream's sections from the shared taxonomy, else the course's own subject. */
 const subjectsForExam = (exam: string | null | undefined, fallback: string): string[] => {
-  const e = (exam ?? "").toLowerCase();
-  if (e.includes("neet")) return ["Physics", "Chemistry", "Biology"];
-  if (e.includes("jee")) return ["Physics", "Chemistry", "Mathematics"];
-  if (e.includes("foundation")) return ["Physics", "Chemistry", "Mathematics", "Biology"];
+  const stream = streamForExam(exam);
+  if (stream) return [...subjectsForStream(stream)];
   return [fallback || "General"];
 };
 
+/** A chapter's subject: its stored subject, else a canonical subject named in its title. */
 const chapterSubjectFor = (chapter: Chapter): string | null => {
   if (chapter.subject) return chapter.subject;
   const t = chapter.title.toLowerCase();
-  if (/(physics|kinematic|motion|force|energy|wave|optic|electric|magnet|thermo)/i.test(t)) return "Physics";
-  if (/(chem|atom|periodic|bond|reaction|organic|acid|base|mole|hydrocarb)/i.test(t)) return "Chemistry";
-  if (/(math|algebra|calculus|trig|geometry|integ|differ|matrix|probability|vector)/i.test(t)) return "Mathematics";
-  if (/(bio|cell|plant|animal|human|gene|ecology|organism)/i.test(t)) return "Biology";
-  return null;
+  return SUBJECTS.find((s) => t.includes(s.toLowerCase())) ?? null;
 };
 
-const SUBJECT_THEME: Record<
-  string,
-  { icon: typeof Atom; token: string; label: string }
-> = {
-  physics: { icon: Atom, token: "subject-physics", label: "Physics" },
-  chemistry: { icon: FlaskConical, token: "subject-chemistry", label: "Chemistry" },
-  mathematics: { icon: Sigma, token: "subject-math", label: "Mathematics" },
-  maths: { icon: Sigma, token: "subject-math", label: "Mathematics" },
-  math: { icon: Sigma, token: "subject-math", label: "Mathematics" },
-  biology: { icon: Leaf, token: "subject-bio", label: "Biology" },
-  bio: { icon: Leaf, token: "subject-bio", label: "Biology" },
-};
-
+// Icon + colour per subject family. The CSS colour tokens (`--subject-*` in index.css) are reused as a
+// 4-colour palette; their names are legacy.
 const themeFor = (subject?: string | null) => {
-  const key = (subject ?? "").toLowerCase().trim();
-  return SUBJECT_THEME[key] ?? { icon: GraduationCap, token: "primary", label: subject || "Course" };
+  const key = (subject ?? "").toLowerCase();
+  const label = subject || "Course";
+  if (/english|verbal|language/.test(key)) return { icon: Languages, token: "subject-physics", label };
+  if (/current affairs|gk|general knowledge|awareness/.test(key)) return { icon: Newspaper, token: "subject-chemistry", label };
+  if (/quant|math|data/.test(key)) return { icon: Sigma, token: "subject-math", label };
+  if (/logical|reasoning|general test/.test(key) && !/legal/.test(key)) return { icon: Brain, token: "subject-math", label };
+  if (/law|legal|tort|jurisprudence|contract|constitution/.test(key)) return { icon: Scale, token: "subject-bio", label };
+  return { icon: GraduationCap, token: "primary", label };
 };
 
 const CourseStudyMaterialPage = () => {

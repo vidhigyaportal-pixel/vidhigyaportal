@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LuArrowRight as ArrowRight, LuBookOpen as BookOpen, LuUsers as Users, LuAward as Award, LuMapPin as MapPin, LuGraduationCap as GraduationCap, LuSparkles as Sparkles, LuTrophy as Trophy, LuQuote as Quote, LuPlay as Play, LuStar as Star, LuShieldCheck as ShieldCheck, LuTarget as Target, LuHeadphones as Headphones, LuAtom as Atom, LuStethoscope as Stethoscope, LuSprout as Sprout, LuCircleCheck as CheckCircle2, LuMicroscope as Microscope, LuClipboardCheck as ClipboardCheck, LuBrain as Brain, LuLightbulb as Lightbulb, LuFlaskConical as FlaskConical, LuCalculator as Calculator, LuPenTool as PenTool, LuChartColumn as BarChart3, LuBuilding2 as Building2 } from "react-icons/lu";
+import { LuArrowRight as ArrowRight, LuBookOpen as BookOpen, LuUsers as Users, LuAward as Award, LuMapPin as MapPin, LuGraduationCap as GraduationCap, LuSparkles as Sparkles, LuTrophy as Trophy, LuQuote as Quote, LuPlay as Play, LuStar as Star, LuShieldCheck as ShieldCheck, LuTarget as Target, LuHeadphones as Headphones, LuScale as Scale, LuGavel as Gavel, LuBriefcase as Briefcase, LuLandmark as Landmark, LuCircleCheck as CheckCircle2, LuClipboardCheck as ClipboardCheck, LuBrain as Brain, LuLightbulb as Lightbulb, LuPenTool as PenTool, LuChartColumn as BarChart3, LuBuilding2 as Building2 } from "react-icons/lu";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import { trackCtaClick } from "@/lib/metaPixel";
 import VidhigyaCard from "@/components/vidhigya/VidhigyaCard";
@@ -42,37 +42,39 @@ import indiaMap from "@/assets/india-map.webp";
 import appMockup from "@/assets/app-mockup.webp";
 import featureMentorship from "@/assets/feature-mentorship.webp";
 import featureTrackProgress from "@/assets/feature-track-progress.webp";
-import streamJee from "@/assets/stream-jee.webp";
-import streamNeet from "@/assets/stream-neet.webp";
-import streamPreFoundation from "@/assets/stream-prefoundation.webp";
-
+// Streams = Vidhigya's verticals (KB §0, §3). `to` uses the stream keys CoursesPage understands.
 const streams = [
   {
-    img: streamJee,
-    title: "JEE",
-    subtitle: "IIT-JEE Aspirants",
-    tagline: "Cracking JEE (Main) + Advanced with strategy, speed & strong fundamentals.",
-    Icon: Atom,
-    to: "/courses?exam=jee",
+    title: "CLAT & AILET",
+    subtitle: "Law (UG) · Class 11, 12 & after 12",
+    tagline: "Aspire, Vision+, Target, Vision and Rapid programmes for CLAT, AILET and other UG law entrances.",
+    Icon: Scale,
+    to: "/courses?exam=law-ug",
   },
   {
-    img: streamNeet,
-    title: "NEET",
-    subtitle: "Your Dream Doctor Starts Here",
-    tagline: "Biology-first preparation by NEET top-rankers' mentors with 360° revision.",
-    Icon: Stethoscope,
-    to: "/courses?exam=neet",
+    title: "CLAT PG",
+    subtitle: "Vidhigya AfterCollege · LL.M.",
+    tagline: "LLM Entrance Simplified — live & recorded sessions, mocks and 1:1 mentorship for CLAT PG and AILET PG.",
+    Icon: Gavel,
+    to: "/courses?exam=law-pg",
   },
   {
-    img: streamPreFoundation,
-    title: "Pre Foundation",
-    subtitle: "Class 6 – 10",
-    tagline: "Build the early edge for IIT/NEET with concept-deep foundation batches.",
-    Icon: Sprout,
-    to: "/courses?exam=foundation",
+    title: "IPMAT",
+    subtitle: "From School to IIM",
+    tagline: "IPMAT Indore & Rohtak, JIPMAT, NPAT, SET and other integrated BBA/BMS-MBA entrances.",
+    Icon: Briefcase,
+    to: "/courses?exam=management",
+  },
+  {
+    title: "CUET",
+    subtitle: "From School to Central University",
+    tagline: "Language, domain and General Test preparation with daily current affairs, mocks and mentorship.",
+    Icon: Landmark,
+    to: "/courses?exam=cuet",
   },
 ];
 
+// Figures are Vidhigya's own brochure claims (KB §1, §5).
 const achievements = [
   { value: "Since 2014", label: "Training law aspirants", icon: Award },
   { value: "8", label: "Centres", icon: Building2 },
@@ -80,57 +82,45 @@ const achievements = [
   { value: "Indore", label: "Where it all began", icon: ShieldCheck },
 ];
 
-const pillars = [
-  { icon: Users, title: "Master Mentors", desc: "Faculty with high experience of competitive-exam mentoring." },
-  {
-    icon: BookOpen,
-    title: "Legendary Material",
-    desc: "Refined every year for the latest CLAT, IPMAT and CUET patterns.",
-  },
-  { icon: Target, title: "Personal Mentor", desc: "One-to-one mentor for every student — no one studies alone." },
-  { icon: Headphones, title: "24×7 Support", desc: "Doubt solving, test analysis, and round-the-clock guidance." },
-  { icon: Microscope, title: "Concept Labs", desc: "Live demos and visualisations that make physics & chem stick." },
-  {
-    icon: ClipboardCheck,
-    title: "Track & Improve",
-    desc: "Granular analytics on every test, every chapter, every week.",
-  },
-];
-
+// KB §3.3, §3.4, §3.5.
 const expertise = [
   {
     Icon: Brain,
-    title: "Faculty Depth",
-    desc: "IIT & AIIMS alumni faculty trained on the Vidhigya pedagogy — concepts first, application always.",
-    bullets: ["IIT alumni mentors", "PhD subject heads", "Trained in JEE/NEET pattern shifts"],
+    title: "Teachers Who've Been There",
+    desc: "NLU alumni and exam veterans. Vidhigya was founded in 2014 by Baahul Shastri, Kritii Shastri and Samip Mohan.",
+    bullets: [
+      "Saanidhya — 1-on-1 mentorship by NLU alumni",
+      "Vidhigyans Train Vidhigyans — strategy sessions by previous rank-holders",
+      "Direct Access — individual doubt-clearing cells",
+    ],
   },
   {
     Icon: PenTool,
-    title: "Vidhigya Curriculum",
-    desc: "LAWgical Series concept & practice modules — refined every year for new exam patterns.",
-    bullets: ["DPPs & sheets", "Sectional + full tests", "Detailed solution videos"],
+    title: "Vidhigya Study Material",
+    desc: "LAWgical Series concept & practice modules, plus the ExpLAWre and CLAT CAM monthly current-affairs magazines.",
+    bullets: ["35 LAWgical Series modules", "Weekly Round Up current-affairs handouts", "Mock Analysis Diary"],
   },
   {
     Icon: BarChart3,
-    title: "Smart Test Engine",
-    desc: "Adaptive practice, AI-graded reports and chapter-wise weakness maps to guide your next study hour.",
-    bullets: ["Auto-saved attempts", "Subject breakdowns", "Personalised plan"],
+    title: "Intelligent Test System",
+    desc: "Weekly full-length mocks, topic and sectional tests, and ClatifAI — an AI-based score analyser — to show where you stand.",
+    bullets: ["Vidhigya India Open Mocks", "Super Saturday Weekly Quiz", "CLAT Before CLAT"],
   },
 ];
 
 const getClpFeatures = (centreCount: number) => [
-  `Classroom sessions at ${centreCount}+ Vidhigya centers`,
-  "Direct interaction with master mentors",
-  "Daily doubt sessions & weekly tests",
-  "Peer learning with India's top scholars",
-  "Mentor pod for every student",
+  `Classroom sessions at ${centreCount}+ Vidhigya centres`,
+  "Teachers who are NLU alumni & exam veterans",
+  "Doubt-clearing cells and weekly full-length mocks",
+  "Focused Zone — 12-hour library access for deep work",
+  "Parents Connect — biometric attendance, score updates & PTMs",
 ];
 const dlpFeatures = [
-  "Vidhigya's legendary printed study material",
-  "Sectional & full-syllabus tests",
-  "Detailed solution PDFs & videos",
-  "Self-paced, exam-aligned schedule",
-  "Online mentor check-ins every week",
+  "LAWgical Series modules & e-books",
+  "Topic, sectional & full-length mock tests",
+  "Mock analysis sessions",
+  "Vidhigya App & Portal to attend sessions",
+  "Exclusive Telegram groups for doubt-clearing",
 ];
 
 const isCentreStat = (label: string) => /centre|center/i.test(label);
@@ -155,8 +145,8 @@ const LandingPage = () => {
   return (
     <div className="bg-background">
       <Seo
-        title="Vidhigya | Courses and Practice Tests"
-        description="Explore courses, practice tests and learning resources on Vidhigya."
+        title="Vidhigya | CLAT, AILET, CLAT PG, IPMAT & CUET Coaching"
+        description="Vidhigya prepares students for CLAT, AILET, CLAT PG, IPMAT and CUET — classroom and online programmes since 2014, from Indore to centres across India."
         path="/"
         jsonLd={{
           "@context": "https://schema.org",
@@ -225,9 +215,9 @@ const LandingPage = () => {
           <DotTexture tone="blue" className="opacity-40" />
           <div className="relative container mx-auto px-4 py-6 md:py-8 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             {[
-              { Icon: Play, value: "Daily", label: "Live Interactive Sessions" },
-              { Icon: BookOpen, value: "10M+", label: "Tests, Papers & Notes" },
-              { Icon: Headphones, value: "24×7", label: "Learning Support" },
+              { Icon: BookOpen, value: "35", label: "LAWgical Series Modules" },
+              { Icon: ClipboardCheck, value: "150+", label: "Mock Tests (2-Year CLAT)" },
+              { Icon: Headphones, value: "1-on-1", label: "Saanidhya Mentorship" },
               { Icon: Building2, value: `${centreCount}+`, label: "Offline Centres" },
             ].map(({ Icon, value, label }) => (
               <div key={label} className="text-center">
@@ -280,9 +270,9 @@ const LandingPage = () => {
         <FloatingIcons
           defaultTone="blue"
           icons={[
-            { Icon: Atom, top: "10%", left: "3%", size: 36, delay: 0, tone: "blue" },
-            { Icon: FlaskConical, top: "80%", left: "8%", size: 32, delay: 1.4, tone: "orange" },
-            { Icon: Calculator, top: "15%", right: "5%", size: 32, delay: 0.7, tone: "blue" },
+            { Icon: Scale, top: "10%", left: "3%", size: 36, delay: 0, tone: "blue" },
+            { Icon: Gavel, top: "80%", left: "8%", size: 32, delay: 1.4, tone: "orange" },
+            { Icon: BookOpen, top: "15%", right: "5%", size: 32, delay: 0.7, tone: "blue" },
             { Icon: Trophy, top: "70%", right: "4%", size: 36, delay: 2, tone: "orange" },
           ]}
         />
@@ -293,12 +283,12 @@ const LandingPage = () => {
               Pick the <span className="text-vidhigya-orange">Path to Your Dream</span>
             </h2>
             <p className="mt-2 text-sm md:text-base text-vidhigya-mist">
-              JEE, NEET or Pre Foundation — every stream is engineered for serious scholars and supported by mentors
-              who've coached the country's top ranks.
+              CLAT & AILET, CLAT PG, IPMAT or CUET — every programme is backed by teachers who've been there:
+              NLU alumni and exam veterans.
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 stagger-children">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6 stagger-children">
             {streams.map((s) => (
               <Link
                 key={s.title}
@@ -307,11 +297,10 @@ const LandingPage = () => {
                 className="group relative block rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl hover-lift transition-all ring-1 ring-border bg-vidhigya-purple"
               >
                 <div className="relative aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5]">
-                  <img
-                    src={s.img}
-                    alt={`${s.title} — ${s.subtitle}`}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    loading="lazy"
+                  <div className="absolute inset-0 grid-texture opacity-40" />
+                  <s.Icon
+                    aria-hidden="true"
+                    className="absolute right-4 top-12 h-28 w-28 text-white/10 transition-transform duration-500 group-hover:scale-[1.08]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-vidhigya-purple/95 via-vidhigya-purple/40 to-transparent" />
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 text-vidhigya-purple px-3 py-1.5 text-[11px] font-bold shadow">
@@ -319,7 +308,7 @@ const LandingPage = () => {
                   </span>
                   <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white">
                     <div className="font-display text-2xl sm:text-3xl font-extrabold">{s.title}</div>
-                    <p className="mt-1.5 text-xs sm:text-sm text-white/85 line-clamp-2">{s.tagline}</p>
+                    <p className="mt-1.5 text-xs sm:text-sm text-white/85 line-clamp-3">{s.tagline}</p>
                     <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-vidhigya-orange">
                       Explore <ArrowRight className="h-3.5 w-3.5" />
                     </span>
@@ -344,8 +333,8 @@ const LandingPage = () => {
               The Three Pillars of a <span className="text-vidhigya-orange">Vidhigya Topper</span>
             </h2>
             <p className="mt-2 text-sm md:text-base text-vidhigya-mist">
-              Decades of teaching wisdom, modern test technology and a curriculum sharpened by every JEE & NEET pattern
-              shift — all working for one student: you.
+              Teachers who've been there, topper-trusted material and an intelligent test system — all working for
+              one student: you.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-4 md:gap-6 stagger-children">
@@ -381,25 +370,25 @@ const LandingPage = () => {
               Two Ways to Learn - the <span className="text-vidhigya-orange">Vidhigya Way</span>
             </h2>
             <p className="mt-3 text-sm md:text-base text-vidhigya-mist">
-              Whether you walk into a Vidhigya center or learn from home, the standards stay legendary.
+              Whether you walk into a Vidhigya centre or learn from home, you get the same material, mocks and mentors.
             </p>
           </div>
           <div className="mt-8 md:mt-10 grid md:grid-cols-2 gap-4 sm:gap-6">
             {[
               {
-                title: "Classroom Learning Program (CLP)",
+                title: "Classroom Program",
                 Icon: Users,
                 tone: "blue",
                 features: getClpFeatures(centreCount),
-                desc: `Live classroom sessions at ${centreCount}+ Vidhigya centers, daily doubt sessions and a peer environment built for toppers.`,
+                desc: `Classroom sessions at ${centreCount}+ Vidhigya centres. Vidhigya reports 950+ NLU selections from its Classroom Programme.`,
                 link: "/courses",
               },
               {
-                title: "Distance Learning Program (DLP)",
+                title: "Online Distance Learning Program",
                 Icon: BookOpen,
                 tone: "orange",
                 features: dlpFeatures,
-                desc: "Vidhigya's legendary study material, sectional & full tests and detailed solutions — at your own pace.",
+                desc: "Vidhigya's study material, tests and mock analysis from home. Vidhigya reports CLAT 2026 AIR 2 and AIR 8 from this programme.",
                 link: "/e-store",
               },
             ].map((p) => (
@@ -613,11 +602,11 @@ const LandingPage = () => {
               The Vidhigya App
             </h2>
             <p className="mt-3 text-sm md:text-base text-white/90 max-w-lg">
-              Expert faculty, live classes, instant doubt solving, and India's most-loved test series — all in your
+              Attend sessions, take mock tests and track your scores with the Vidhigya App & Portal — all in your
               pocket.
             </p>
             <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
-              {["Expert Faculty", "Live Classes", "Doubt Solving", "Test Series"].map((f) => (
+              {["Live Sessions", "Mock Tests", "Doubt Clearing", "Score Analysis"].map((f) => (
                 <span
                   key={f}
                   className="rounded-full bg-white/20 px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold"

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { LuBriefcase as Briefcase, LuGraduationCap as GraduationCap, LuUsers as Users, LuArrowRight as ArrowRight, LuCircleCheck as CheckCircle2 } from "react-icons/lu";
+import { LuBriefcase as Briefcase, LuGraduationCap as GraduationCap, LuArrowRight as ArrowRight, LuCircleCheck as CheckCircle2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import careerHero from "@/assets/career-hero.webp";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
+import { SUBJECTS } from "@/lib/constants";
 
 const applicationSchema = z.object({
   name: z.string().trim().min(2, "Name is required").max(100),
@@ -26,12 +27,12 @@ const applicationSchema = z.object({
 
 const positions = [
   { value: "academic-senior", label: "Academic — Senior Faculty (Experienced)" },
-  { value: "academic-neev", label: "Academic — NEEV (VI to X)" },
   { value: "non-academic", label: "Non-Academic Positions" },
   { value: "bftp", label: "BFTP — Vidhigya Faculty Training Program" },
 ];
 
-const subjects = ["Physics", "Chemistry (Organic)", "Chemistry (Inorganic)", "Chemistry (Physical)", "Mathematics", "Biology", "Other"];
+// Subjects taught across Vidhigya's streams (shared taxonomy).
+const subjects = [...SUBJECTS, "Other"];
 const nonAcademicDepartments = ["HR", "IT", "Accounts", "Marketing", "Operations", "Others"];
 
 type CentreOption = { id: string; city: string; area: string | null };
@@ -88,8 +89,7 @@ const CareerPage = () => {
   };
 
   const positionGroups = [
-    { icon: GraduationCap, title: "Academic Positions (Senior)", desc: "Experienced faculty for Physics, Chemistry, Mathematics, Biology." },
-    { icon: Users, title: "Academic Positions (NEEV VI–X)", desc: "Foundation faculty mentoring future JEE/NEET aspirants." },
+    { icon: GraduationCap, title: "Academic Positions (Senior)", desc: "Experienced faculty for law (CLAT, AILET, CLAT PG), management (IPMAT) and CUET — legal and logical reasoning, English, current affairs, quantitative aptitude and law subjects." },
     { icon: Briefcase, title: "Non-Academic Positions", desc: "Operations, admissions, HR, technology and student support roles." },
   ];
 
@@ -97,7 +97,7 @@ const CareerPage = () => {
     <div className="bg-background">
       <Seo
         title="Careers | Join Vidhigya"
-        description="Explore career opportunities at Vidhigya — teaching, academic and operations roles at India's most trusted IIT-JEE and NEET coaching institute."
+        description="Explore career opportunities at Vidhigya — teaching, mentoring and operations roles at Vidhigya, coaching law and management aspirants since 2014."
         path="/career"
       />
       {/* Hero */}
@@ -122,7 +122,7 @@ const CareerPage = () => {
             <VidhigyaBadge tone="orange" className="mb-2">BFTP</VidhigyaBadge>
             <h2 className="font-display text-2xl font-bold text-vidhigya-purple">Vidhigya Faculty Training Program</h2>
             <p className="text-sm text-vidhigya-mist mt-2">
-              A flagship program to identify, train and onboard the next generation of Vidhigya educators in Physics, Chemistry, Mathematics and Biology.
+              A flagship program to identify, train and onboard the next generation of Vidhigya educators for law, management and CUET preparation.
             </p>
             <p className="text-xs text-vidhigya-mist mt-2"><strong>Test date:</strong> To be announced</p>
           </VidhigyaCard>
@@ -136,7 +136,7 @@ const CareerPage = () => {
           <p className="text-vidhigya-mist text-center max-w-2xl mx-auto mb-8">
             We are passionate about education and the impact it has on individuals and communities. Join us in our mission to inspire, educate and empower the next generation.
           </p>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
             {positionGroups.map((p) => (
               <VidhigyaCard key={p.title}>
                 <p.icon className="h-8 w-8 text-vidhigya-orange mb-3" />
@@ -153,7 +153,7 @@ const CareerPage = () => {
         <div className="container mx-auto px-4 max-w-2xl">
           <div className="text-center mb-8">
             <h2 className="font-display text-3xl font-bold text-vidhigya-purple">Online Application Form</h2>
-            <p className="text-vidhigya-mist mt-2">Tell us about yourself — we'll get back within 5–7 working days.</p>
+            <p className="text-vidhigya-mist mt-2">Tell us about yourself — our team will get back to you.</p>
           </div>
 
           {done ? (

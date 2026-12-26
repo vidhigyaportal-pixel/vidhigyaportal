@@ -4,45 +4,50 @@ import associationHero from "@/assets/association-hero.webp";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
 
+// Institutions whose people have advised or visited Vidhigya, as printed in the brochures (KB §2.1, §2.3).
 const partners = [
-  { name: "IIT Delhi", type: "Institute" },
-  { name: "IIT Bombay", type: "Institute" },
-  { name: "IIT Kharagpur", type: "Institute" },
-  { name: "IIT Madras", type: "Institute" },
-  { name: "IIM Ahmedabad", type: "Institute" },
-  { name: "AIIMS New Delhi", type: "Institute" },
+  { name: "NLSIU Bengaluru", type: "Institute" },
+  { name: "NLIU Bhopal", type: "Institute" },
+  { name: "HNLU Raipur", type: "Institute" },
+  { name: "IIM Indore", type: "Institute" },
+  { name: "Jindal Global Law School", type: "Institute" },
+  { name: "Shardul Amarchand Mangaldas", type: "Law firm" },
+  { name: "Scriboard", type: "Law firm" },
 ];
 
 const partnerTypes = [
   {
     icon: GraduationCap,
-    title: "Academic Institutes",
-    description: "Collaborations with premier institutes (IITs, IIMs, AIIMS) to design rigorous curriculum and mentorship programs.",
+    title: "Universities & Institutes",
+    description:
+      "Professors from NLSIU Bengaluru, NLIU Bhopal, HNLU Raipur, IIM Indore and Jindal Global Law School have visited Vidhigya and met its students. Vidhigya was inaugurated in 2014 by Prof. (Dr.) R. Venkata Rao, then Vice-Chancellor of NLSIU Bengaluru.",
   },
   {
     icon: Building2,
-    title: "Schools & Coaching Centers",
-    description: "We partner with K-12 schools and coaching centers across India to bring Vidhigya programs to their students.",
+    title: "Schools",
+    description:
+      "In 2015 Vidhigya introduced Debattle — parliamentary debates in schools. Schools can partner with us for debates and career sessions on law and management.",
   },
   {
     icon: Globe2,
-    title: "Global EdTech Partners",
-    description: "Strategic alliances with global education platforms to widen content depth and international exposure.",
+    title: "Legal Professionals",
+    description:
+      "The Vidhigya Law Summit brings guest masterclasses by industry legal experts. Esteemed visitors to Vidhigya include partners from Shardul Amarchand Mangaldas and Scriboard.",
   },
   {
     icon: Handshake,
-    title: "Corporate & CSR",
-    description: "Working with corporates and CSR initiatives to fund scholarships and reach underprivileged students.",
+    title: "Advisory Board",
+    description:
+      "Shri V.K. Maheshwari (Former Registrar General, Uttarakhand High Court) and Dr. S.G. Sreejith (Professor & Executive Dean, Jindal Global Law School) are advisory board members of Vidhigya.",
   },
 ];
 
 const benefits = [
-  "Co-branded learning programs",
-  "Access to IITian / IIMian / AIIMS mentor network",
-  "Custom-built test series & question banks",
-  "Live class infrastructure & analytics dashboards",
-  "Scholarship & admission support for partner students",
-  "Dedicated relationship manager",
+  "Debattle parliamentary debates for your students",
+  "Guest sessions and masterclasses at the Vidhigya Law Summit",
+  "Career guidance on law, management and CUET pathways",
+  "Vidhigya India Open Mocks for your students",
+  "Sessions led by Vidhigya's NLU-alumni faculty",
 ];
 
 const AssociationPage = () => {
@@ -50,7 +55,7 @@ const AssociationPage = () => {
     <div className="bg-background">
       <Seo
         title="Associations & Partnerships | Vidhigya"
-        description="Vidhigya' associations and partnerships with leading institutes and organisations across India."
+        description="Vidhigya's associations with law schools, IIM Indore, legal professionals and schools — advisors, Law Summit speakers and Debattle school debates."
         path="/association"
       />
       {/* Hero */}
@@ -68,7 +73,7 @@ const AssociationPage = () => {
             Our <span className="text-[hsl(var(--vidhigya-orange))]">Association</span>
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-white/85">
-            We collaborate with the best institutes, schools, and organizations to give every student access to top-tier mentors, content and opportunities.
+            Since 2014, Vidhigya has worked with law schools, legal professionals and schools to bring students closer to the world of law and management.
           </p>
         </div>
       </section>
@@ -77,7 +82,7 @@ const AssociationPage = () => {
       <section className="py-12 border-y border-border bg-card/50">
         <div className="container mx-auto px-4">
           <p className="text-center text-xs font-bold uppercase tracking-widest text-muted-foreground mb-6">
-            Mentors & Curriculum Designers from
+            Advisors &amp; esteemed visitors from
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             {partners.map((p) => (
@@ -100,7 +105,7 @@ const AssociationPage = () => {
               Who we associate with
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              From premier institutes to grassroots schools — we build long-term partnerships that put students first.
+              From national law universities to schools — partnerships that put students first.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
@@ -133,7 +138,7 @@ const AssociationPage = () => {
                 What partners get with Vidhigya
               </h2>
               <p className="text-muted-foreground mb-6">
-                We bring infrastructure, mentors and a proven program — partners bring students and reach. Together, we unleash potential.
+                We bring our faculty, mentors and programmes — partners bring students and reach.
               </p>
               <Link
                 to="/contact"
@@ -168,7 +173,7 @@ const AssociationPage = () => {
               Let's build the future of learning, together.
             </h2>
             <p className="text-primary-foreground/80 mb-8 max-w-xl mx-auto">
-              Schools, institutes, NGOs and corporates — write to us and we'll set up a partnership conversation within 48 hours.
+              Schools, institutes and organisations — write to us to start a partnership conversation.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link

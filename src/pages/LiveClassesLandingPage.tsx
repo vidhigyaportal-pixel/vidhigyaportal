@@ -5,12 +5,13 @@ import { LuVideo as Video, LuUsers as Users, LuMessageCircle as MessageCircle, L
 import { useAppStore } from "@/store/useAppStore";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 
+// Copy follows the brochures' live-class / mentorship features (KB §3.3, §3.6, §3.7). No class counts,
+// batch timings or attendance figures — the brochures don't print them.
 const features = [
   {
     icon: Video,
-    title: "HD Live Streaming",
-    description:
-      "Crystal-clear video and audio that works smoothly even on a 2G connection. Built for Indian network conditions.",
+    title: "Live & Interactive Classes",
+    description: "Learn live with Vidhigya faculty — concept sessions, practice sessions and revision, from anywhere.",
   },
   {
     icon: Hand,
@@ -20,56 +21,54 @@ const features = [
   },
   {
     icon: MessageCircle,
-    title: "Live Chat & Polls",
-    description:
-      "Chat with the educator and 1,000+ classmates. Take polls, react with emojis and stay engaged throughout.",
+    title: "Doubt Clearing Groups",
+    description: "Exclusive Telegram groups with mentors, plus regular doubt-clearing sessions after each topic.",
   },
   {
     icon: PlayCircle,
-    title: "Recordings within 2 Hours",
-    description:
-      "Missed a class? Every live session is recorded and uploaded within 2 hours — rewatch as many times as you want.",
+    title: "Recorded Lectures for Revision",
+    description: "Missed a class? Sessions are recorded so you can revise them as many times as you want.",
   },
   {
     icon: Bell,
-    title: "Smart Reminders",
-    description: "Get push, email and WhatsApp reminders 30 minutes before each class. Never miss a session again.",
+    title: "Class Reminders",
+    description: "Get reminders before each scheduled class so you never miss a session.",
   },
   {
     icon: Smartphone,
-    title: "Watch on Any Device",
-    description: "Phone, tablet, laptop — switch between devices seamlessly without losing your spot.",
+    title: "Vidhigya App & Portal",
+    description: "Attend sessions on the Vidhigya app and web portal — phone, tablet or laptop.",
   },
 ];
 
 const formats = [
   {
     icon: Users,
-    title: "Mega Live Classes",
+    title: "Live Classes",
     description:
-      "1,000+ students learning together with India's best educators. Conceptual lectures + live problem solving.",
+      "Concept deep-dives, practice sessions and daily & weekly current affairs, taught live by Vidhigya faculty.",
     color: "from-primary to-accent",
   },
   {
     icon: Mic,
-    title: "Live Doubt Sessions",
-    description: "Daily 1-hour sessions where educators clear your doubts on any topic, live with the whiteboard.",
+    title: "Mock Analysis Sessions",
+    description: "Mentors break down each mock question — concepts, strategies and common mistakes.",
     color: "from-secondary to-secondary",
   },
   {
     icon: Award,
-    title: "1-on-1 Mentor Meets",
+    title: "Saanidhya 1:1 Mentorship",
     description:
-      "Personal weekly meets with a senior mentor — strategy, motivation and a custom study plan tailored for you.",
+      "Personal mentorship by NLU alumni to analyse your strengths and weaknesses and plan your preparation.",
     color: "from-accent to-primary",
   },
 ];
 
 const stats = [
-  { value: "200+", label: "Live Classes per Month" },
-  { value: "50+", label: "Star Educators" },
-  { value: "98%", label: "Average Attendance" },
-  { value: "<2 hrs", label: "Recording Upload Time" },
+  { value: "Live", label: "Interactive Classes" },
+  { value: "1:1", label: "Saanidhya Mentorship" },
+  { value: "Recorded", label: "Lectures for Revision" },
+  { value: "Telegram", label: "Doubt Groups" },
 ];
 
 const LiveClassesLandingPage = () => {
@@ -79,7 +78,7 @@ const LiveClassesLandingPage = () => {
     <div className="bg-background">
       <Seo
         title="Live Classes | Vidhigya Online"
-        description="Attend live, interactive JEE and NEET classes with Vidhigya faculty from anywhere. Real-time doubt solving and structured schedules."
+        description="Attend live, interactive CLAT, AILET, CLAT PG, IPMAT and CUET classes with Vidhigya faculty from anywhere — with recorded lectures, doubt-clearing groups and 1:1 mentorship."
         path="/live-classes"
       />
       {/* Hero */}
@@ -103,14 +102,14 @@ const LiveClassesLandingPage = () => {
         />
         <div className="container relative z-10 mx-auto px-4 text-center animate-fade-in-up">
           <span className="inline-flex items-center gap-2 rounded-pill bg-white/10 px-4 py-1.5 text-xs font-bold text-white/90 backdrop-blur-sm">
-            <span className="h-2 w-2 rounded-full bg-destructive animate-pulse" /> Live every single day
+            <span className="h-2 w-2 rounded-full bg-destructive animate-pulse" /> Live &amp; interactive classes
           </span>
           <h1 className="mt-5 font-display text-4xl font-black leading-tight text-white md:text-6xl">
-            Learn live from <span className="gradient-text">India's best educators</span>
+            Learn live from <span className="gradient-text">Vidhigya's mentors</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-white/80 md:text-lg">
-            Sit in interactive live classes, ask doubts in real-time, and learn from IIT & AIIMS alumni — from anywhere
-            in India.
+            Sit in interactive live classes for CLAT, AILET, CLAT PG, IPMAT and CUET, ask doubts in real-time, and
+            learn from NLU alumni mentors — from anywhere in India.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -190,7 +189,7 @@ const LiveClassesLandingPage = () => {
         <div className="container mx-auto px-4">
           <div className="text-center animate-fade-in-up">
             <h2 className="font-display text-3xl font-black text-foreground md:text-4xl">How live classes work</h2>
-            <p className="mt-3 text-muted-foreground">Joining a class is as easy as opening WhatsApp</p>
+            <p className="mt-3 text-muted-foreground">Joining a class takes one tap</p>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-4">
             {[
@@ -204,19 +203,19 @@ const LiveClassesLandingPage = () => {
                 icon: Bell,
                 step: "02",
                 title: "Get notified",
-                desc: "Push, email & WhatsApp ping you 30 mins before each class.",
+                desc: "Get a reminder before each class starts.",
               },
               {
                 icon: Wifi,
                 step: "03",
                 title: "Join in one click",
-                desc: "Tap to enter — no app downloads, no install, instant access on any device.",
+                desc: "Tap to enter from the web portal or the Vidhigya app, on any device.",
               },
               {
                 icon: PlayCircle,
                 step: "04",
                 title: "Rewatch anytime",
-                desc: "Recording is available in your library within 2 hours of class end.",
+                desc: "Recorded lectures are available for revision.",
               },
             ].map((s) => (
               <div key={s.step} className="relative rounded-2xl border border-border bg-card p-6">
@@ -240,9 +239,9 @@ const LiveClassesLandingPage = () => {
               <Clock className="h-7 w-7 text-white" />
             </div>
             <div className="flex-1 text-center md:text-left">
-              <h3 className="font-display text-xl font-bold text-foreground">Classes run 7 days a week</h3>
+              <h3 className="font-display text-xl font-bold text-foreground">Find a batch that fits you</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Morning, afternoon, evening and late-night batches — pick the timing that works for you in IST or GST.
+                Batch timings vary by programme and centre — contact us for the current schedule.
               </p>
             </div>
             <Link

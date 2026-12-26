@@ -1,4 +1,4 @@
-import { listTemplates } from "../_shared/prpsms.ts";
+import { listTemplates } from "../_shared/saakshi-sms.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

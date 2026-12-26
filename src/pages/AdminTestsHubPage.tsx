@@ -70,14 +70,6 @@ const fetchHub = async (scopeCentreId: string | null) => {
   };
 };
 
-const subjectColors: Record<string, string> = {
-  Physics: "hsl(24,95%,53%)",
-  Chemistry: "hsl(199,89%,48%)",
-  Mathematics: "hsl(142,71%,45%)",
-  Maths: "hsl(142,71%,45%)",
-  Biology: "hsl(280,70%,55%)",
-};
-
 const AdminTestsHubPage = () => {
   const { isCenterAdmin } = useAuth();
   const { primaryCenterId, loading: centreLoading } = useCenterAdmin();

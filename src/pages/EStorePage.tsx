@@ -9,9 +9,12 @@ import { toast } from "sonner";
 import estoreHero from "@/assets/estore-hero.webp";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
+import { CLASS_LEVELS_WITH_ALL, STREAMS_WITH_ALL } from "@/lib/constants";
+import { matchesStream } from "@/lib/examStream";
 
-const examFilters = ["All", "JEE Advanced", "JEE (Main)", "NEET", "Foundation"];
-const classFilters = ["All", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "Class 11", "Class 12"];
+// Filters come from the shared taxonomy; stream matching lives in src/lib/examStream.ts.
+const examFilters = STREAMS_WITH_ALL;
+const classFilters = CLASS_LEVELS_WITH_ALL;
 
 const EStorePage = () => {
   const [tab, setTab] = useState<"books" | "packs">("books");
@@ -20,8 +23,10 @@ const EStorePage = () => {
   const [search, setSearch] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
 
-  const { books, loading: booksLoading } = useBooks({ exam, classLevel });
-  const { packs, loading: packsLoading } = useModulePacks({ exam, classLevel });
+  const { books: allBooks, loading: booksLoading } = useBooks({ exam: "All", classLevel });
+  const { packs: allPacks, loading: packsLoading } = useModulePacks({ exam: "All", classLevel });
+  const books = allBooks.filter((b) => matchesStream(b.target_exam, exam));
+  const packs = allPacks.filter((p) => matchesStream(p.target_exam, exam));
   const { cart, addToCart } = useAppStore();
 
   const filteredBooks = books.filter(
@@ -37,7 +42,7 @@ const EStorePage = () => {
     <div className="bg-background">
       <Seo
         title="E-Store | Books & Study Material | Vidhigya"
-        description="Shop Vidhigya study material, books and module packs for JEE and NEET preparation."
+        description="Shop Vidhigya study material, books and module packs for CLAT, AILET, CLAT PG, IPMAT and CUET preparation."
         path="/e-store"
       />
       <section className="relative overflow-hidden bg-[hsl(var(--navy))] py-16 text-white">
@@ -53,7 +58,7 @@ const EStorePage = () => {
               </div>
               <h1 className="mt-4 font-display text-4xl font-black md:text-5xl">Books & Module Packs</h1>
               <p className="mt-3 max-w-2xl text-white/80">
-                Printed books, workbooks and curated module bundles authored by Vidhigya faculty for JEE, NEET and Foundation.
+                Books and module bundles from Vidhigya — including the LAWgical Series concept & practice modules — for CLAT, AILET, CLAT PG, IPMAT and CUET.
               </p>
             </div>
             <button

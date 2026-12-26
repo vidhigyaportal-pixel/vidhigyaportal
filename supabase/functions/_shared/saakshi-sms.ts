@@ -1,11 +1,27 @@
-// PRPSMS shared module: template registry + sender + balance fetcher.
+// SMS shared module: template registry + sender + balance fetcher.
 // Server-side only. Never import this from client code.
+//
+// Provider: Saakshi Software bulk SMS (bulksms.saakshisoftware.com), Vidhigya's
+// own account. The edge functions that use it still carry the old "prpsms-" prefix
+// (prpsms-send-otp, prpsms-broadcast, ...): they are deployed endpoints called by the
+// web app and possibly the mobile app (mobile-prpsms-verify-otp), so renaming them is
+// a separate, coordinated change.
+//
+// Secrets (supabase secrets set ...):
+//   SAAKSHI_USER, SAAKSHI_PASSWORD  panel login; needed for the balance check
+//   SAAKSHI_API_KEY                 optional; used for sending instead of the password
+//   SAAKSHI_SENDER_ID               6-letter DLT-approved sender ID (required)
+//   SAAKSHI_ROUTE                   route id from the panel (required)
+//   SAAKSHI_CHANNEL                 "Trans" (default) or "Promo"
+//
+// The API only answers over plain HTTP (HTTPS does not respond, checked 2026-12-24),
+// so credentials travel unencrypted. Prefer SAAKSHI_API_KEY for sending: it can be
+// rotated without changing the panel password.
 
-const PRPSMS_BASE = "http://164.52.195.161/API";
-
-export const PRPSMS_SENDER_DEFAULT = "VBNSAL";
+const SAAKSHI_BASE = "http://bulksms.saakshisoftware.com/api/mt";
 
 export type TemplateName =
+  | "OTP"
   | "PaymentGateway_OTP"
   | "CodeRed"
   | "Payment Confirmation-1"
@@ -34,7 +50,15 @@ interface TemplateDef {
   description: string;
 }
 
+// DLT status (Saakshi panel, checked 2026-12-24): only "OTP" below is approved for a
+// transactional sender (VDHGYA). Every other template is old wording that still has
+// to be registered and approved on DLT; until then the provider blocks those messages.
 export const TEMPLATES: Record<TemplateName, TemplateDef> = {
+  "OTP": {
+    body: "Hello, {#var#} is your One Time Password(OTP) for {#var#} This OTP is valid till {#var#}. -Vidhigya",
+    vars: ["otp", "purpose", "valid_till"],
+    description: "OTP (DLT-approved, sender VDHGYA, DLT template id 1407167575463315311)",
+  },
   "PaymentGateway_OTP": {
     body: "Dear Applicant, {#var#} is your verification code for Online Application at Vidhigya. Team Vidhigya",
     vars: ["otp"],
@@ -177,67 +201,158 @@ export function toE164(phone: string): string {
   throw new Error(`Invalid Indian phone: ${phone}`);
 }
 
-export interface PrpsmsSendResult {
+export interface SmsSendResult {
   ok: boolean;
   msg_id?: string;
   raw: string;
   error?: string;
 }
 
-export async function prpsmsSend(opts: {
+// Builds a query string with %20 (not "+") for spaces; the provider is an
+// ASP.NET Web API endpoint and the docs show raw spaces in `text`.
+function qs(params: Record<string, string>): string {
+  return Object.entries(params)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join("&");
+}
+
+// The request URL carries the password / API key. Deno puts the URL in network
+// error messages, so strip every secret before the text is logged or stored.
+function redact(text: string): string {
+  let out = text;
+  for (const name of ["SAAKSHI_PASSWORD", "SAAKSHI_API_KEY", "SAAKSHI_USER"]) {
+    const v = Deno.env.get(name);
+    if (v) {
+      out = out.split(v).join("***").split(encodeURIComponent(v)).join("***");
+    }
+  }
+  return out.replace(/(password|apikey|user)=[^&\s)]*/gi, "$1=***");
+}
+
+// "yyyy-MM-dd HH:mm" (what our callers pass) -> provider format. The docs give
+// "2014/10/06 20:30:00 PM" (24-hour clock plus an AM/PM suffix), so copy that.
+// UNVERIFIED against a live scheduled send.
+export function toSaakshiSchedule(schtm: string): string {
+  const m = schtm.trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (!m) throw new Error(`Invalid schedule time "${schtm}", expected yyyy-MM-dd HH:mm`);
+  const [, y, mo, d, h, mi, s] = m;
+  const suffix = Number(h) >= 12 ? "PM" : "AM";
+  return `${y}/${mo}/${d} ${h}:${mi}:${s ?? "00"} ${suffix}`;
+}
+
+interface SaakshiSendResponse {
+  ErrorCode?: string;
+  ErrorMessage?: string;
+  JobId?: string | null;
+  MessageData?: { Number?: string; MessageId?: string }[] | null;
+}
+
+// Parses a SendSMS response. Success is ErrorCode "000" (docs) or "0".
+export function parseSaakshiSend(raw: string): SmsSendResult {
+  let j: SaakshiSendResponse;
+  try {
+    j = JSON.parse(raw);
+  } catch {
+    return { ok: false, raw, error: raw || "Empty response from SMS provider" };
+  }
+  const code = String(j.ErrorCode ?? "").trim();
+  if (code === "000" || code === "0") {
+    // Stored as "<JobId>:<MessageId>". GetDelivery only accepts the numeric JobId.
+    const job = j.JobId ? String(j.JobId) : "";
+    const msg = j.MessageData?.[0]?.MessageId ?? "";
+    const id = job && msg ? `${job}:${msg}` : job || msg || undefined;
+    return { ok: true, msg_id: id, raw };
+  }
+  return { ok: false, raw, error: `${code || "?"}: ${j.ErrorMessage ?? "Unknown error"}` };
+}
+
+export async function sendSms(opts: {
   to: string; // 10-digit
   body: string;
   schtm?: string; // optional schedule "yyyy-MM-dd HH:mm"
-}): Promise<PrpsmsSendResult> {
-  const uname = Deno.env.get("PRPSMS_UNAME");
-  const pass = Deno.env.get("PRPSMS_PASS");
-  const send = Deno.env.get("PRPSMS_SENDER") || PRPSMS_SENDER_DEFAULT;
-  if (!uname || !pass) {
-    return { ok: false, raw: "", error: "PRPSMS credentials not configured" };
+}): Promise<SmsSendResult> {
+  const user = Deno.env.get("SAAKSHI_USER");
+  const password = Deno.env.get("SAAKSHI_PASSWORD");
+  const apiKey = Deno.env.get("SAAKSHI_API_KEY");
+  const senderid = Deno.env.get("SAAKSHI_SENDER_ID");
+  const route = Deno.env.get("SAAKSHI_ROUTE");
+  const channel = Deno.env.get("SAAKSHI_CHANNEL") || "Trans";
+  if (!apiKey && (!user || !password)) {
+    return { ok: false, raw: "", error: "SMS credentials not configured (SAAKSHI_API_KEY or SAAKSHI_USER + SAAKSHI_PASSWORD)" };
   }
-  const params = new URLSearchParams({
-    uname,
-    pass,
-    send,
-    dest: opts.to,
-    msg: opts.body,
+  if (!senderid || !route) {
+    return { ok: false, raw: "", error: "SMS sender not configured (SAAKSHI_SENDER_ID, SAAKSHI_ROUTE)" };
+  }
+  if (!/^\d{10}$/.test(opts.to)) {
+    return { ok: false, raw: "", error: `Invalid destination "${opts.to}", expected 10 digits` };
+  }
+
+  const params: Record<string, string> = apiKey ? { APIKey: apiKey } : { user: user!, password: password! };
+  Object.assign(params, {
+    senderid,
+    channel,
+    DCS: "0",
+    flashsms: "0",
+    number: `91${opts.to}`,
+    text: opts.body,
+    route,
   });
-  if (opts.schtm) params.set("schtm", opts.schtm);
-  const url = `${PRPSMS_BASE}/SendMsg.aspx?${params.toString()}`;
-  try {
-    const res = await fetch(url, { method: "GET" });
-    const raw = (await res.text()).trim();
-    // Success responses observed: bare 19-char msg id, OR "<dest>-<msgid>",
-    // OR multi-line "<dest>-<msgid>" per recipient. Errors begin with a numeric
-    // code + "|ERROR|" (e.g. "003|ERROR|...").
-    if (!/\|ERROR\|/i.test(raw) && /\d{10,}/.test(raw)) {
-      const firstId = raw.split(/\r?\n/)[0].split("-").pop() || raw;
-      return { ok: true, msg_id: firstId, raw };
+  if (opts.schtm) {
+    try {
+      params.schedtime = toSaakshiSchedule(opts.schtm);
+    } catch (e) {
+      return { ok: false, raw: "", error: (e as Error).message };
     }
-    return { ok: false, raw, error: raw || `HTTP ${res.status}` };
+  }
+
+  try {
+    const res = await fetch(`${SAAKSHI_BASE}/SendSMS?${qs(params)}`, { method: "GET" });
+    const raw = (await res.text()).trim();
+    if (!res.ok) return { ok: false, raw: redact(raw), error: `HTTP ${res.status}` };
+    const out = parseSaakshiSend(raw);
+    return { ...out, raw: redact(out.raw), error: out.error ? redact(out.error) : undefined };
   } catch (e) {
-    return { ok: false, raw: "", error: (e as Error).message };
+    return { ok: false, raw: "", error: redact((e as Error).message) };
   }
 }
 
-export async function prpsmsBalance(): Promise<{ ok: boolean; balance?: number; raw: string; error?: string }> {
-  const uname = Deno.env.get("PRPSMS_UNAME");
-  const pass = Deno.env.get("PRPSMS_PASS");
-  if (!uname || !pass) {
-    return { ok: false, raw: "", error: "PRPSMS credentials not configured" };
-  }
-  const params = new URLSearchParams({ uname, pass });
-  const url = `${PRPSMS_BASE}/BalAlert.aspx?${params.toString()}`;
+// Parses a GetBalance response, e.g. {"ErrorCode":"0","Balance":"Promo:9988|Trans:0"}.
+// Returns the balance of the channel we send on.
+export function parseSaakshiBalance(raw: string, channel: string): { ok: boolean; balance?: number; raw: string; error?: string } {
+  let j: { ErrorCode?: string; ErrorMessage?: string; Balance?: string };
   try {
-    const res = await fetch(url, { method: "GET" });
+    j = JSON.parse(raw);
+  } catch {
+    return { ok: false, raw, error: raw || "Empty response from SMS provider" };
+  }
+  const code = String(j.ErrorCode ?? "").trim();
+  if (code !== "0" && code !== "000") {
+    return { ok: false, raw, error: `${code || "?"}: ${j.ErrorMessage ?? "Unknown error"}` };
+  }
+  const parts = String(j.Balance ?? "").split("|");
+  const want = channel.toLowerCase();
+  const hit = parts.find((p) => p.split(":")[0].trim().toLowerCase() === want);
+  const num = (hit ?? (parts.length === 1 ? parts[0] : "")).split(":").pop();
+  const balance = num !== undefined ? parseFloat(num) : NaN;
+  if (Number.isNaN(balance)) return { ok: false, raw, error: `No ${channel} balance in "${j.Balance}"` };
+  return { ok: true, balance, raw };
+}
+
+export async function getSmsBalance(): Promise<{ ok: boolean; balance?: number; raw: string; error?: string }> {
+  const user = Deno.env.get("SAAKSHI_USER");
+  const password = Deno.env.get("SAAKSHI_PASSWORD");
+  const channel = Deno.env.get("SAAKSHI_CHANNEL") || "Trans";
+  if (!user || !password) {
+    return { ok: false, raw: "", error: "SMS credentials not configured (SAAKSHI_USER, SAAKSHI_PASSWORD)" };
+  }
+  try {
+    const res = await fetch(`${SAAKSHI_BASE}/GetBalance?${qs({ User: user, Password: password })}`, { method: "GET" });
     const raw = (await res.text()).trim();
-    const m = raw.match(/(-?\d+(\.\d+)?)/);
-    if (m) {
-      return { ok: true, balance: parseFloat(m[1]), raw };
-    }
-    return { ok: false, raw, error: raw || `HTTP ${res.status}` };
+    if (!res.ok) return { ok: false, raw: redact(raw), error: `HTTP ${res.status}` };
+    const out = parseSaakshiBalance(raw, channel);
+    return { ...out, raw: redact(out.raw) };
   } catch (e) {
-    return { ok: false, raw: "", error: (e as Error).message };
+    return { ok: false, raw: "", error: redact((e as Error).message) };
   }
 }
 

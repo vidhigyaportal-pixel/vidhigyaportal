@@ -2,32 +2,33 @@ import { Link } from "react-router-dom";
 import { LuBookOpen as BookOpen, LuSparkles as Sparkles, LuYoutube as Youtube, LuFileText as FileText, LuArrowRight as ArrowRight, LuBrain as Brain } from "react-icons/lu";
 import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 
+// Copy follows the portal's own features and Vidhigya's study material (KB §3.4, §3.7).
 const items = [
   {
     Icon: FileText,
-    title: "PYQs & Sample Papers",
-    desc: "20 years of JEE/NEET PYQs with detailed solutions — chapter-tagged for targeted practice.",
+    title: "Past Papers & Mocks",
+    desc: "Practise with previous-year papers plus full-length, sectional and topic tests — with detailed analysis.",
     to: "/resources/papers",
     tone: "bg-vidhigya-orange",
   },
   {
     Icon: Brain,
     title: "AI Doubt Solver",
-    desc: "Snap a question, get a step-by-step solution in seconds — trained on Vidhigya pedagogy.",
+    desc: "Ask a question and get a step-by-step explanation in seconds.",
     to: "/ai-doubts",
     tone: "bg-vidhigya-purple",
   },
   {
     Icon: Youtube,
-    title: "Free Masterclasses",
-    desc: "Weekly concept breakdowns by our IIT/AIIMS faculty — sharpen one chapter at a time.",
+    title: "Live Classes",
+    desc: "Live & interactive sessions with Vidhigya mentors, plus recorded sessions for revision.",
     to: "/live-classes",
     tone: "bg-vidhigya-orange",
   },
   {
     Icon: BookOpen,
-    title: "NCERT Mastery Vault",
-    desc: "Line-by-line NCERT decoded for NEET — concepts, MCQs and assertion-reason drills.",
+    title: "Books & Magazines",
+    desc: "LAWgical Series modules and the ExpLAWre and CLAT CAM monthly current-affairs magazines.",
     to: "/books",
     tone: "bg-vidhigya-purple",
   },
@@ -38,13 +39,13 @@ const ResourcesTeaser = () => (
     <div className="container mx-auto px-4">
       <div className="text-center max-w-2xl mx-auto mb-8 md:mb-10">
         <VidhigyaBadge tone="blue">
-          <Sparkles className="h-3 w-3 mr-1" /> Free Forever
+          <Sparkles className="h-3 w-3 mr-1" /> Study Resources
         </VidhigyaBadge>
         <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-vidhigya-ink">
           Start Studying the <span className="text-vidhigya-orange">Vidhigya Way</span> — Today
         </h2>
         <p className="mt-2 text-sm md:text-base text-vidhigya-mist">
-          Unlock the same resources used by 2L+ Vidhigya scholars across India.
+          Practice tests, live classes and study material on the Vidhigya App & Portal.
         </p>
       </div>
 

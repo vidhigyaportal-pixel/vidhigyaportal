@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { prpsmsBalance } from "../_shared/prpsms.ts";
+import { getSmsBalance } from "../_shared/saakshi-sms.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     if (!force && cache && Date.now() - cache.at < 5 * 60_000) {
       return new Response(JSON.stringify({ ...cache, cached: true }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    const r = await prpsmsBalance();
+    const r = await getSmsBalance();
     cache = { ...r, at: Date.now() };
     return new Response(JSON.stringify({ ...r, fetched_at: new Date().toISOString(), cached: false }), { status: r.ok ? 200 : 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {

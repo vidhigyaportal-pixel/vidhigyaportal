@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
-import { LuArrowLeft as ArrowLeft, LuMapPin as MapPin, LuPhone as Phone, LuBuilding2 as Building2, LuStar as Star, LuCalendarDays as CalendarDays, LuGraduationCap as GraduationCap, LuBookOpen as BookOpen, LuUsers as Users, LuMail as Mail, LuNavigation as Navigation, LuArrowRight as ArrowRight, LuShieldCheck as ShieldCheck, LuAward as Award, LuClock as Clock } from "react-icons/lu";
+import { LuArrowLeft as ArrowLeft, LuMapPin as MapPin, LuPhone as Phone, LuBuilding2 as Building2, LuStar as Star, LuCalendarDays as CalendarDays, LuGraduationCap as GraduationCap, LuBookOpen as BookOpen, LuUsers as Users, LuMail as Mail, LuNavigation as Navigation, LuArrowRight as ArrowRight, LuShieldCheck as ShieldCheck, LuAward as Award, LuClock as Clock, LuScale as Scale, LuGavel as Gavel, LuBriefcase as Briefcase } from "react-icons/lu";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import VidhigyaCard from "@/components/vidhigya/VidhigyaCard";
 import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
@@ -11,38 +11,47 @@ import CenterGalleryAndUpdates from "@/components/CenterGalleryAndUpdates";
 import CentreCarousel from "@/components/CentreCarousel";
 import Seo from "@/components/Seo";
 
-// `exam` matches CoursesPage.tsx's goalFilters values exactly, so each card
-// deep-links straight into the matching exam tab on that centre's course list.
+// `exam` is a CoursesPage.tsx goalFilters key, so each card deep-links straight into the matching
+// stream tab on that centre's course list (/courses/<centre>?exam=<key>).
+// Copy follows the brochure programme pages (KB §3.1 CLAT, §3.6 IPMAT/CUET, §3.7 CLAT PG).
 const PROGRAMS = [
   {
-    icon: GraduationCap,
-    title: "JEE (Main + Advanced)",
-    desc: "2-year & 1-year programs for engineering aspirants. Daily problem-solving, weekly tests, IIT-veteran faculty.",
-    tag: "Engineering",
-    exam: "IIT-JEE",
+    icon: Scale,
+    title: "CLAT & AILET",
+    desc: "2-year, 1-year and short-term classroom programmes for Class 11, Class 12 and after Class 12 — with LAWgical Series modules, mock tests and Saanidhya 1:1 mentorship.",
+    tag: "Law (UG)",
+    exam: "law-ug",
   },
   {
-    icon: GraduationCap,
-    title: "NEET (UG)",
-    desc: "Integrated NEET preparation with NCERT-anchored teaching, AIIMS-style MCQs and dedicated biology mentors.",
-    tag: "Medical",
-    exam: "NEET",
+    icon: Gavel,
+    title: "CLAT PG / LL.M.",
+    desc: "Vidhigya AfterCollege — live & recorded sessions, LL.M. study modules, weekly online & offline mocks, ClatifAI score analysis and regular 1:1 mentorship.",
+    tag: "Law (PG)",
+    exam: "law-pg",
+  },
+  {
+    icon: Briefcase,
+    title: "IPMAT & Integrated Management",
+    desc: "IPMAT Indore & Rohtak, JIPMAT, NPAT and SET — concept, practice and revision sessions, weekly full-length mocks and training for WAT & PI.",
+    tag: "Management",
+    exam: "management",
   },
   {
     icon: BookOpen,
-    title: "Foundation (Class 5–10)",
-    desc: "Build a strong base for IMO, IJSO, NSEJS & Boards. Conceptual depth + competitive aptitude.",
-    tag: "Foundation",
-    exam: "Pre Foundation",
+    title: "CUET (UG)",
+    desc: "Language, domain subject and General Test preparation with current affairs sessions, sectional and full-length mocks, and end-to-end counselling support.",
+    tag: "CUET",
+    exam: "cuet",
   },
 ];
 
+// Brochure support features (KB §3.3); shown when a centre has no facilities list of its own.
 const DEFAULT_FACILITIES = [
-  "AC classrooms",
-  "Doubt clinics",
-  "Library & reading hall",
-  "Mock test infrastructure",
-  "Mentor support",
+  "Focused Zone library",
+  "Doubt-clearing cells",
+  "Mock tests & mock analysis",
+  "Saanidhya 1:1 mentorship",
+  "Biometric attendance & score updates to parents",
   "Parent-teacher meets",
 ];
 
@@ -72,10 +81,10 @@ export default function CenterDetailPage() {
 
   const seoTitle = center.isHQ
     ? "Vidhigya Indore | CLAT, IPMAT & CUET Coaching"
-    : `Vidhigya ${displayName} | IIT-JEE & NEET Coaching`;
+    : `Vidhigya ${displayName} | CLAT, IPMAT & CUET Coaching`;
   const seoDescription = center.isHQ
     ? "Find admissions, demo classes and counselling information for the Indore head office."
-    : `Vidhigya ${displayName}, ${center.state} — IIT-JEE and NEET coaching with experienced faculty, structured study material and regular tests. Visit for admissions and demo classes.`;
+    : `Vidhigya ${displayName}, ${center.state} — coaching for CLAT, AILET, CLAT PG, IPMAT and CUET with study material, mock tests and mentorship. Visit for admissions and counselling.`;
 
   return (
     <div className="min-h-screen bg-background">
@@ -119,10 +128,15 @@ export default function CenterDetailPage() {
             </VidhigyaBadge>
             {center.isHQ && (
               <span className="inline-flex items-center gap-1 rounded-full bg-vidhigya-orange text-white px-3 py-1 text-xs font-bold shadow-lg">
-                <Star className="h-3 w-3" fill="currentColor" /> Headquarters
+                <Star className="h-3 w-3" fill="currentColor" /> Head Office
               </span>
             )}
-            {center.verified && !center.isHQ && (
+            {center.isCorporateOffice && !center.isHQ && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-vidhigya-orange text-white px-3 py-1 text-xs font-bold shadow-lg">
+                <Building2 className="h-3 w-3" /> Corporate Office
+              </span>
+            )}
+            {center.verified && !center.isHQ && !center.isCorporateOffice && (
               <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-vidhigya-purple">
                 <ShieldCheck className="h-3 w-3" /> Verified Centre
               </span>
@@ -190,12 +204,13 @@ export default function CenterDetailPage() {
           {/* Programs */}
           <div>
             <h2 className="font-display text-2xl font-bold text-vidhigya-ink mb-2">
-              Programs offered at {displayName}
+              Vidhigya programmes
             </h2>
             <p className="text-sm text-muted-foreground mb-5">
-              Choose the program that matches your goal. All include Vidhigya study material, tests and mentor support.
+              Choose the programme that matches your goal. Contact the {displayName} centre to confirm which programmes and
+              batches run here.
             </p>
-            <div className="grid md:grid-cols-3 gap-5">
+            <div className="grid md:grid-cols-2 gap-5">
               {PROGRAMS.map((p) => (
                 <VidhigyaCard key={p.title} className="relative">
                   <span className="absolute top-4 right-4 text-[10px] font-bold uppercase tracking-wider text-vidhigya-orange bg-vidhigya-orange-light/60 rounded-full px-2 py-0.5">
@@ -300,30 +315,35 @@ export default function CenterDetailPage() {
             </VidhigyaCard>
 
             <div className="space-y-4">
-              <VidhigyaCard>
-                <div className="flex items-center gap-3 mb-2">
-                  <Users className="h-5 w-5 text-vidhigya-purple" />
-                  <p className="font-semibold text-vidhigya-ink text-sm">Students mentored</p>
-                </div>
-                <p className="font-display text-2xl font-bold text-vidhigya-purple">
-                  {dbCenter?.students_mentored || (center.isHQ ? "1L+" : "10,000+")}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {dbCenter?.students_mentored_note || (center.isHQ ? "Since 1991" : "Across Vidhigya network")}
-                </p>
-              </VidhigyaCard>
+              {dbCenter?.students_mentored && (
+                <VidhigyaCard>
+                  <div className="flex items-center gap-3 mb-2">
+                    <Users className="h-5 w-5 text-vidhigya-purple" />
+                    <p className="font-semibold text-vidhigya-ink text-sm">Students mentored</p>
+                  </div>
+                  <p className="font-display text-2xl font-bold text-vidhigya-purple">{dbCenter.students_mentored}</p>
+                  {dbCenter.students_mentored_note && (
+                    <p className="text-xs text-muted-foreground mt-1">{dbCenter.students_mentored_note}</p>
+                  )}
+                </VidhigyaCard>
+              )}
               <VidhigyaCard>
                 <div className="flex items-center gap-3 mb-2">
                   <GraduationCap className="h-5 w-5 text-vidhigya-purple" />
                   <p className="font-semibold text-vidhigya-ink text-sm">
-                    Selections ({dbCenter?.selections_year || 2024})
+                    {dbCenter?.selections_count
+                      ? `Selections${dbCenter.selections_year ? ` (${dbCenter.selections_year})` : ""}`
+                      : "NLU selections"}
                   </p>
                 </div>
                 <p className="font-display text-2xl font-bold text-vidhigya-purple">
-                  {dbCenter?.selections_count || "2,500+"}
+                  {/* Fallback: network-wide brochure claim (KB §1, VID p17). */}
+                  {dbCenter?.selections_count || "950+"}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {dbCenter?.selections_note || "JEE & NEET combined"}
+                  {dbCenter?.selections_count
+                    ? dbCenter.selections_note
+                    : "Vidhigya reports 950+ NLU selections from its Classroom Programme, across all centres"}
                 </p>
               </VidhigyaCard>
               {center.established && (
@@ -369,7 +389,7 @@ export default function CenterDetailPage() {
             Ready to start at {displayName}?
           </h2>
           <p className="text-muted-foreground mb-6">
-            Book a free counselling session. Our team will walk you through batches, fees and scholarship options
+            Book a counselling session. Our team will walk you through batches, fees and scholarship options
             available at this centre.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">

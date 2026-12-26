@@ -20,6 +20,9 @@ import { trackCtaClick } from "@/lib/metaPixel";
 import { LuSparkles as Sparkles } from "react-icons/lu";
 import Seo, { SITE_URL } from "@/components/Seo";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
+import { SUBJECTS_BY_STREAM, type Stream } from "@/lib/constants";
+import { courseStream } from "@/lib/examStream";
+import { EXAM_PATTERNS } from "@/lib/examPattern";
 
 type EnrollmentInfo = {
   id: string;
@@ -56,12 +59,70 @@ const detectMode = (c: { name: string; description: string | null; badge: string
   return "Online";
 };
 
+// Same resolution as CoursesPage (src/lib/examStream.ts).
+const STREAM_SHORT_LABEL: Record<Stream, string> = {
+  "Law UG": "CLAT & AILET",
+  "Law PG": "CLAT PG",
+  Management: "IPMAT",
+  CUET: "CUET",
+  Judiciary: "Judiciary",
+};
+
+const detectStream = (c: { target_exam: string | null; name: string; description: string | null }): Stream | null =>
+  courseStream(c);
+
+/** Display category: the course's own exam label when it is a known exam, else its stream. */
 const detectCategory = (c: { target_exam: string | null; name: string; description: string | null }) => {
-  const h = `${c.target_exam ?? ""} ${c.name} ${c.description ?? ""}`.toLowerCase();
-  if (h.includes("neet")) return "NEET";
-  if (h.includes("foundation")) return "Pre Foundation";
-  if (h.includes("jee") || h.includes("iit")) return "IIT-JEE";
-  return c.target_exam || "JEE";
+  const exam = (c.target_exam ?? "").trim().toLowerCase();
+  const pattern = exam ? EXAM_PATTERNS.find((p) => p.code === exam || p.label.toLowerCase() === exam) : undefined;
+  if (pattern) return pattern.label;
+  const stream = detectStream(c);
+  return stream ? STREAM_SHORT_LABEL[stream] : "Vidhigya";
+};
+
+// Education level shown when the course row has none (KB §3.1 programme targets; PG = LL.M. entrances).
+const STREAM_EDUCATION_LEVEL: Record<Stream, string | null> = {
+  "Law UG": "Class 11th, 12th & after 12th",
+  "Law PG": "LL.M. aspirants",
+  Management: null, // the brochures give no class/eligibility for Vidhigya's IPMAT programmes (KB §7 #15)
+  CUET: "Class 12th",
+  Judiciary: null,
+};
+
+// "Why choose" fallback per stream — brochure features only (KB §3.3–3.7).
+const WHY_CHOOSE_DEFAULT = [
+  "Teachers who've been there — NLU alumni & exam veterans",
+  "Saanidhya — exclusive 1-on-1 mentorship by NLU alumni",
+  "Direct Access — individual doubt-clearing cells and exclusive Telegram groups",
+  "Weekly full-length mocks, topic & sectional tests, with mock analysis sessions",
+  "End-to-End Counsel — support from exam form-filling to final counselling",
+  "Parents Connect — biometric attendance, real-time score updates, regular PTMs",
+];
+const WHY_CHOOSE_BY_STREAM: Partial<Record<Stream, string[]>> = {
+  "Law PG": [
+    "Daily 1:1 mentorship, trained by NLU alumni mentors",
+    "Live & interactive classes, with recorded lectures for revision",
+    "Topic-wise practice tests and full-length mock tests",
+    "ClatifAI — AI-based score analysis",
+    "Comprehensive law & current affairs modules",
+    "Telegram doubt-clearing groups with mentors",
+  ],
+  Management: [
+    "Concept, practice and revision sessions, with doubt clearing after each topic",
+    "Test Taking Techniques and reading speed enhancement sessions",
+    "21 concept & practice modules and 5000+ practice class sheets",
+    "Weekly full-length, sectional and topic tests with mock analysis",
+    "Saanidhya personal mentorship and end-to-end counselling support",
+    "Training for Written Aptitude Test & Personal Interview rounds",
+  ],
+  CUET: [
+    "Concept, practice and revision sessions, with doubt clearing after each topic",
+    "Daily newspaper discussion and weekly current-affairs round-ups",
+    "19 concept & practice modules and 5000+ practice class sheets",
+    "Weekly full-length, sectional and topic tests with mock analysis",
+    "Saanidhya personal mentorship and end-to-end counselling support",
+    "Daily attendance & score updates to parents",
+  ],
 };
 
 const CourseDetailPage = () => {
@@ -122,7 +183,7 @@ const CourseDetailPage = () => {
   const flatLessons = useMemo(() => chapters.flatMap((c) => c.lessons), [chapters]);
   const totalLessons = flatLessons.length;
   const completedCount = flatLessons.filter((l) => completedSlugs.has(l.slug)).length;
-  const totalHours = course?.duration_hours || 120;
+  const totalHours = course?.duration_hours || 0;
   const progressPercent = enrollment?.progress_percent ?? 0;
 
   if (loading) {
@@ -146,7 +207,8 @@ const CourseDetailPage = () => {
 
   const mode = course.mode || detectMode(course);
   const category = detectCategory(course);
-  const subjects =
+  const stream = detectStream(course);
+  const subjects: readonly string[] =
     course.subjects_covered && course.subjects_covered.length > 0
       ? course.subjects_covered
       : course.subject
@@ -154,22 +216,21 @@ const CourseDetailPage = () => {
           .split(/[,/]/)
           .map((s) => s.trim())
           .filter(Boolean)
-        : ["Physics", "Chemistry", "Mathematics"];
+        : stream
+          ? SUBJECTS_BY_STREAM[stream]
+          : [];
 
-  const educationLevel =
-    course.education_level ||
-    (course.target_exam?.toLowerCase().includes("foundation") ? "Class 9th–10th" : "Class 11th–12th");
-
-  const durationLabel =
-    course.duration_label || `${totalHours >= 100 ? "Up to 12 Months" : `${totalHours} hrs`}`;
-  const languageLabel = course.language || "English / Hindi";
+  // No invented defaults: a tile without a DB value (or a brochure-backed stream default) is hidden.
+  const educationLevel = course.education_level || (stream ? STREAM_EDUCATION_LEVEL[stream] : null);
+  const durationLabel = course.duration_label || (totalHours > 0 ? `${totalHours} hrs` : null);
+  const languageLabel = course.language || null;
 
   const includes = [
     { icon: GraduationCap, label: "Education Level", value: educationLevel },
     { icon: Clock, label: "Duration", value: durationLabel },
     { icon: Video, label: "Mode", value: mode },
     { icon: BookOpen, label: "Language", value: languageLabel },
-  ];
+  ].filter((it): it is { icon: typeof GraduationCap; label: string; value: string } => !!it.value);
 
   const selectedServices = SERVICE_OPTIONS.filter((s) =>
     (course.included_services ?? []).includes(s.key),
@@ -180,14 +241,7 @@ const CourseDetailPage = () => {
   const whyChoose =
     courseAny.what_youll_learn && courseAny.what_youll_learn.length > 0
       ? courseAny.what_youll_learn
-      : [
-        "India's most trusted IIT-JEE coaching institute",
-        "Highly experienced faculty with a proven success record",
-        "Intensive classroom teaching with concept-based learning",
-        "Regular doubt-solving sessions and mentorship support",
-        "Weekly tests with performance analysis and ranking",
-        "Proven study material and structured curriculum",
-      ];
+      : (stream && WHY_CHOOSE_BY_STREAM[stream]) || WHY_CHOOSE_DEFAULT;
 
   const handleEnrollClick = () => {
     if (enrolled) {
@@ -198,7 +252,9 @@ const CourseDetailPage = () => {
     setEnrollOpen(true);
   };
 
-  const price = Number(course.resolved_price);
+  const price = Number(course.resolved_price) || 0;
+  // Fees come only from real course rows; with no price we show a "Contact us for fees" CTA.
+  const hasPrice = price > 0;
   const discount =
     course.resolved_original_price && course.resolved_original_price > price
       ? Math.round(((Number(course.resolved_original_price) - price) / Number(course.resolved_original_price)) * 100)
@@ -211,7 +267,7 @@ const CourseDetailPage = () => {
   const seoDescription = (
     course.short_description ||
     course.description ||
-    `${course.name} at Vidhigya — ${educationLevel} · ${mode} · ${durationLabel}. Structured curriculum, experienced faculty and regular tests.`
+    `${course.name} at Vidhigya — ${[educationLevel, mode, durationLabel].filter(Boolean).join(" · ")}. Study material, mock tests and 1:1 mentorship.`
   ).slice(0, 160);
 
   return (
@@ -228,7 +284,7 @@ const CourseDetailPage = () => {
           name: course.name,
           description: seoDescription,
           provider: { "@type": "EducationalOrganization", name: "Vidhigya", sameAs: SITE_URL },
-          ...(price ? { offers: { "@type": "Offer", price, priceCurrency: "INR", url: `${SITE_URL}/courses/${course.slug}` } } : {}),
+          ...(hasPrice ? { offers: { "@type": "Offer", price, priceCurrency: "INR", url: `${SITE_URL}/courses/${course.slug}` } } : {}),
         }}
       />
       {/* Breadcrumb */}
@@ -278,6 +334,7 @@ const CourseDetailPage = () => {
           </div>
 
           {/* Subjects Covered */}
+          {subjects.length > 0 && (
           <section>
             <h3 className="text-xs font-bold tracking-wider uppercase text-muted-foreground mb-3">Subjects Covered</h3>
             <div className="flex flex-wrap gap-2">
@@ -291,6 +348,7 @@ const CourseDetailPage = () => {
               ))}
             </div>
           </section>
+          )}
 
           {/* This Course Includes */}
           <section>
@@ -394,22 +452,30 @@ const CourseDetailPage = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
                   <DetailRow label="Course Name" value={course.name} />
-                  <DetailRow label="Eligibility" value="Class X Pass" />
+                  {educationLevel && <DetailRow label="For" value={educationLevel} />}
                   <DetailRow label="Mode" value={`${mode} Classroom Coaching`} />
-                  <DetailRow label="Location" value="Vidhigya, Indore" icon={MapPin} />
-                  <DetailRow label="Target Exam" value={`${category} — 2028`} />
+                  <DetailRow label="Centres" value="Indore, Delhi, Noida, Bhopal, Ranchi, Bilaspur, Gwalior, Prayagraj" icon={MapPin} />
+                  <DetailRow label="Target Exam" value={category} />
                   <DetailRow label="Admission Process" value="Direct / BOOST" icon={BadgeCheck} />
                 </div>
 
                 <div>
                   <p className="text-sm font-bold text-foreground mb-1.5">Fee Structure:</p>
-                  <p className="text-xs text-foreground">
-                    {course.price_label === "starting_from" ? "Starting Fee" : "Actual Fee"} (Incl. GST):{" "}
-                    <span className="font-bold text-primary">₹{price.toLocaleString("en-IN")}/-</span>{" "}
-                    {course.has_multiple_offerings && (
-                      <span className="text-muted-foreground">[Fees may vary from centre to centre]</span>
-                    )}
-                  </p>
+                  {hasPrice ? (
+                    <p className="text-xs text-foreground">
+                      {course.price_label === "starting_from" ? "Starting Fee" : "Actual Fee"} (Incl. GST):{" "}
+                      <span className="font-bold text-primary">₹{price.toLocaleString("en-IN")}/-</span>{" "}
+                      {course.has_multiple_offerings && (
+                        <span className="text-muted-foreground">[Fees may vary from centre to centre]</span>
+                      )}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-foreground">
+                      <Link to="/contact" className="font-bold text-primary hover:underline">
+                        Contact us for fees
+                      </Link>
+                    </p>
+                  )}
                 </div>
               </>
             )}
@@ -540,6 +606,8 @@ const CourseDetailPage = () => {
             </div>
 
             <div className="p-5 space-y-4">
+              {hasPrice ? (
+              <>
               {/* Price */}
               <div className="flex items-baseline gap-2 flex-wrap">
                 {course.price_label === "starting_from" && (
@@ -574,6 +642,15 @@ const CourseDetailPage = () => {
                   </div>
                 </div>
               </div>
+              </>
+              ) : (
+                <div>
+                  <p className="font-display text-lg font-black text-foreground">Fees on request</p>
+                  <Link to="/contact" className="text-xs font-semibold text-primary hover:underline">
+                    Contact us for fees & batch details
+                  </Link>
+                </div>
+              )}
 
               <button
                 id="cta-enroll-course-detail"
@@ -621,9 +698,9 @@ const CourseDetailPage = () => {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[10px] text-muted-foreground leading-none">Total Payable</p>
+            <p className="text-[10px] text-muted-foreground leading-none">{hasPrice ? "Total Payable" : "Fees"}</p>
             <p className="font-display text-lg font-black text-foreground leading-tight">
-              ₹{price.toLocaleString("en-IN")}
+              {hasPrice ? `₹${price.toLocaleString("en-IN")}` : "On request"}
             </p>
           </div>
           <button

@@ -1,6 +1,10 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { StudentReportData } from "@/lib/studentReport";
+import { SUBJECTS } from "@/lib/constants";
+
+// Subject columns/groups follow the Vidhigya taxonomy order (stream by stream); unknown subjects sort alphabetically after.
+const SUBJECT_DISPLAY_ORDER: readonly string[] = SUBJECTS;
 
 const ORANGE: [number, number, number] = [249, 115, 22];
 const NAVY: [number, number, number] = [30, 41, 59];
@@ -98,7 +102,7 @@ export function buildStudentReportPdf(data: StudentReportData): jsPDF {
     drawEmpty(doc, "No tests attempted yet.", margin, y, W);
     y += 30;
   } else {
-    const CHART_ORDER = ["Physics", "Chemistry", "Mathematics", "Maths", "Biology"];
+    const CHART_ORDER = SUBJECT_DISPLAY_ORDER;
     const chartSubjects = Array.from(new Set(attemptedChron.flatMap((t) => t.subjects.map((s) => s.subject))))
       .sort((a, b) => {
         const ia = CHART_ORDER.indexOf(a);
@@ -137,7 +141,7 @@ export function buildStudentReportPdf(data: StudentReportData): jsPDF {
     drawEmpty(doc, "No tests attempted yet.", margin, y, W);
     y += 30;
   } else {
-    const SUBJECT_ORDER = ["Physics", "Chemistry", "Mathematics", "Maths", "Biology"];
+    const SUBJECT_ORDER = SUBJECT_DISPLAY_ORDER;
     const subjectSet = new Set<string>();
     data.tests.list.forEach((t) => t.subjects.forEach((s) => subjectSet.add(s.subject)));
     const subjectCols = Array.from(subjectSet).sort((a, b) => {
