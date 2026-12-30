@@ -1,3 +1,4 @@
+import { LEGAL_NAME } from "@/lib/brand";
 import { SHOW_BOOST } from "@/lib/features";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useState } from "react";
@@ -309,7 +310,7 @@ const PublicLayout = () => {
           </div>
 
           <div className="mt-10 pt-6 border-t border-white/10 text-center text-xs text-white/60">
-            © {new Date().getFullYear()} Vidhigya. All Rights Reserved.
+            © {new Date().getFullYear()} Vidhigya. All Rights Reserved. Vidhigya is run by {LEGAL_NAME}.
           </div>
         </div>
       </footer>

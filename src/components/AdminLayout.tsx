@@ -1,4 +1,4 @@
-import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Suspense } from "react";
 import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 import Seo from "@/components/Seo";
@@ -115,7 +115,6 @@ const centreNav: NavGroup = {
     { label: "Test Support Queries", icon: LifeBuoy, path: "/admin/test-support" },
     { label: "Enquiries", icon: Inbox, path: "/admin/enquiries" },
     { label: "BOOST Registrations", icon: Award, path: "/admin/boost" },
-    { label: "Test Series Registrations", icon: ClipboardList, path: "/admin/test-series-registrations" },
     { label: "Centre Support", icon: LifeBuoy, path: "/admin/centre-support" },
     { label: "Gallery", icon: ImageIcon, path: "/admin/centre-gallery" },
     { label: "News & Updates", icon: Megaphone, path: "/admin/news-updates" },
@@ -310,6 +309,7 @@ PATH_TO_MODULE.set("/admin/site-pages/refund-policy", "site_pages");
 
 const AdminLayout = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { user, signOut, isSuperAdmin, isCenterAdmin } = useAuth();
   const { isSuper, can } = useAdminPermissions();
   const { primaryCenter, loading: loadingCentre, isHq } = useCenterAdmin();
@@ -365,6 +365,11 @@ const AdminLayout = () => {
     if (isSuper) return sitePagesNav;
     return can("site_pages", "view") ? sitePagesNav : [];
   }, [isCenterAdmin, isSuper, can]);
+
+  // Super-admin and HQ-only pages: don't render them for others who type the address
+  // (the server refuses their requests anyway).
+  if (pathname === "/admin/admins" && !isSuperAdmin) return <Navigate to="/admin/dashboard" replace />;
+  if (isCenterAdmin && pathname === "/admin/test-series-registrations") return <Navigate to="/admin/students" replace />;
 
   return (
     <div className="flex min-h-screen bg-background">

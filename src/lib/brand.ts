@@ -1,3 +1,6 @@
+// Registered legal entity behind the Vidhigya brand (client, 2026-12-26).
+export const LEGAL_NAME = "School of Skills Edutrainment Solutions Private Limited";
+
 // Primary branded domain shown in all admin-facing copyable links.
 // Never use the Lovable preview origin in shareable URLs.
 export const PRIMARY_DOMAIN = "https://www.vidhigya.com";

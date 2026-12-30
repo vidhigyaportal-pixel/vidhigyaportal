@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { LuUsers as Users, LuIndianRupee as IndianRupee, LuBookOpen as BookOpen, LuArrowRight as ArrowRight, LuLoaderCircle as Loader2, LuInbox as Inbox, LuBriefcase as Briefcase, LuFlag as Flag, LuBuilding2 as Building2, LuTrophy as Trophy, LuMessageSquareWarning as MessageSquareWarning, LuMegaphone as Megaphone, LuSparkles as Sparkles, LuCirclePlus as PlusCircle, LuImage as ImageIcon, LuStar as Star, LuTrendingUp as TrendingUp, LuClipboardCheck as ClipboardCheck, LuUpload as Upload } from "react-icons/lu";
+import { LuUsers as Users, LuIndianRupee as IndianRupee, LuBookOpen as BookOpen, LuArrowRight as ArrowRight, LuLoaderCircle as Loader2, LuInbox as Inbox, LuBriefcase as Briefcase, LuFlag as Flag, LuBuilding2 as Building2, LuTrophy as Trophy, LuMessageSquareWarning as MessageSquareWarning, LuSparkles as Sparkles, LuCirclePlus as PlusCircle, LuImage as ImageIcon, LuStar as Star, LuTrendingUp as TrendingUp, LuClipboardCheck as ClipboardCheck, LuUpload as Upload } from "react-icons/lu";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar,
@@ -183,7 +183,6 @@ const AdminDashboard = () => {
     { label: "New Banner", to: "/admin/banners", Icon: ImageIcon, tone: "bg-vidhigya-orange text-white" },
     { label: "Add Topper", to: "/admin/toppers", Icon: Trophy, tone: "bg-amber-500 text-white" },
     { label: "Testimonial", to: "/admin/testimonials", Icon: Star, tone: "bg-violet-600 text-white" },
-    { label: "Broadcast", to: "/admin/notifications", Icon: Megaphone, tone: "bg-pink-600 text-white" },
   ];
 
   if (isLoading) {

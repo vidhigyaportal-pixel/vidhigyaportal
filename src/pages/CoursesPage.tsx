@@ -394,7 +394,7 @@ const CoursesPage = ({ centreSlugOverride }: { centreSlugOverride?: string } = {
                         onClick={() => handleEnroll(c)}
                         className="flex-1 rounded-xl bg-primary py-2 text-xs font-bold text-primary-foreground hover:opacity-90 transition-opacity"
                       >
-                        Enroll Now
+                        {Number(c.resolved_price) > 0 ? "Enroll Now" : "Enquire Now"}
                       </button>
                     </div>
                   </div>

@@ -73,10 +73,11 @@ const CourseEnquiryDialog = ({ open, onOpenChange, course }: Props) => {
     message: "",
   });
 
-  // Form is anonymous-only — a logged-in user is already a known lead, so
-  // fetch centres (for the "preferred centre" field) only when it'll render.
+  // Signed-in users of a priced course skip the form, so only fetch centres
+  // (for the "preferred centre" field) when it will render.
+  const showForm = !user || !(Number(course.price) > 0);
   useEffect(() => {
-    if (!open || user) return;
+    if (!open || !showForm) return;
     supabase
       .from("centres")
       .select("id, city, area")
@@ -88,47 +89,11 @@ const CourseEnquiryDialog = ({ open, onOpenChange, course }: Props) => {
         }));
         setCentres(rows);
       });
-  }, [open, user]);
+  }, [open, showForm]);
 
-  // Logged-in users skip the enquiry form entirely — we already have their
-  // lead via their account. A free course enrolls directly with no payment
-  // step; a paid course shows a short confirm step (with a coupon box) below.
-  useEffect(() => {
-    if (!open || !user || Number(course.price) !== 0) return;
-    let cancelled = false;
-    (async () => {
-      setSubmitting(true);
-      try {
-        const { error } = await supabase.from("enrollments").upsert(
-          {
-            user_id: user.id,
-            course_id: course.id,
-            is_active: true,
-            last_accessed_at: new Date().toISOString(),
-          },
-          { onConflict: "user_id,course_id" },
-        );
-        if (error) throw error;
-        trackCompleteRegistrationOnce(`course:${user.id}:${course.id}`, { content_name: course.name });
-        if (!cancelled) {
-          navigate("/thank-you/course", {
-            state: { type: "course", status: "free", title: course.name },
-          });
-        }
-      } catch (e: any) {
-        if (!cancelled) toast.error(e?.message || "Could not enroll");
-      } finally {
-        if (!cancelled) {
-          setSubmitting(false);
-          onOpenChange(false);
-        }
-      }
-    })();
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, user, course.id]);
-
-  const coursePrice = Number(course.price);
+  const coursePrice = Number(course.price) || 0;
+  // A price of 0 means "not published": take an enquiry, never enrol or charge.
+  const unpriced = !(coursePrice > 0);
   const discount = coupon ? Math.max(0, Math.min(coupon.discount, coursePrice - 1)) : 0;
   const payable = coursePrice - discount;
 
@@ -167,8 +132,7 @@ const CourseEnquiryDialog = ({ open, onOpenChange, course }: Props) => {
       // itself is permitted — so we never need the server to hand the id back.
       const enquiryId = generateId();
 
-      // Persist the enquiry so admins have the lead (this form only ever runs
-      // for anonymous visitors — logged-in users skip it, see the effect above).
+      // Persist the enquiry so admins have the lead.
       const { error: insErr } = await supabase
         .from("course_enquiries")
         .insert({
@@ -176,7 +140,7 @@ const CourseEnquiryDialog = ({ open, onOpenChange, course }: Props) => {
           course_id: course.id,
           course_name: course.name,
           course_price: Number(course.price),
-          user_id: null,
+          user_id: user?.id ?? null,
           full_name: parsed.data.full_name,
           email: parsed.data.email,
           phone: parsed.data.phone,
@@ -189,6 +153,13 @@ const CourseEnquiryDialog = ({ open, onOpenChange, course }: Props) => {
           status: "new",
         });
       if (insErr) throw insErr;
+
+      if (unpriced) {
+        toast.success("Enquiry received. Our team will contact you with fees and batch details.");
+        onOpenChange(false);
+        setSubmitting(false);
+        return;
+      }
 
       // Remember what they were trying to enroll in — once they authenticate
       // and (if needed) complete their profile, ProfileCompletionDialog picks
@@ -212,11 +183,8 @@ const CourseEnquiryDialog = ({ open, onOpenChange, course }: Props) => {
     }
   };
 
-  // Logged-in users never see the enquiry form. Free courses render nothing
-  // while the effect above enrolls them; paid courses get a confirm step.
-  if (user && coursePrice === 0) return null;
-
-  if (user) {
+  // Signed-in users of a priced course go straight to a confirm step.
+  if (user && !unpriced) {
     return (
       <Dialog open={open} onOpenChange={(o) => !submitting && onOpenChange(o)}>
         <DialogContent className="w-[calc(100%-2rem)] sm:w-full sm:max-w-md">
@@ -260,10 +228,12 @@ const CourseEnquiryDialog = ({ open, onOpenChange, course }: Props) => {
     <Dialog open={open} onOpenChange={(o) => !submitting && onOpenChange(o)}>
       <DialogContent className="w-[calc(100%-2rem)] sm:w-full sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display">Enquiry & Enrollment</DialogTitle>
+          <DialogTitle className="font-display">{unpriced ? "Course enquiry" : "Enquiry & Enrollment"}</DialogTitle>
           <DialogDescription>
-            Confirm your details for <span className="font-semibold text-foreground">{course.name}</span>. We'll save
-            your enquiry — you'll just need to verify your mobile number next to continue to payment.
+            Confirm your details for <span className="font-semibold text-foreground">{course.name}</span>.{" "}
+            {unpriced
+              ? "Our team will contact you with fees and batch details."
+              : "We'll save your enquiry — you'll just need to verify your mobile number next to continue to payment."}
           </DialogDescription>
         </DialogHeader>
 

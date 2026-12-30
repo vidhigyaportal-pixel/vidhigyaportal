@@ -1,0 +1,361 @@
+{
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/clat",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat-2",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/programs",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/exam-pattern",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/programs/vidhigya-aspire",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/programs/vidhigya-goal",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/programs/vidhigya-target",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/programs/vidhigya-vision",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/programs/vidhigya-rapido",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/3-year-ll-b",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat-pg-coaching-llm",
+      "destination": "/courses?exam=clat-pg",
+      "statusCode": 301
+    },
+    {
+      "source": "/ipmat",
+      "destination": "/courses?exam=ipmat",
+      "statusCode": 301
+    },
+    {
+      "source": "/ipmat-coaching",
+      "destination": "/courses?exam=ipmat",
+      "statusCode": 301
+    },
+    {
+      "source": "/ipmat-study-material",
+      "destination": "/courses?exam=ipmat",
+      "statusCode": 301
+    },
+    {
+      "source": "/cuet",
+      "destination": "/courses?exam=cuet",
+      "statusCode": 301
+    },
+    {
+      "source": "/cuet-coaching",
+      "destination": "/courses?exam=cuet",
+      "statusCode": 301
+    },
+    {
+      "source": "/cuet-study-material",
+      "destination": "/courses?exam=cuet",
+      "statusCode": 301
+    },
+    {
+      "source": "/judiciary-coaching",
+      "destination": "/courses?exam=judiciary",
+      "statusCode": 301
+    },
+    {
+      "source": "/civil-judge-exam",
+      "destination": "/courses?exam=judiciary",
+      "statusCode": 301
+    },
+    {
+      "source": "/civil-judge-study-material",
+      "destination": "/courses?exam=judiciary",
+      "statusCode": 301
+    },
+    {
+      "source": "/about-vidhigya",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/faculty",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/results",
+      "destination": "/achievements",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/parents",
+      "destination": "/achievements",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/students",
+      "destination": "/achievements",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/testimonials",
+      "destination": "/achievements",
+      "statusCode": 301
+    },
+    {
+      "source": "/newspaper-publication",
+      "destination": "/gallery/achievements",
+      "statusCode": 301
+    },
+    {
+      "source": "/connect-with-us",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/reach-us",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/address",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/enquiry",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/walk-in",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/franchise",
+      "destination": "/association",
+      "statusCode": 301
+    },
+    {
+      "source": "/careers-2",
+      "destination": "/careers",
+      "statusCode": 301
+    },
+    {
+      "source": "/careers-3",
+      "destination": "/careers",
+      "statusCode": 301
+    },
+    {
+      "source": "/career-opportunities",
+      "destination": "/careers",
+      "statusCode": 301
+    },
+    {
+      "source": "/blawg",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/nlu-college",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/life-law-school",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/career-in-law",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat-study-material",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat-youtube",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat-2020-question-paper",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/latinmaxims",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/legalterms",
+      "destination": "/terms",
+      "statusCode": 301
+    },
+    {
+      "source": "/indore",
+      "destination": "/centres/indore",
+      "statusCode": 301
+    },
+    {
+      "source": "/bhopal",
+      "destination": "/centres/bhopal",
+      "statusCode": 301
+    },
+    {
+      "source": "/delhi",
+      "destination": "/centres/delhi",
+      "statusCode": 301
+    },
+    {
+      "source": "/noida",
+      "destination": "/centres/noida",
+      "statusCode": 301
+    },
+    {
+      "source": "/ranchi",
+      "destination": "/centres/ranchi",
+      "statusCode": 301
+    },
+    {
+      "source": "/bilaspur",
+      "destination": "/centres/bilaspur",
+      "statusCode": 301
+    },
+    {
+      "source": "/gwalior",
+      "destination": "/centres/gwalior",
+      "statusCode": 301
+    },
+    {
+      "source": "/prayagraj",
+      "destination": "/centres/prayagraj",
+      "statusCode": 301
+    },
+    {
+      "source": "/indore-4",
+      "destination": "/centres/indore",
+      "statusCode": 301
+    },
+    {
+      "source": "/indor-new",
+      "destination": "/centres/indore",
+      "statusCode": 301
+    },
+    {
+      "source": "/bhopal-4",
+      "destination": "/centres/bhopal",
+      "statusCode": 301
+    },
+    {
+      "source": "/bhopal-new",
+      "destination": "/centres/bhopal",
+      "statusCode": 301
+    },
+    {
+      "source": "/centers",
+      "destination": "/centres",
+      "statusCode": 301
+    },
+    {
+      "source": "/mp",
+      "destination": "/centres",
+      "statusCode": 301
+    },
+    {
+      "source": "/jabalpur",
+      "destination": "/centres",
+      "statusCode": 301
+    },
+    {
+      "source": "/demo",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/abnew",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/new-landing-page",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/category/:path+",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/tag/:path+",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/author/:path+",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/page/:path+",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/category/:path+",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/tag/:path+",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/clat/:path+",
+      "destination": "/courses?exam=clat",
+      "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

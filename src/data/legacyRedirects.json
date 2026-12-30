@@ -1,0 +1,97 @@
+{
+  "exact": {
+    "/clat": "/courses?exam=clat",
+    "/clat-2": "/courses?exam=clat",
+    "/clat/programs": "/courses?exam=clat",
+    "/clat/exam-pattern": "/courses?exam=clat",
+    "/clat/programs/vidhigya-aspire": "/courses?exam=clat",
+    "/clat/programs/vidhigya-goal": "/courses?exam=clat",
+    "/clat/programs/vidhigya-target": "/courses?exam=clat",
+    "/clat/programs/vidhigya-vision": "/courses?exam=clat",
+    "/clat/programs/vidhigya-rapido": "/courses?exam=clat",
+    "/3-year-ll-b": "/courses?exam=clat",
+    "/clat-pg-coaching-llm": "/courses?exam=clat-pg",
+    "/ipmat": "/courses?exam=ipmat",
+    "/ipmat-coaching": "/courses?exam=ipmat",
+    "/ipmat-study-material": "/courses?exam=ipmat",
+    "/cuet": "/courses?exam=cuet",
+    "/cuet-coaching": "/courses?exam=cuet",
+    "/cuet-study-material": "/courses?exam=cuet",
+    "/judiciary-coaching": "/courses?exam=judiciary",
+    "/civil-judge-exam": "/courses?exam=judiciary",
+    "/civil-judge-study-material": "/courses?exam=judiciary",
+    "/about-vidhigya": "/about",
+    "/clat/faculty": "/about",
+    "/clat/results": "/achievements",
+    "/clat/parents": "/achievements",
+    "/clat/students": "/achievements",
+    "/clat/testimonials": "/achievements",
+    "/newspaper-publication": "/gallery/achievements",
+    "/connect-with-us": "/contact",
+    "/reach-us": "/contact",
+    "/address": "/contact",
+    "/enquiry": "/contact",
+    "/walk-in": "/contact",
+    "/franchise": "/association",
+    "/careers-2": "/careers",
+    "/careers-3": "/careers",
+    "/career-opportunities": "/careers",
+    "/blawg": "/blog",
+    "/clat/nlu-college": "/blog",
+    "/life-law-school": "/blog",
+    "/career-in-law": "/blog",
+    "/clat-study-material": "/blog",
+    "/clat-youtube": "/blog",
+    "/clat-2020-question-paper": "/blog",
+    "/latinmaxims": "/blog",
+    "/legalterms": "/terms",
+    "/indore": "/centres/indore",
+    "/bhopal": "/centres/bhopal",
+    "/delhi": "/centres/delhi",
+    "/noida": "/centres/noida",
+    "/ranchi": "/centres/ranchi",
+    "/bilaspur": "/centres/bilaspur",
+    "/gwalior": "/centres/gwalior",
+    "/prayagraj": "/centres/prayagraj",
+    "/indore-4": "/centres/indore",
+    "/indor-new": "/centres/indore",
+    "/bhopal-4": "/centres/bhopal",
+    "/bhopal-new": "/centres/bhopal",
+    "/centers": "/centres",
+    "/mp": "/centres",
+    "/jabalpur": "/centres",
+    "/demo": "/",
+    "/abnew": "/",
+    "/new-landing-page": "/"
+  },
+  "prefixes": [
+    [
+      "/blog/category/",
+      "/blog"
+    ],
+    [
+      "/blog/tag/",
+      "/blog"
+    ],
+    [
+      "/blog/author/",
+      "/blog"
+    ],
+    [
+      "/blog/page/",
+      "/blog"
+    ],
+    [
+      "/category/",
+      "/blog"
+    ],
+    [
+      "/tag/",
+      "/blog"
+    ],
+    [
+      "/clat/",
+      "/courses?exam=clat"
+    ]
+  ]
+}

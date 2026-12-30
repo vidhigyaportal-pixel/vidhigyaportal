@@ -47,8 +47,6 @@ const SUPABASE_KEY =
 const STATIC_ROUTES = [
   { path: "/", priority: 1.0, changefreq: "daily" },
   { path: "/courses", priority: 0.9, changefreq: "daily" },
-  { path: "/courses?exam=IIT-JEE", priority: 0.9, changefreq: "daily" },
-  { path: "/courses?exam=NEET", priority: 0.9, changefreq: "daily" },
   { path: "/tests", priority: 0.7, changefreq: "weekly" },
   { path: "/test-series", priority: 0.9, changefreq: "daily" },
   { path: "/live-classes", priority: 0.6, changefreq: "weekly" },
@@ -58,7 +56,6 @@ const STATIC_ROUTES = [
   { path: "/about", priority: 0.8, changefreq: "monthly" },
   { path: "/career", priority: 0.4, changefreq: "monthly" },
   { path: "/contact", priority: 0.6, changefreq: "monthly" },
-  { path: "/boost", priority: 0.9, changefreq: "daily" },
   { path: "/centres", priority: 0.8, changefreq: "weekly" },
   { path: "/achievements", priority: 0.7, changefreq: "weekly" },
   { path: "/gallery/images", priority: 0.3, changefreq: "monthly" },
@@ -73,6 +70,15 @@ const STATIC_ROUTES = [
   { path: "/refund-policy", priority: 0.2, changefreq: "yearly" },
   { path: "/disclaimer", priority: 0.2, changefreq: "yearly" },
 ];
+
+// Centre pages fall back to the list in src/data/centres.ts when the database has
+// none, so list those too. Same slug rule as make() in that file.
+function staticCentreSlugs() {
+  const source = readFileSync(resolve(root, "src/data/centres.ts"), "utf8");
+  return [...source.matchAll(/^\s*make\("([^"]+)"/gm)].map((m) =>
+    m[1].toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+  );
+}
 
 function urlEntry(path, lastmod, priority = 0.5, changefreq = "weekly") {
   const loc = new URL(path, SITE_URL).href;
@@ -115,6 +121,7 @@ async function main() {
 
     (courses ?? []).forEach((c) => entries.push(urlEntry(`/courses/${c.slug}`, c.updated_at, 0.7, "weekly")));
     (centres ?? []).forEach((c) => entries.push(urlEntry(`/centres/${c.slug}`, c.updated_at, 0.7, "weekly")));
+    if (!centres?.length) staticCentreSlugs().forEach((slug) => entries.push(urlEntry(`/centres/${slug}`, null, 0.7, "monthly")));
     (series ?? []).forEach((s) => entries.push(urlEntry(`/test-series/${s.slug}`, s.updated_at, 0.7, "weekly")));
     (posts ?? []).forEach((p) => entries.push(urlEntry(`/blog/${p.slug}`, p.updated_at, 0.5, "monthly")));
     (leaders ?? []).forEach((l) => entries.push(urlEntry(`/about/${l.slug}`, l.updated_at, 0.5, "monthly")));

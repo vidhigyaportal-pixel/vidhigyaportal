@@ -1,5 +1,12 @@
 // Public CBT login (kiosk): roll number + password -> returns Supabase session.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import {
+  LOGIN_WINDOW_SECONDS,
+  MAX_ATTEMPTS_PER_IP,
+  MAX_ATTEMPTS_PER_ROLL,
+  loginLimitKeys,
+  pastedRollCandidate,
+} from "../_shared/cbt-rate-limit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +46,23 @@ async function verifyRollPassword(
   return student ?? null;
 }
 
+const TOO_MANY = "Too many attempts. Wait 15 minutes, or ask your centre for help.";
+
+// If the limiter itself fails (for example, not migrated yet), let the login continue:
+// a broken counter must not stop an exam.
+async function withinLimit(admin: ReturnType<typeof createClient>, key: string, max: number): Promise<boolean> {
+  const { data, error } = await admin.rpc("cbt_login_hit", {
+    _key: key,
+    _max: max,
+    _window_seconds: LOGIN_WINDOW_SECONDS,
+  });
+  if (error) {
+    console.error("cbt-login limiter failed", error.message);
+    return true;
+  }
+  return data !== false;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -64,23 +88,23 @@ Deno.serve(async (req) => {
 
     const admin = createClient(url, service);
 
-    // Students sometimes paste roll+password into the roll field
-    // (e.g. 26115395602759 with password 95602759). Recover the real roll.
+    const { rollKey, ipKey } = loginLimitKeys(req.headers, roll, password, MAX_ROLL_LENGTH);
+    // Address first: a blocked address must not use up other students' roll counters.
+    if (ipKey && !(await withinLimit(admin, ipKey, MAX_ATTEMPTS_PER_IP))) return json(429, { error: TOO_MANY });
+    if (!(await withinLimit(admin, rollKey, MAX_ATTEMPTS_PER_ROLL))) return json(429, { error: TOO_MANY });
+
+    // Recover the real roll when roll+password were pasted into the roll field.
     let student = roll.length <= MAX_ROLL_LENGTH ? await verifyRollPassword(admin, roll, password) : null;
-    if (
-      !student &&
-      /^\d{7,}$/.test(roll) &&
-      password.length >= 4 &&
-      roll.endsWith(password)
-    ) {
-      const candidate = roll.slice(0, -password.length);
-      if (candidate.length >= 2 && candidate.length <= MAX_ROLL_LENGTH) {
-        student = await verifyRollPassword(admin, candidate, password);
-        if (student) roll = candidate;
-      }
+    const candidate = student ? null : pastedRollCandidate(roll, password, MAX_ROLL_LENGTH);
+    if (candidate) {
+      student = await verifyRollPassword(admin, candidate, password);
+      if (student) roll = candidate;
     }
 
     if (!student) return json(401, { error: INVALID_LOGIN });
+
+    const { error: releaseError } = await admin.rpc("cbt_login_release", { _roll_key: rollKey, _ip_key: ipKey ?? "" });
+    if (releaseError) console.error("cbt-login limiter release failed", releaseError.message);
 
     // Block login if the student's centre is suspended.
     const { data: suspended } = await admin.rpc("is_centre_suspended_for_user", { _user_id: student.user_id });

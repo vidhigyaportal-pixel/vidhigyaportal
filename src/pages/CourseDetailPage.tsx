@@ -660,7 +660,7 @@ const CourseDetailPage = () => {
                 onClick={handleEnrollClick}
                 className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90 transition-opacity"
               >
-                {enrolled ? `Continue Learning` : `Enroll Now`}
+                {enrolled ? "Continue Learning" : hasPrice ? "Enroll Now" : "Enquire Now"}
               </button>
 
               {/* Trust strip */}
@@ -711,7 +711,7 @@ const CourseDetailPage = () => {
             onClick={handleEnrollClick}
             className="shrink-0 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:opacity-90 transition-opacity"
           >
-            {enrolled ? "Continue Learning" : "Enroll Now"}
+            {enrolled ? "Continue Learning" : hasPrice ? "Enroll Now" : "Enquire Now"}
           </button>
         </div>
       </div>

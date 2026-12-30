@@ -40,23 +40,8 @@ async function resumePendingEnrollment(userId: string, navigate: NavigateFunctio
   const pending = consumePendingEnrollment();
   if (!pending) return;
   try {
-    if (pending.coursePrice === 0) {
-      const { error } = await supabase.from("enrollments").upsert(
-        {
-          user_id: userId,
-          course_id: pending.courseId,
-          is_active: true,
-          last_accessed_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id,course_id" },
-      );
-      if (error) throw error;
-      trackCompleteRegistrationOnce(`course:${userId}:${pending.courseId}`, { content_name: pending.courseName });
-      navigate("/thank-you/course", {
-        state: { type: "course", status: "free", title: pending.courseName },
-      });
-      return;
-    }
+    // Unpriced courses only take enquiries (already saved), so there is nothing to resume.
+    if (!(pending.coursePrice > 0)) return;
     toast.success(`Redirecting you to payment for ${pending.courseName}…`);
     trackInitiateCheckout({ content_name: pending.courseName, value: pending.coursePrice, currency: "INR" });
     await startCashfreeCheckout({

@@ -21,7 +21,7 @@ import MaintenanceGate from "./components/MaintenanceGate";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
-import NotFound from "./pages/NotFound";
+import LegacyOrNotFound from "./pages/LegacyOrNotFound";
 
 // Lazy: every other page. Each becomes its own JS chunk.
 const CareerPage = lazy(() => import("./pages/CareerPage"));
@@ -55,7 +55,6 @@ const AdminUsersPage = lazy(() => import("./pages/AdminUsersPage"));
 const AdminStudentsPage = lazy(() => import("./pages/AdminStudentsPage"));
 const AdminStudentReportsPage = lazy(() => import("./pages/AdminStudentReportsPage"));
 const AdminPaymentsPage = lazy(() => import("./pages/AdminPaymentsPage"));
-const AdminNotificationsPage = lazy(() => import("./pages/AdminNotificationsPage"));
 const AdminCoursesPage = lazy(() => import("./pages/AdminCoursesPage"));
 const CreateCoursePage = lazy(() => import("./pages/CreateCoursePage"));
 const CreateTestPage = lazy(() => import("./pages/CreateTestPage"));
@@ -381,7 +380,7 @@ const App = () => (
                   <Route path="/admin/mentor-handovers" element={<Navigate to="/admin/dashboard" replace />} />
                   <Route path="/admin/exams" element={<AdminExamsPage />} />
                   <Route path="/admin/payments" element={<AdminPaymentsPage />} />
-                  <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
+                  <Route path="/admin/notifications" element={<Navigate to="/admin/dashboard" replace />} />
                   <Route path="/admin/moderation" element={<AdminModerationPage />} />
                   <Route path="/admin/settings" element={<AdminSettingsPage />} />
                   <Route path="/admin/coupons" element={<AdminCouponsPage />} />
@@ -403,7 +402,7 @@ const App = () => (
                 <Route path="/center/*" element={<Navigate to="/admin/students" replace />} />
                 <Route path="/centre" element={<Navigate to="/admin/students" replace />} />
 
-                <Route path="*" element={<NotFound />} />
+                <Route path="*" element={<LegacyOrNotFound />} />
               </Routes>
             </Suspense>
           </MaintenanceGate>
