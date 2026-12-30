@@ -65,10 +65,7 @@ export default function AdminAlumniSubmissionsPage() {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("alumni_submissions")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const { data, error } = await supabase.rpc("admin_list_alumni_submissions");
     if (error) toast.error(error.message);
     setRows((data ?? []) as Submission[]);
     setLoading(false);

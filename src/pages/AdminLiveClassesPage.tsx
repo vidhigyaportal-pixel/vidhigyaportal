@@ -37,7 +37,6 @@ type Template = {
   description: string | null;
   target_exam: string | null;
   educator_name: string | null;
-  teacher_id: string | null;
   meeting_url: string | null;
   duration_minutes: number;
   max_participants: number | null;
@@ -123,23 +122,30 @@ const AdminLiveClassesPage = () => {
 
   const load = async () => {
     setLoading(true);
-    const [classesRes, rolesRes, templatesRes, coursesRes] = await Promise.all([
+    const [classesRes, rolesRes, templatesRes, coursesRes, linksRes] = await Promise.all([
       supabase
         .from("live_classes")
         .select(
-          "id, title, subject, educator_name, status, starts_at, ends_at, meeting_url, description, target_exam, created_by, course_id, cancellation_reason",
+          "id, title, subject, educator_name, status, starts_at, ends_at, description, target_exam, created_by, course_id, cancellation_reason",
         )
         .order("starts_at", { ascending: false }),
       supabase.from("user_roles").select("user_id").in("role", ["admin", "super_admin"]),
       supabase.from("live_class_templates").select("*").order("created_at", { ascending: false }),
       supabase.from("courses").select("id, name").order("name"),
+      supabase.rpc("admin_live_class_urls"),
     ]);
+    // Without the links, saving an edit would clear them, so show nothing instead.
+    const loadError = classesRes.error ?? linksRes.error;
+    if (loadError) toast.error(loadError.message);
+    const links = new Map((linksRes.data ?? []).map((l) => [l.id, l.meeting_url]));
     const educatorIds = (rolesRes.data ?? []).map((r) => r.user_id);
     const { data: profiles } = educatorIds.length
       ? await supabase.from("profiles").select("user_id, full_name").in("user_id", educatorIds)
       : { data: [] as Educator[] };
 
-    setClasses((classesRes.data ?? []) as AdminLive[]);
+    setClasses(
+      (loadError ? [] : (classesRes.data ?? [])).map((c) => ({ ...c, meeting_url: links.get(c.id) ?? null })) as AdminLive[],
+    );
     setEducators(
       ((profiles ?? []) as Educator[]).sort((a, b) =>
         (a.full_name ?? "").localeCompare(b.full_name ?? ""),
@@ -367,7 +373,6 @@ const AdminLiveClassesPage = () => {
       description: form.description || null,
       target_exam: form.target_exam || null,
       educator_name: educator?.full_name || null,
-      teacher_id: form.educatorId || null,
       meeting_url: form.meeting_url || null,
       duration_minutes: form.duration_minutes,
       created_by: userRes.user?.id,
@@ -387,7 +392,8 @@ const AdminLiveClassesPage = () => {
     setForm({
       title: t.title,
       subject: t.subject,
-      educatorId: t.teacher_id ?? "",
+      // Templates keep the educator's name only (teacher_id was dropped from the table).
+      educatorId: educators.find((e) => e.full_name === t.educator_name)?.user_id ?? "",
       courseId: "",
       starts_at: "",
       duration_minutes: t.duration_minutes,

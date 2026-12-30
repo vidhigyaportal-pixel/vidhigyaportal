@@ -1,3 +1,4 @@
+import { SHOW_BOOST } from "@/lib/features";
 import { Link } from "react-router-dom";
 import { LuArrowRight as ArrowRight, LuBookOpen as BookOpen, LuUsers as Users, LuAward as Award, LuMapPin as MapPin, LuGraduationCap as GraduationCap, LuSparkles as Sparkles, LuTrophy as Trophy, LuQuote as Quote, LuPlay as Play, LuStar as Star, LuShieldCheck as ShieldCheck, LuTarget as Target, LuHeadphones as Headphones, LuScale as Scale, LuGavel as Gavel, LuBriefcase as Briefcase, LuLandmark as Landmark, LuCircleCheck as CheckCircle2, LuClipboardCheck as ClipboardCheck, LuBrain as Brain, LuLightbulb as Lightbulb, LuPenTool as PenTool, LuChartColumn as BarChart3, LuBuilding2 as Building2 } from "react-icons/lu";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
@@ -440,6 +441,7 @@ const LandingPage = () => {
       </section>
 
       {/* 7. BOOST */}
+      {SHOW_BOOST && (
       <section className="py-12 md:py-16 bg-vidhigya-purple text-white relative overflow-hidden">
         <div className="absolute inset-0 grid-texture opacity-50" />
         <GlowBlob color="orange" size="lg" className="-right-20 -top-20" />
@@ -487,6 +489,7 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* 8. TESTIMONIALS */}
       <section className="relative py-12 md:py-20 bg-vidhigya-orange-light/30 section-decor">

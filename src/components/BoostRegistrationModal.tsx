@@ -47,7 +47,7 @@ const schema = z.object({
     .optional()
     .or(z.literal("")),
   preferred_centre_id: z.string().min(1, "Select your preferred centre"),
-  exam_mode: z.enum(["Online", "Offline"], { errorMap: () => ({ message: "Select exam mode" }) }),
+  exam_mode: z.enum(["Online", "Offline"], { message: "Select exam mode" }),
   exam_slot: z.string().trim().optional().or(z.literal("")),
 });
 

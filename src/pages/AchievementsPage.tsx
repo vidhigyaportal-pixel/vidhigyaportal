@@ -1,3 +1,4 @@
+import { SHOW_BOOST } from "@/lib/features";
 import { useState } from "react";
 import { LuTrophy as Trophy, LuMedal as Medal, LuStar as Star, LuTrendingUp as TrendingUp, LuBuilding2 as Building2 } from "react-icons/lu";
 import VidhigyaCard from "@/components/vidhigya/VidhigyaCard";
@@ -169,12 +170,14 @@ export default function AchievementsPage() {
           <TrendingUp className="h-12 w-12 text-vidhigya-orange mx-auto mb-4" />
           <h2 className="font-display text-3xl font-bold mb-3">Be the next name on this wall.</h2>
           <p className="text-white/80 mb-6">
-            Start your CLAT, AILET, IPMAT or CUET preparation with Vidhigya. Win up to 90% scholarship via BOOST.
+            Start your CLAT, AILET, IPMAT or CUET preparation with Vidhigya.{SHOW_BOOST && " Win up to 90% scholarship via BOOST."}
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
-            <a href="/boost">
-              <VidhigyaButton variant="cta">Register for BOOST</VidhigyaButton>
-            </a>
+            {SHOW_BOOST && (
+              <a href="/boost">
+                <VidhigyaButton variant="cta">Register for BOOST</VidhigyaButton>
+              </a>
+            )}
             <a href="/contact">
               <VidhigyaButton variant="ghost-white">Talk to Counsellor</VidhigyaButton>
             </a>

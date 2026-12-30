@@ -2,9 +2,10 @@ import { useState } from "react";
 import { LuPlus as Plus, LuMinus as Minus, LuCircleHelp as HelpCircle } from "react-icons/lu";
 import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 import { useCentreCount } from "@/hooks/useCenters";
+import { SHOW_BOOST } from "@/lib/features";
 
 // Answers are supported by Vidhigya's brochure knowledge base (KB §3.3–3.5, §4.1, §1.1).
-// The BOOST item is owner-pending scholarship-test content and is left unchanged.
+// The BOOST item is old scholarship-test content; it is shown only when SHOW_BOOST is on.
 const getFaqs = (centreCount: number) => [
   {
     q: "What can I do on Vidhigya?",
@@ -59,7 +60,7 @@ const getFaqs = (centreCount: number) => [
 const LandingFAQ = () => {
   const [open, setOpen] = useState<number | null>(0);
   const centreCount = useCentreCount();
-  const faqs = getFaqs(centreCount);
+  const faqs = getFaqs(centreCount).filter((f) => SHOW_BOOST || !f.q.includes("BOOST"));
   return (
     <section className="relative py-12 md:py-20 bg-white">
       <div className="container mx-auto px-4 max-w-4xl">

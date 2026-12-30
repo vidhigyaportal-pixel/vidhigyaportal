@@ -51,7 +51,7 @@ const schema = z.object({
     .pipe(z.string().regex(/^$|^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"))
     .optional(),
   city: z.string().trim().min(1, "Enter city").max(80),
-  state: z.enum(INDIAN_STATES_AND_UTS, { errorMap: () => ({ message: "Select a state" }) }),
+  state: z.enum(INDIAN_STATES_AND_UTS, { message: "Select a state" }),
   preferred_centre_id: z.string().optional(),
   message: z.string().max(1000).optional(),
 });
@@ -155,7 +155,7 @@ const CourseEnquiryDialog = ({ open, onOpenChange, course }: Props) => {
   const submit = async () => {
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
-      const first = parsed.error.errors[0];
+      const first = parsed.error.issues[0];
       toast.error(first?.message || "Please fill all required fields");
       return;
     }

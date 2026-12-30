@@ -61,7 +61,7 @@ describe("DEFAULTS", () => {
     expect(DEFAULTS.examStructure.columns).toHaveLength(3);
     expect(DEFAULTS.faqs).toHaveLength(9);
     expect(DEFAULTS.benefits).toHaveLength(2);
-    expect(DEFAULTS.timeline).toHaveLength(4);
+    expect(DEFAULTS.timeline).toHaveLength(3);
     expect(DEFAULTS.notes).toHaveLength(5);
   });
   it("keeps the {price} token in the first timeline item", () => {

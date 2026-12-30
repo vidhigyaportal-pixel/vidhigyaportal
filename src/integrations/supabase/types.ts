@@ -6329,6 +6329,18 @@ export type Database = {
           tolerance: number
         }[]
       }
+      admin_list_alumni_submissions: {
+        Args: never
+        Returns: Database["public"]["Tables"]["alumni_submissions"]["Row"][]
+      }
+      admin_live_class_urls: {
+        Args: never
+        Returns: {
+          id: string
+          meeting_url: string | null
+          recording_url: string | null
+        }[]
+      }
       admin_get_test_series_order_registrations: {
         Args: Record<PropertyKey, never>
         Returns: {

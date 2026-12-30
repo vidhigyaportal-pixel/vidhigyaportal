@@ -20,7 +20,7 @@ export type LiveClassRow = {
 };
 
 const LIVE_COLUMNS =
-  "id, slug, title, subject, educator_name, educator_avatar, target_exam, status, starts_at, ends_at, meeting_url, recording_url, description, created_by";
+  "id, slug, title, subject, educator_name, educator_avatar, target_exam, status, starts_at, ends_at, description, created_by";
 
 export const useLiveClasses = (filter: "all" | "live" | "upcoming" | "past" = "all") => {
   const qc = useQueryClient();

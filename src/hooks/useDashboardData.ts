@@ -27,7 +27,6 @@ export interface DashboardData {
     educator_name: string;
     starts_at: string;
     status: string;
-    meeting_url: string | null;
     user_status: string | null;
   }>;
   educators: Array<{
@@ -90,7 +89,7 @@ export const useDashboardData = (): DashboardData => {
           .limit(2),
         supabase
           .from("live_classes")
-          .select("id, slug, title, subject, educator_name, starts_at, status, meeting_url")
+          .select("id, slug, title, subject, educator_name, starts_at, status")
           .gte("starts_at", todayISO.toISOString())
           .lt("starts_at", tomorrowISO.toISOString())
           .order("starts_at", { ascending: true }),

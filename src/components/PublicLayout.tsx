@@ -1,3 +1,4 @@
+import { SHOW_BOOST } from "@/lib/features";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { LuMenu as Menu, LuX as X, LuPhone as Phone, LuMapPin as MapPin, LuMail as Mail, LuChevronDown as ChevronDown } from "react-icons/lu";
@@ -30,7 +31,7 @@ const navItems: NavItem[] = [
   { label: "Test Series", path: "/test-series", id: "nav-test-series", section: "test_series" },
   { label: "Centres", path: "/centres", id: "nav-centres", section: "centres" },
   { label: "Galleries", path: "/gallery/images", id: "nav-galleries", section: "galleries", children: galleriesChildren },
-  { label: "BOOST", path: "/boost", id: "nav-boost", section: "boost" },
+  ...(SHOW_BOOST ? [{ label: "BOOST", path: "/boost", id: "nav-boost", section: "boost" as const }] : []),
   { label: "E-Store", path: "/e-store", id: "nav-e-store", section: "e_store" },
   { label: "Career", path: "/career", id: "nav-career", section: "career" },
   { label: "Contact", path: "/contact", id: "nav-contact", section: "contact" },

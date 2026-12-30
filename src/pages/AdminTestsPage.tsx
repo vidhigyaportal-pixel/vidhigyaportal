@@ -1,3 +1,4 @@
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { useTestImageHealth } from "@/hooks/useTestImageHealth";
 import { useEffect, useMemo, useState } from "react";
 import { LuSearch as Search, LuCheck as Check, LuX as X, LuEye as Eye, LuLoaderCircle as Loader2, LuPlus as Plus, LuPencil as Pencil, LuTrash2 as Trash2, LuFileSpreadsheet as FileSpreadsheet, LuCopy as Copy, LuTriangleAlert as AlertTriangle } from "react-icons/lu";
@@ -205,7 +206,7 @@ const AdminTestsPage = () => {
         const questionRows = sourceQuestions.map(({ id: _qid, created_at: _qCreatedAt, test_id: _qTestId, ...q }) => ({
           ...q,
           test_id: newTest.id,
-        }));
+        })) as TablesInsert<"test_questions">[];
         const { error: insertQuestionsError } = await supabase.from("test_questions").insert(questionRows);
         if (insertQuestionsError) {
           toast.error(`Test duplicated, but copying questions failed: ${insertQuestionsError.message}`);

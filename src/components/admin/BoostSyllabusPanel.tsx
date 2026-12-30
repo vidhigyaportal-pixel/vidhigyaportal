@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useEffect, useState } from "react";
 import { LuLoaderCircle as Loader2, LuPlus as Plus, LuTrash2 as Trash2, LuFileText as FileText, LuUpload as Upload, LuEye as Eye, LuX as X, LuArrowUp as ArrowUp, LuArrowDown as ArrowDown, LuBookOpenCheck as BookOpenCheck } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
@@ -167,7 +168,7 @@ export default function BoostSyllabusPanel() {
     const oldPath = row[slot];
     const { error: updErr } = await supabase
       .from("boost_syllabus_resources")
-      .update({ [slot]: path })
+      .update({ [slot]: path } as TablesUpdate<"boost_syllabus_resources">)
       .eq("id", row.id);
     setUploadingKey(null);
     if (updErr) return toast.error(updErr.message);
@@ -182,7 +183,7 @@ export default function BoostSyllabusPanel() {
     if (!path) return;
     if (!window.confirm("Remove this PDF?")) return;
     await supabase.storage.from(BOOST_SYLLABUS_BUCKET).remove([path]);
-    const { error } = await supabase.from("boost_syllabus_resources").update({ [slot]: null }).eq("id", row.id);
+    const { error } = await supabase.from("boost_syllabus_resources").update({ [slot]: null } as TablesUpdate<"boost_syllabus_resources">).eq("id", row.id);
     if (error) return toast.error(error.message);
     setRows((rs) => rs.map((r) => (r.id === row.id ? { ...r, [slot]: null } : r)));
     toast.success("Removed");

@@ -18,31 +18,30 @@
 
 ---
 
-## Snapshot — 2026-12-22 (commit `b46b222` + uncommitted exam-taxonomy & security work; DB + edge functions deployed)
+## Snapshot — 2026-12-26 (commit `058218e` on `main`; DB migrations + edge functions live; frontend not deployed)
 
-**Overall:** the *platform* (roles, centres, courses, tests/CBT, store, payments, CMS) is largely built,
-inherited from a JEE/NEET coaching portal. The **rebrand and exam taxonomy are done in code and deployed to the
-live database and edge functions** (frontend not yet deployed), and the **public marketing copy is still JEE/NEET** —
-that conversion is the main remaining work.
+**Overall:** the platform (roles, centres, courses, tests/CBT, store, payments, CMS) is largely built. The rebrand,
+exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depends mostly on client material
+(fees, centre details, legal pages, SMS DLT), then frontend deployment and end-to-end QA.
 
 | Area | Rough completion |
 |---|---|
 | Platform features (inherited) | ~85% — built, needs Vidhigya content and end-to-end re-testing |
-| Brand / rebrand (code) | ~95% — done; artwork & legal entity name missing |
-| Rebrand (live DB + edge functions) | ✅ deployed 2026-12-22 (verified by live queries + `functions list`: 34 ACTIVE); frontend not deployed |
+| Brand / rebrand (code) | ~95% — done; some artwork missing |
+| Rebrand (live DB + edge functions) | ✅ deployed 2026-12-22 (verified by live queries + `functions list`); frontend not deployed |
 | Exam taxonomy (streams, exams, subjects, classes, batch codes, marking) | ✅ in code and live DB (15 exams active, CLAT defaults) — not tested end-to-end in a browser |
-| Vidhigya academic content (public copy: CLAT / AILET / CLAT PG / IPMAT / CUET) | ~85% — code + live CMS rows converted 2026-12-23 from the brochure KB; left: BOOST, legal pages, artwork (Phase 4) |
+| Vidhigya academic content (public copy: CLAT / AILET / CLAT PG / IPMAT / CUET) | ~90% — converted; left: BOOST, legal pages, remaining artwork |
 | Dependency security | ✅ 0 npm audit vulnerabilities |
 
 ### Health check (re-run and update)
 
-| Check | Command | Last result (2026-12-22) |
+| Check | Command | Last result |
 |---|---|---|
 | Install | `npm install` | ✅ clean, no warnings |
 | Security | `npm audit` | ✅ 0 vulnerabilities |
-| Build | `npm run build` | ✅ passes |
-| Type check | `npx tsc -p tsconfig.app.json --noEmit` | 🟡 26 errors, all pre-existing code issues (Zod v4 `.errors`, missing jest-dom typings, loose casts); `types.ts` regenerated from live 2026-12-22 |
-| Tests | `npm test` | 🟡 114/115 — `useBoostContent.test.ts` expects 4 timeline items, code has 3 (pre-existing) |
+| Build | `npm run build` | ✅ passes (2026-12-26) |
+| Type check | `npx tsc -p tsconfig.app.json --noEmit` | ✅ 0 errors (2026-12-26) |
+| Tests | `npm test` | ✅ 115/115 (2026-12-26) |
 | Dev server | `npm run dev` → http://localhost:8080 | ✅ runs; pages render with no console errors (checked in Edge) |
 | Brand leftovers in repo | `grep -rIil bansal --exclude-dir=node_modules --exclude-dir=.git .` | ✅ none |
 | JEE/NEET content left | `grep -rIoiE "\b(JEE\|NEET\|IIT\|AIIMS)\b" src \| wc -l` | ✅ 18 case-sensitive mentions in 10 files — only BOOST content and comments/tests for legacy stored values (was 465 / 66) |
@@ -51,14 +50,12 @@ that conversion is the main remaining work.
 
 ## Next step
 
-**Step 1 (owner): deploy the frontend** — DB migrations, edge functions and types are live and the code is on `main`
-(2026-12-22). Payment gateway and SMS are deferred by the owner — see **Pending deployment**.
+1. **Owner:** commit the 2026-12-26 changes and deploy the frontend (steps under **Pending deployment**).
+2. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
+   certificate, grievance contact and faculty/centre photos.
+3. **Then:** legal pages, BOOST rework, **Phase 5 — QA** and the 301 redirect plan for www.vidhigya.com.
 
-**Step 2 (owner decisions, unblock the rest of Phase 3):** BOOST (keep/rework/remove), legal entity name, price-0
-meaning (free vs. fees on request) — see **Decisions needed**. Then **Phase 4 — assets** (photos, thumbnails, banners)
-and **Phase 5 — QA** (end-to-end test of every role on a deployed frontend).
-
-**Also urgent (owner): purge `src/data/cbtRoster.json` from git history** — see Known issues.
+**Also urgent (owner):** change the Saakshi password, and purge `src/data/cbtRoster.json` from git history — see Known issues.
 
 ---
 
@@ -71,16 +68,16 @@ and **Phase 5 — QA** (end-to-end test of every role on a deployed frontend).
 | 3 | Admin portal shell & dashboard | ♻️ | `AdminLayout`, `AdminDashboard` (58 admin pages). |
 | 4 | Franchise centres (HQ + centres, staff, suspension, roll numbers, centre CMS) | ♻️ | HQ is chosen by `centres.is_hq` — live DB still has the old HQ centre row until migrated/edited. Static centre list now = Vidhigya's 8 centres (`src/data/centres.ts`). |
 | 5 | Students & batches (many-to-many, bulk import, CBT setup) | 🟡 | PAN-India codes now `CLAT-XI`…`CLATPG-PG`, `IPM-*`, `CUET-*`, `JUD-PG` (unique per code). Batch rows must be created by an admin once courses exist. `bulk-import` maps stream+class → code, pages through all rows, rejects ambiguous codes. `cbt-bulk-setup` deleted (unused, phone-as-password). |
-| 6 | Courses & LMS (chapters, lectures, quizzes, study material, progress) | ♻️ | Course catalogue/copy is JEE/NEET (`CoursesPage` has most mentions). |
+| 6 | Courses & LMS (chapters, lectures, quizzes, study material, progress) | ♻️ | Catalogue copy converted 2026-12-23; fees unknown. LMS flows not re-tested. |
 | 7 | Tests, question bank, CBT kiosk, docx/CSV import | 🟡 | Exam pattern picker prefills marks/duration/sections (remaps draft questions on change); subjects follow the stream; DOCX parser understands section headers and CLAT passages; negative marks always ≤ 0; question HTML sanitised (DOMPurify). Kiosk login hardened (generic errors, exact roll match); kiosk tabs flagged via `src/lib/cbtKiosk.ts`. Unit-tested; not tested end to end. |
-| 8 | Test series & registrations | ♻️ | Series names were rebranded in the migration; content still JEE/NEET. |
+| 8 | Test series & registrations | ♻️ | Catalogue copy converted 2026-12-23; flows not re-tested. |
 | 9 | Results, analytics, leaderboards, PDF reports, combined ranks | 🟡 | Subjects ordered by the exam's sections (`src/lib/tests/subjectOrder.ts`); partial marking now proportional (DB); result SMS field ≤ 30 chars. |
 | 10 | E-store, books, module packs, checkout, coupons (Cashfree) | ♻️ | Inherited books removed from seed. Cashfree keys/merchant must be Vidhigya's — verify. |
-| 11 | BOOST scholarship test (page, registration, payment) | 🟡 | Rebranded text; still a JEE/NEET-style scholarship test. Decide whether Vidhigya wants it at all. |
+| 11 | BOOST scholarship test (page, registration, payment) | 🟡 | **Hidden from the public site 2026-12-26** (`SHOW_BOOST` in `src/lib/features.ts`); admin screens kept. Client wants a scholarship test; rework when the PDF arrives, then set the flag to `true`. |
 | 12 | Live classes (Jitsi) | ♻️ | Room prefix now `vidhigya-`. |
 | 13 | Notifications: SMS (Saakshi bulk SMS), email (transactional templates), in-app | 🟡 | Transport switched to Saakshi (`_shared/saakshi-sms.ts`, mock-tested 2026-12-24). SAAKSHI_* secrets set on live 2026-12-24; credentials verified (balance call: Trans 22,366). 8 `prpsms-*` functions deployed 2026-12-24. OTP uses the DLT-approved template (sender VDHGYA) — live test sent 2026-12-24, provider accepted. Only OTP is DLT-approved: Result, payment confirmation, login credentials etc. must be registered on DLT before they deliver. |
-| 14 | CMS: landing page, banners, stats, testimonials, leadership, gallery, blogs, site pages (legal) | 🟡 | Code rebranded; live DB content cleaned by the pending migration; legal pages need Vidhigya's legal entity name. |
-| 15 | Public website pages (home, about, courses, centres, contact, careers, achievements, alumni…) | 🟡 | Brand/identity fixed (About shows founders, contact = Indore HO). Body copy and sections still JEE/NEET. |
+| 14 | CMS: landing page, banners, stats, testimonials, leadership, gallery, blogs, site pages (legal) | 🟡 | Live content converted; gallery and founder photos added 2026-12-26. Left: legal pages (address, grievance contact), banners, achievement posters. |
+| 15 | Public website pages (home, about, courses, centres, contact, careers, achievements, alumni…) | 🟡 | Copy converted 2026-12-23; gallery, About and founder page checked in Edge 2026-12-26, other pages not reviewed in a browser. |
 | 16 | Enquiries & lead intake (website forms + `vidhigya-lp` Landing Page Studio) | ✅ | `enquiries` table with `landing_page` / `campaign` sources and UTM columns (migrations `20261212*`, `20261216*`). |
 | 17 | Brand & theme (palette, logo, favicon, `Vidhigya*` components) | ✅ | Verified visually in Edge. Real photos/artwork still needed (see Roadmap). |
 | 18 | Icons → `react-icons` (Lucide set) | ✅ | 224 files migrated; CMS icon names via `src/lib/iconByName.ts` (curated list). |
@@ -104,18 +101,30 @@ function definitions, columns and indexes (kept outside the repo).
   2. `20261222110000_vidhigya_exam_taxonomy.sql` — `exams.stream`; JEE/NEET exams deactivated (not deleted, BOOST untouched); 15 Vidhigya exams; CLAT defaults (+1/−0.25, 120 min); `subtopic_quiz_questions.negative_marks` numeric(5,2).
   3. `20261222120000_security_hardening.sql` — unique PAN-India codes; proportional partial marking + 1/0 NULL fallbacks in `score_test_attempt`/`get_test_result_bundle`; drops 2 unused +4/−1 helpers; marks sign CHECKs; `cbt_verify_password` service-role only; `get_profile_lock_fields` authorises caller; EXECUTE revoked on trigger functions and `cbt_live_tests_for_batch` (anon); `search_path` on nta_* functions; 6 duplicate indexes dropped; question-bank filter + `upper(roll_number)` indexes.
   All three were tested on PGlite fixtures (idempotent, run twice) and are now applied to live.
+- [x] Later migrations, also applied to live: content, founder experience and exam pattern corrections
+  (`20261223*`, 2026-12-23), gallery and founder photos (`20261226100000`) and role access fixes
+  (`20261226110000`, 2026-12-26).
 - [x] Deploy edge functions — **done 2026-12-22**: 34 deployed by name with `--use-api`, all ACTIVE.
       **Deleted from the repo 2026-12-22, never deployed:** `seed-super-admin` and `seed-staff-user` (no auth check,
       hardcoded passwords → anyone could create a super admin), `migrate-helper` (returned the DB URL and service-role
       key to a caller holding an access key hardcoded in git), `export-all-data` (full data dump). Their hardcoded
       passwords/key remain in git history — treat them as leaked; never reuse them.
-- [ ] ⏸ **Deferred by the owner (2026-12-22): payment gateway + SMS integration.** Function secrets are unset (only
-      Supabase built-ins). SMS now uses Saakshi (2026-12-24): `SAAKSHI_USER`, `SAAKSHI_PASSWORD`, `SAAKSHI_API_KEY` (optional), `SAAKSHI_SENDER_ID`, `SAAKSHI_ROUTE`, `SAAKSHI_CHANNEL` (default Trans) and `CASHFREE_APP_ID`,
-      `CASHFREE_SECRET_KEY`, `CASHFREE_ENV` (payments). Until then phone-OTP login, result SMS and payments fail.
+- [ ] ⏸ **Payments deferred by the owner (2026-12-22):** `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_ENV`
+      are not set, so payments fail.
+- [x] SMS via Saakshi (2026-12-24): `SAAKSHI_*` secrets set and 8 `prpsms-*` functions deployed. Saakshi accepted the
+      test OTP, but it did not arrive — delivery is still unconfirmed.
 - [x] Regenerate `src/integrations/supabase/types.ts` — done 2026-12-22; tsc 33 → 26 errors (rest are code issues).
-- [ ] ⏸ (deferred with SMS) Register Vidhigya SMS DLT templates (all 19 in `supabase/functions/_shared/saakshi-sms.ts` + OTP text in
-      `prpsms-send-otp`) must match Vidhigya's DLT-approved templates on the Saakshi account word for word; sender ID comes from `SAAKSHI_SENDER_ID`.
-- [ ] Deploy the frontend (it expects the new DB).
+- [ ] SMS DLT (blocked on the BSNL renewal): register templates and match the wording in
+      `supabase/functions/_shared/saakshi-sms.ts` word for word; only the OTP template is approved.
+- [ ] **Deploy the frontend** (it expects the new DB). CI (`.github/workflows/deploy.yml`) runs only on a push to
+      branch `local-work`, which does not exist yet (the repo has only `main`). Needed first:
+  1. AWS hosting: S3 bucket, CloudFront distribution and access keys (ideally on Vidhigya's own account).
+  2. GitHub secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET_NAME`,
+     `CLOUDFRONT_DISTRIBUTION_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PROJECT_ID`,
+     `VITE_SUPABASE_PUBLISHABLE_KEY`; optional `VITE_META_PIXEL_ID` and variable `VITE_PUBLIC_SITE_URL`
+     (sitemap). Not checked whether any are set (GitHub CLI is not signed in on this machine).
+  3. Commit and push the 2026-12-26 changes, then create `local-work` from `main`.
+  4. Before going public: fix the Kota jurisdiction in the live refund policy (see Known issues).
 
 After deploying: create courses + PAN-India batches; review live content in the admin panel.
 
@@ -125,19 +134,19 @@ After deploying: create courses + PAN-India batches; review live content in the 
 
 **Phase 1 — Deploy & stabilise** (owner + agent)
 - [ ] Pending deployment above
-- [ ] Regenerate Supabase types and fix the 33 `tsc` errors
-- [ ] Fix or update `useBoostContent.test.ts` (timeline length)
-- [ ] Remove stale `bun.lock` / `bun.lockb` (npm is the package manager; they still list removed packages)
+- [x] Fix the `tsc` errors (26 → 0, 2026-12-26)
+- [x] Fix `useBoostContent.test.ts` (timeline has 3 items) (2026-12-26)
+- [x] Remove stale `bun.lock` / `bun.lockb` (2026-12-26)
 - [ ] Set `PRIMARY_DOMAIN` in `src/lib/brand.ts` if the portal runs on a subdomain (currently `https://www.vidhigya.com`)
 
-**Phase 2 — Exam taxonomy** ✅ code done, ⛔ not deployed
+**Phase 2 — Exam taxonomy** ✅ done, DB deployed
 - [x] Define Vidhigya verticals, exams, subjects/sections, class levels, marking schemes in `src/lib/constants.ts` + `examPattern.ts` (2026-12-22)
 - [x] New PAN-India batch codes per vertical (migration + `bulk-import` code map) (2026-12-22)
 - [x] Update signup / profile target-exam options, question-bank filters, test creation, DOCX/CSV import, result subject breakdowns (2026-12-22)
 - [x] Existing JEE/NEET data: live DB has none; JEE/NEET `exams` rows are deactivated, not deleted
 - [ ] End-to-end test of the taxonomy on a deployed environment (create test per exam, import DOCX, attempt, result, SMS text)
 
-**Phase 3 — Content conversion** 🟡 (code + live CMS done 2026-12-23; verified by grep, tsc 26, tests 114/115, build, live queries — not reviewed in a browser)
+**Phase 3 — Content conversion** 🟡 (code + live CMS done 2026-12-23; verified by grep, tsc, tests, build, live queries; only partly reviewed in a browser)
 - [x] Landing page (`LandingPage.tsx`): streams, pillars, programmes → CLAT/AILET/CLAT PG/IPMAT/CUET (brochure §3)
 - [x] Courses page & course detail fallback data → Aspire, Vision+, Target, Vision, Rapid (brochure §3.1); no fees (unknown)
 - [x] Achievements / alumni / toppers → brochure §5 results (present as "Vidhigya reports…")
@@ -149,7 +158,8 @@ After deploying: create courses + PAN-India batches; review live content in the 
 - [x] Founder photos and image/video gallery (2026-12-26)
 - [ ] Centre photos, faculty photos, course thumbnails, landing banners, achievement posters, BOOST logo
 
-**Phase 5 — QA & launch** 🔴
+**Phase 5 — QA & launch** 🟡
+- [x] Public pages smoke test in Edge on a local server (30 routes: console errors, failed requests, broken images, 375 px overflow) (2026-12-26)
 - [ ] End-to-end test each role: student signup → course → test → result; centre admin; super admin; CBT kiosk; checkout (Cashfree sandbox)
 - [ ] Verify Cashfree, SMS, email credentials are Vidhigya's
 - [ ] Run CI deploy workflow; check sitemap and SEO tags
@@ -177,7 +187,7 @@ After deploying: create courses + PAN-India batches; review live content in the 
 - **franchise_contacts:** two "Karnataka Business Associate" rows are probably the former brand's — delete?
 - ✅ **Portal domain:** main site = www.vidhigya.com, replacing the existing site (client 2026-12-23); subdomains only for inner segments if needed. Needs an SEO migration plan (301 map of old URLs, Search Console change, sitemap) before cut-over.
 - **Waiting on client PDFs:** course fees / batch dates / timings / duration; programmes and facilities per centre; scholarship test details.
-- **Media:** founder photos received in public/Mentors/ (Baahul 1335×1567, Kritii 1671×2053, Samip 648×648 — square, below the 800×1000 target); WebP conversion in progress; faculty photos requested at 4:5, min 800×1000.
+- **Media:** founder photos received in public/Mentors/ (Baahul 1335×1567, Kritii 1671×2053, Samip 648×648 — square, below the 800×1000 target); WebP versions live in the repo (2026-12-26); faculty photos requested at 4:5, min 800×1000.
 - ✅ **Head office** — confirmed by Vidhigya 2026-12-23: Indore = Head Office, Bhopal = Corporate Office, all others = Centre (in code: `centres.ts` `isCorporateOffice`, About page).
 
 ---
@@ -193,10 +203,13 @@ After deploying: create courses + PAN-India batches; review live content in the 
   `multiple_permissive_policies` advisor warnings (performance); SMS sending is sequential per student; DOCX parsing runs
   on the main thread; `profiles_roll_number_upper_idx` isn't unique (rolls differing only by case would collide).
 - `AdminNotificationsPage` is a static mock with fake "sent" rows.
+- **Live refund policy** (`site_pages` slug `refund-policy`) says jurisdiction is **Kota (Rajasthan)** — inherited from the previous owner. Needs the client's correct jurisdiction, and approval of the rest of the policy.
+- Centre admins see a **Test Series Registrations** menu link that always fails (the data is admin-only). Remove the
+  link or give centre staff their own scoped view. `/admin/admins` typed by URL also loads for them, though the server
+  refuses the action.
+- `/boost` is hidden but still has JEE / NEET / Kota wording inside it; rewrite before showing it again.
 - Kiosk flag (`src/lib/cbtKiosk.ts`) is client-side UX only (skips single-device check); grants no access.
 
-- 33 TypeScript errors (stale generated types; pre-existing). Vite doesn't block on them.
-- 1 failing unit test (`useBoostContent.test.ts`, pre-existing).
 - Main JS chunk ~890 KB (build warns about >500 KB chunks) — consider more route-level code splitting later.
 - `lovable-tagger` dev plugin is still installed; remove if the project no longer uses Lovable.
 
@@ -235,3 +248,10 @@ After deploying: create courses + PAN-India batches; review live content in the 
 - 2026-12-26 — Website gallery filled: 12 videos (720p MP4 + poster) and 12 photos (WebP) from the newest usable event footage, 48 MB in `public/gallery/`; founder portraits as 4:5 WebP in `public/Mentors/`; About thumbnails anchored to the top. Applied `20261226100000_gallery_and_founder_photos.sql` to live. Unused event media (172 files, 596 MB) moved to `F:\Vidigya\_media-backup\vidhigyaportal-unused\`. Verified: all videos decode, Edge screenshots of /gallery/images, /gallery/videos, /about, /about/samip-mohan on a local server, tsc 26, tests 114/115, build ✅. Media URLs resolve on the live site only after the frontend is deployed.
 - 2026-12-26 — Recorded the client's legal entity name and the BSNL DLT renewal blocker. No code changes.
 - 2026-12-26 — Recorded the GSTIN from the client's GST certificate. No code changes.
+- 2026-12-26 — Committed and pushed everything to `main` as `058218e`.
+- 2026-12-26 — Brought stale sections of this file up to date (snapshot, health check, next step, module status, pending deployment). No code changes.
+- 2026-12-26 — Stabilisation and public-page QA (not committed): type errors 26 → 0 and tests 115/115; fixed four real bugs found on the way (saving a live-class template always failed on a dropped `teacher_id` column; admin credential "copied" tick never showed; two forms ignored custom error messages under Zod 4; role change guarded against "no role"); removed bun lock files. Verified: tsc, tests, build, Edge check of public routes. Found: Kota jurisdiction in the live refund policy; old wording on `/boost`. The fixed admin actions were not exercised in a browser.
+- 2026-12-26 — Hid BOOST from the public site (route redirects home, menu/landing/course/achievements links and FAQ removed). Created 3 labelled QA accounts on live and ran a read-only sign-in test from a local server: student 4/8 pages clean, centre admin 17/18 (the one redirect looks intended), super admin 41/44. Wrote (not applied) `20261226110000_fix_role_access.sql` for the failures and updated the app code to match. Verified: tsc 0, tests 115/115, build ✅; the migration has not been executed anywhere.
+- 2026-12-26 — Tried to apply `20261226110000_fix_role_access.sql` (owner approved): **not applied**. The Supabase CLI is now signed in to a different account (only "jaijinendratech's Org"), which gets 403 on `ukorxpsbwnygfnuacoql`. Sign in with the account that owns the Vidhigya project, then `db push`, re-run the role test and remove the QA accounts.
+- 2026-12-26 — Applied `20261226110000_fix_role_access.sql` to live. Verified: permission queries (meeting links still not readable from the table, anon not granted), role sign-in test run twice: student 7/8 (the other is the expected admin redirect), super admin 44/44, centre admin 15/18 (expected redirect, plus the two refusals under Known issues). Deleted the 3 QA accounts and confirmed no user, role, staff or profile rows remain. Not exercised with data: joining a live class, test rank, re-attempt, editing a class.
+- 2026-12-26 — Updated **Pending deployment**: added the later migrations, corrected the SMS note and listed what the frontend deploy needs. No code changes.

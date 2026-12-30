@@ -65,7 +65,7 @@ export async function fetchNonStaffProfiles<T extends ProfileRow>(
 
     if (error) throw error;
 
-    const chunk = (data ?? []) as T[];
+    const chunk = (data ?? []) as unknown as T[];
     for (const row of chunk) {
       if (!staffIds.has(row.user_id)) all.push(row);
     }

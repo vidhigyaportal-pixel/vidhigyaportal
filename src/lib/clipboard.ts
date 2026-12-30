@@ -25,7 +25,9 @@ export async function copyToClipboard(text: string, successMessage = "Copied") {
       if (!copied) throw new Error("Clipboard fallback failed");
     }
     toast.success(successMessage);
+    return true;
   } catch {
     toast.error("Couldn't copy automatically — copy manually", { description: text });
+    return false;
   }
 }

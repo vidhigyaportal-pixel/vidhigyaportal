@@ -43,7 +43,10 @@ const LiveClassRoomPage = () => {
   useEffect(() => {
     if (!slug) return;
     (async () => {
-      const { data } = await supabase.from("live_classes").select("*").eq("slug", slug).maybeSingle();
+      const { data } = await supabase
+        .from("live_classes")
+        .select("id, slug, title, subject, educator_name, status, starts_at")
+        .eq("slug", slug).maybeSingle();
       const row = data as ClassRow | null;
       setCls(row);
       if (!row) {
@@ -64,6 +67,11 @@ const LiveClassRoomPage = () => {
           },
           { onConflict: "class_id,user_id" } as never,
         );
+
+        // The join link is not readable from the table; ask for it after attendance is recorded.
+        const { data: links, error: linkError } = await supabase.rpc("get_live_class_join_url", { _class_id: id });
+        if (linkError) toast.error("Could not load the class link");
+        setCls({ ...row, meeting_url: links?.[0]?.meeting_url ?? null, recording_url: links?.[0]?.recording_url ?? null });
       }
 
       const { data: msgs } = await supabase

@@ -1,3 +1,4 @@
+import { SHOW_BOOST } from "@/lib/features";
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -223,7 +224,7 @@ const App = () => (
                   <Route path="/privacy" element={<PrivacyPolicyPage />} />
                   <Route path="/terms" element={<TermsOfServicePage />} />
                   <Route path="/delete-account" element={<DeleteAccountPage />} />
-                  <Route path="/boost" element={<BoostPage />} />
+                  <Route path="/boost" element={SHOW_BOOST ? <BoostPage /> : <Navigate to="/" replace />} />
                   <Route path="/centres" element={<CentersPage />} />
                   <Route path="/centres/:slug" element={<CenterDetailPage />} />
                   <Route path="/centres/:slug/gallery" element={<CentreGalleryPublicPage />} />

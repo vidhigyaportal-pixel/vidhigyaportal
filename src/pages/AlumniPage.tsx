@@ -505,7 +505,7 @@ function SubmitStoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   const submit = async () => {
     const parsed = submissionSchema.safeParse(form);
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0]?.message ?? "Please check the form");
+      toast.error(parsed.error.issues[0]?.message ?? "Please check the form");
       return;
     }
     setSaving(true);

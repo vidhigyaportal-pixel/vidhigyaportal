@@ -1,3 +1,4 @@
+import { SHOW_BOOST } from "@/lib/features";
 import { useEffect, useMemo, useState } from "react";
 import { LuPlay as Play, LuCircleCheck as CheckCircle2, LuClock as Clock, LuShieldCheck as ShieldCheck, LuChevronDown as ChevronDown, LuLoaderCircle as Loader2, LuLock as Lock, LuFileText as FileText, LuVideo as Video, LuArrowRight as ArrowRight, LuTag as Tag, LuGraduationCap as GraduationCap, LuMapPin as MapPin, LuBadgeCheck as BadgeCheck, LuBookOpen as BookOpen, LuClipboardList as ClipboardList, LuCircleHelp as HelpCircle, LuBackpack as Backpack, LuShirt as Shirt, LuUmbrella as Umbrella, LuCreditCard as CreditCard } from "react-icons/lu";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -390,6 +391,7 @@ const CourseDetailPage = () => {
           )}
 
           {/* BOOST Scholarship Strip */}
+          {SHOW_BOOST && (
           <section className="relative overflow-hidden rounded-2xl bg-vidhigya-purple text-white">
             <div className="absolute inset-0 grid-texture opacity-50" />
             <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-vidhigya-orange/20 blur-3xl" />
@@ -431,6 +433,7 @@ const CourseDetailPage = () => {
               </div>
             </div>
           </section>
+          )}
 
           {/* Know More Details */}
           <section className="rounded-2xl border border-border bg-white p-5 space-y-4">

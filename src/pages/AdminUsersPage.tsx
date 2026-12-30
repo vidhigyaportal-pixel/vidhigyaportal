@@ -229,7 +229,7 @@ const AdminUsersPage = () => {
   };
 
   const confirmChangeRole = async () => {
-    if (!drawerUser || !pendingRole) return;
+    if (!drawerUser || !pendingRole || pendingRole === "no_role") return;
     setSavingRole(true);
     const { error } = await supabase.rpc("admin_set_user_role", {
       _user_id: drawerUser.user_id,

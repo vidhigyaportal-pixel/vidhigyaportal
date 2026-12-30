@@ -21,6 +21,8 @@ type ResponseQuestion = {
   match_left: any;
   correct_answer: any;
   numerical_answer: number | null;
+  numerical_answers?: number[] | null;
+  answer_match_mode?: string | null;
   explanation: string | null;
   solution_image_url: string | null;
   marks_correct: number | null;
