@@ -13,6 +13,7 @@ import { startCashfreeCheckout } from "@/lib/cashfree";
 import { trackCompleteRegistrationOnce, trackInitiateCheckout } from "@/lib/metaPixel";
 import { INDIAN_STATES_AND_UTS } from "@/lib/indianStates";
 import { CLASS_LEVELS, STREAMS, STREAM_LABELS } from "@/lib/constants";
+import { CENTRE_REQUEST_EVENT } from "@/components/CentreRequestNotice";
 
 // Values saved before the Vidhigya taxonomy (e.g. "11", "IIT-JEE") count as unset so the student re-picks.
 const knownOr = (v: string | null | undefined, allowed: readonly string[]) => (v && allowed.includes(v) ? v : "");
@@ -82,6 +83,9 @@ const ProfileCompletionDialog = () => {
     state: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Offered to students with no centre and no request yet (e.g. Google sign-ins).
+  const [centres, setCentres] = useState<Array<{ id: string; city: string; area: string | null }>>([]);
+  const [centreId, setCentreId] = useState("");
 
   useEffect(() => {
     if (!user) {
@@ -92,7 +96,7 @@ const ProfileCompletionDialog = () => {
     (async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("full_name, phone, parent_phone, father_name, dob, class_level, target_exam, city, state, onboarding_completed")
+        .select("full_name, phone, parent_phone, father_name, dob, class_level, target_exam, city, state, onboarding_completed, centre_id")
         .eq("user_id", user.id)
         .maybeSingle();
       if (!active) return;
@@ -110,6 +114,13 @@ const ProfileCompletionDialog = () => {
           state: p?.state ?? "",
         });
         setOpen(true);
+        if (p && !p.centre_id) {
+          const [{ data: asked }, { data: list }] = await Promise.all([
+            supabase.from("centre_join_requests" as never).select("id").eq("user_id", user.id).limit(1),
+            supabase.from("centres").select("id, city, area").eq("is_published", true).order("city"),
+          ]);
+          if (active && Array.isArray(asked) && !asked.length) setCentres(list ?? []);
+        }
       } else {
         // Profile already complete (e.g. returning student) — resume any
         // enrollment they started before logging in.
@@ -146,6 +157,11 @@ const ProfileCompletionDialog = () => {
     if (error) {
       toast.error("Could not save your details. Please try again.");
       return;
+    }
+    if (centreId) {
+      const { error: centreError } = await supabase.rpc("request_centre_join" as never, { _centre_id: centreId } as never);
+      if (centreError) toast.error("Your details are saved, but the centre request failed", { description: centreError.message });
+      else window.dispatchEvent(new Event(CENTRE_REQUEST_EVENT));
     }
     toast.success("Welcome aboard!");
     await refreshProfile();
@@ -197,6 +213,25 @@ const ProfileCompletionDialog = () => {
             {errors.city && <p className="mt-0.5 text-[10px] text-destructive">{errors.city}</p>}
           </div>
           <Select label="State" value={form.state} options={[...INDIAN_STATES_AND_UTS]} onChange={(v) => setForm({ ...form, state: v })} error={errors.state} />
+          {centres.length > 0 && (
+            <div className="sm:col-span-2">
+              <label htmlFor="profile-centre" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                Studying at a Vidhigya centre? (optional)
+              </label>
+              <select
+                id="profile-centre"
+                value={centreId}
+                onChange={(e) => setCentreId(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+              >
+                <option value="">No, I study online</option>
+                {centres.map((c) => (
+                  <option key={c.id} value={c.id}>{c.area && c.area !== c.city ? `${c.city} — ${c.area}` : c.city}</option>
+                ))}
+              </select>
+              {centreId && <p className="mt-0.5 text-[10px] text-muted-foreground">The centre confirms this before centre classes and tests appear.</p>}
+            </div>
+          )}
         </div>
 
         <button

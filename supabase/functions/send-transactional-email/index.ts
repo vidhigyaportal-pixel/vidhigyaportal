@@ -12,16 +12,8 @@ import {
 } from '../_shared/email-policy.ts'
 import { clientIp, withinLimit } from '../_shared/rate-limit.ts'
 
-// The sending domain must be verified with the email provider (DNS records on
-// vidhigya.com) before any mail is accepted.
+// vidhigya.com must be a verified domain in Resend before any mail is accepted.
 const SITE_NAME = "Vidhigya"
-// SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
-// It MUST match the subdomain delegated to Lovable's nameservers — never the root domain.
-// The email API looks up this exact domain; a mismatch causes "No email domain record found".
-const SENDER_DOMAIN = "notify.vidhigya.com"
-// FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
-// When display_from_root is enabled, this can be the root domain for cleaner branding,
-// even though actual sending uses the subdomain above.
 const FROM_DOMAIN = "vidhigya.com"
 
 const corsHeaders = {
@@ -355,7 +347,6 @@ Deno.serve(async (req) => {
       message_id: messageId,
       to: effectiveRecipient,
       from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-      sender_domain: SENDER_DOMAIN,
       subject: resolvedSubject,
       html,
       text: plainText,

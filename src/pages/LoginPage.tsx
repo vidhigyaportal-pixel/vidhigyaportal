@@ -8,6 +8,7 @@ import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import Seo from "@/components/Seo";
 import { loginRedirect } from "@/lib/loginRedirect";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 type Step = "phone" | "otp" | "name";
 
@@ -228,7 +229,7 @@ const LoginPage = () => {
           {step === "phone" && (
             <>
               <h2 className="font-display text-3xl font-extrabold text-vidhigya-ink">Welcome</h2>
-              <p className="mt-1 text-sm text-vidhigya-mist">Login with your mobile number to continue.</p>
+              <p className="mt-1 text-sm text-vidhigya-mist">Sign in to continue.</p>
 
               <div className="mt-8">
                 <label className="text-sm font-semibold text-vidhigya-ink">Mobile Number</label>
@@ -251,6 +252,8 @@ const LoginPage = () => {
               <VidhigyaButton variant="primary" onClick={sendOtp} disabled={submitting} className="w-full mt-6">
                 {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending OTP...</> : <><Phone className="h-4 w-4" /> Send OTP</>}
               </VidhigyaButton>
+
+              <GoogleSignInButton divider="above" label="or" returnTo={redirectTo} />
 
               <p className="mt-4 text-xs text-vidhigya-mist text-center">
                 By continuing you agree to our <Link to="/terms" className="text-vidhigya-purple font-semibold">Terms</Link> &amp; <Link to="/privacy" className="text-vidhigya-purple font-semibold">Privacy Policy</Link>.

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuLoaderCircle as Loader2, LuFlame as Flame } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
+import { takeReturnPath } from "@/lib/googleSignIn";
 
 type Status = "loading" | "success" | "error";
 
@@ -41,7 +42,8 @@ const AuthCallbackPage = () => {
         const staff = await refreshRole();
         setStatus("success");
         setMessage("You're signed in. Redirecting...");
-        setTimeout(() => navigate(staff ? "/admin/dashboard" : "/dashboard", { replace: true }), 1200);
+        const returnTo = takeReturnPath();
+        setTimeout(() => navigate(staff ? "/admin/dashboard" : returnTo || "/dashboard", { replace: true }), 1200);
       } else {
         // No active session yet — the link may still be valid; ask user to log in.
         setStatus("success");
@@ -69,9 +71,9 @@ const AuthCallbackPage = () => {
         </div>
 
         <h1 className="mt-5 font-display text-2xl font-black text-foreground">
-          {status === "loading" && "Verifying your email..."}
+          {status === "loading" && "Signing you in..."}
           {status === "success" && "All set!"}
-          {status === "error" && "Verification failed"}
+          {status === "error" && "Could not sign you in"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {status === "loading" ? "Just a moment while we confirm your account." : message}
@@ -79,10 +81,10 @@ const AuthCallbackPage = () => {
 
         {status === "error" && (
           <Link
-            to="/signup"
+            to="/login"
             className="mt-6 inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
           >
-            Try signing up again
+            Back to sign in
           </Link>
         )}
       </div>

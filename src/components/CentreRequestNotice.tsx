@@ -8,6 +8,9 @@ type MyRequest = {
   centres: { city: string; area: string | null } | null;
 };
 
+/** Fired after a new request is made, so the notice updates without a reload. */
+export const CENTRE_REQUEST_EVENT = "vidhigya:centre-request";
+
 /** Tells a student where their "I study at this centre" sign-up request stands. */
 const CentreRequestNotice = () => {
   const { user } = useAuth();
@@ -17,7 +20,7 @@ const CentreRequestNotice = () => {
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
-    (async () => {
+    const load = async () => {
       const { data } = await supabase
         .from("centre_join_requests" as never)
         .select("status, centres(city, area)")
@@ -26,9 +29,12 @@ const CentreRequestNotice = () => {
         .limit(1)
         .maybeSingle();
       if (!cancelled) setRequest((data as unknown as MyRequest) ?? null);
-    })();
+    };
+    load();
+    window.addEventListener(CENTRE_REQUEST_EVENT, load);
     return () => {
       cancelled = true;
+      window.removeEventListener(CENTRE_REQUEST_EVENT, load);
     };
   }, [userId]);
 

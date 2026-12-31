@@ -41,7 +41,7 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 | Security | `npm audit` | ✅ 0 vulnerabilities |
 | Build | `npm run build` | ✅ passes (2026-12-31); main chunk 770 KB / 215 KB gzip (was 919 / 255) |
 | Type check | `npx tsc -p tsconfig.app.json --noEmit` | ✅ 0 errors (2026-12-31) |
-| Tests | `npm test` | ✅ 200/200 (2026-12-31) |
+| Tests | `npm test` | ✅ 211/211 (2026-12-31) |
 | Dev server | `npm run dev` → http://localhost:8080 | ✅ runs; pages render with no console errors (checked in Edge) |
 | Brand leftovers in repo | `grep -rIil bansal --exclude-dir=node_modules --exclude-dir=.git .` | ✅ none |
 | JEE/NEET content left | `grep -rIoiE "\b(JEE\|NEET\|IIT\|AIIMS)\b" src \| wc -l` | ✅ 18 case-sensitive mentions in 10 files — only BOOST content and comments/tests for legacy stored values (was 465 / 66) |
@@ -50,12 +50,18 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 
 ## Next step
 
-1. **Agent:** move email sending to Resend and check Google sign-in end to end (owner decisions, 2026-12-31).
-2. **Owner:** check the Vercel site: `/admin/<slug>`, an old address such as `/clat/`, response headers, and that
+1. **Owner:** approve setting the `RESEND_API_KEY` and `SITE_URL` (`https://vidhigyaportal.vercel.app`) secrets on
+   live. Until then no email is sent.
+2. **Owner (Resend):** verify `vidhigya.com` in Resend; add a webhook for `email.bounced` and `email.complained`
+   pointing at the `handle-email-suppression` function and put its `RESEND_WEBHOOK_SECRET` in
+   `supabase/functions/.env`; set the same Resend account as custom SMTP in Supabase Auth.
+3. **Owner (Google):** create a Google OAuth web client (redirect URI = the Supabase callback URL), enable the Google
+   provider in Supabase, and set the Site URL and `/auth/callback` redirect URL.
+4. **Owner:** check the Vercel site: `/admin/<slug>`, an old address such as `/clat/`, response headers, and that
    Analytics and Speed Insights receive data. Change the first super admin password.
-3. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
+5. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
    certificate, grievance contact and faculty/centre photos.
-4. **Then:** legal pages, BOOST rework, checkout QA with Cashfree sandbox keys and the old-site cut-over
+6. **Then:** legal pages, BOOST rework, checkout QA with Cashfree sandbox keys and the old-site cut-over
    (`docs/seo-migration.md`).
 
 ---
@@ -64,7 +70,7 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 
 | # | Module | Status | Notes / main files |
 |---|---|---|---|
-| 1 | Auth (password, phone OTP, email verify, forced password change, single-device login) | ♻️ | `AuthContext`, `LoginPage`, `SignupPage`, OTP edge functions. Signup asks for a Vidhigya stream + class (verified by tsc/tests, not end-to-end). Choosing a centre at signup creates an approval request. The fake-OTP `mobile-otp-mock` function was deleted. |
+| 1 | Auth (password, phone OTP, email verify, forced password change, single-device login) | ♻️ | `AuthContext`, `LoginPage`, `SignupPage`, OTP edge functions. Signup asks for a Vidhigya stream + class (verified by tsc/tests, not end-to-end). Choosing a centre at signup creates an approval request. The fake-OTP `mobile-otp-mock` function was deleted. Google sign-in released on login and signup (2026-12-31); the buttons stay hidden until the provider is enabled in Supabase. |
 | 2 | Roles & permissions (super_admin / admin / center_admin / student, custom roles) | ♻️ | Works as designed in CONTEXT.md; `has_permission()` RLS. Not re-tested end to end. |
 | 3 | Admin portal shell & dashboard | ♻️ | `AdminLayout`, `AdminDashboard` (58 admin pages). |
 | 4 | Franchise centres (HQ + centres, staff, suspension, roll numbers, centre CMS) | ♻️ | HQ is chosen by `centres.is_hq` — live DB still has the old HQ centre row until migrated/edited. Static centre list now = Vidhigya's 8 centres (`src/data/centres.ts`). |
@@ -76,7 +82,7 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 | 10 | E-store, books, module packs, checkout, coupons (Cashfree) | ♻️ | Inherited books removed from seed. Cashfree keys/merchant must be Vidhigya's — verify. |
 | 11 | BOOST scholarship test (page, registration, payment) | 🟡 | **Hidden from the public site 2026-12-26** (`SHOW_BOOST` in `src/lib/features.ts`); admin screens kept. Client wants a scholarship test; rework when the PDF arrives, then set the flag to `true`. |
 | 12 | Live classes (Jitsi) | ♻️ | Room prefix now `vidhigya-`. |
-| 13 | Notifications: SMS (Saakshi bulk SMS), email (transactional templates), in-app | 🟡 | Transport switched to Saakshi (`_shared/saakshi-sms.ts`, mock-tested 2026-12-24). SAAKSHI_* secrets set on live 2026-12-24; credentials verified (balance call: Trans 22,366). 8 `prpsms-*` functions deployed 2026-12-24. OTP uses the DLT-approved template (sender VDHGYA) — live test sent 2026-12-24, provider accepted. Only OTP is DLT-approved: Result, payment confirmation, login credentials etc. must be registered on DLT before they deliver. |
+| 13 | Notifications: SMS (Saakshi bulk SMS), email (transactional templates), in-app | 🟡 | Transport switched to Saakshi (`_shared/saakshi-sms.ts`, mock-tested 2026-12-24). SAAKSHI_* secrets set on live 2026-12-24; credentials verified (balance call: Trans 22,366). 8 `prpsms-*` functions deployed 2026-12-24. OTP uses the DLT-approved template (sender VDHGYA) — live test sent 2026-12-24, provider accepted. Only OTP is DLT-approved: Result, payment confirmation, login credentials etc. must be registered on DLT before they deliver. Email moved from Lovable to Resend, released 2026-12-31 (live key not set yet, so nothing sends): `_shared/resend.ts`, a 30-second queue schedule (none existed, so queued mail was never sent) and a signed bounce/complaint webhook. |
 | 14 | CMS: landing page, banners, stats, testimonials, leadership, gallery, blogs, site pages (legal) | 🟡 | Live content converted; gallery and founder photos added 2026-12-26. Left: legal pages (address, grievance contact), banners, achievement posters. |
 | 15 | Public website pages (home, about, courses, centres, contact, careers, achievements, alumni…) | 🟡 | Copy converted 2026-12-23; gallery, About and founder page checked in Edge 2026-12-26, other pages not reviewed in a browser. |
 | 16 | Enquiries & lead intake (website forms + `vidhigya-lp` Landing Page Studio) | ✅ | `enquiries` table with `landing_page` / `campaign` sources and UTM columns (migrations `20261212*`, `20261216*`). |
@@ -294,3 +300,13 @@ After deploying: create courses + PAN-India batches; review live content in the 
   `send-transactional-email`, committed and pushed. Verified: live permissions and triggers read back as intended, the
   function answers a preflight request. A real signup and approval has not been run on live. Owner chose Resend for email
   and asked for Google sign-in.
+- 2026-12-31 — Built (not applied, deployed or pushed): email through Resend with a scheduled queue worker and signed
+  webhook; Google sign-in on login and signup, an optional centre request for Google users
+  (`20261231500000`), and return to the requested page. Verified: tsc 0, tests 211/211, build ✅, local Postgres checks
+  for both migrations (queue extensions stubbed), Edge screenshots of login and signup with the provider faked on and
+  off. Not verified: a real Resend send, a real Google sign-in, the profile dialog in a browser, the functions on Deno.
+- 2026-12-31 — **Released Resend email and Google sign-in** (owner approved): applied `20261231500000` and
+  `20261231600000` to live; deployed `process-email-queue`, `send-transactional-email` and
+  `handle-email-suppression`. Verified on live: the queue schedule is active and its first run succeeded, students
+  but not visitors can request a centre, and unsigned or forged calls to the functions are refused. Not done: the
+  email secrets on live. Not verified: a real email or Google sign-in.
