@@ -3,6 +3,7 @@
 // "Send Result SMS" button on the result page.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { sendSms, renderTemplate, toDestNumber } from "../_shared/saakshi-sms.ts";
+import { hasPermission } from "../_shared/permissions.ts";
 import { buildSmsResultField, compareSubjects, subjectCodes } from "../_shared/subjects.ts";
 
 const corsHeaders = {
@@ -49,6 +50,11 @@ Deno.serve(async (req) => {
     if (roleErr) throw roleErr;
     if (!isAllowed) {
       return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    // Custom roles: sending results needs edit access to the Test Platform.
+    if (!(await hasPermission(supabase, userData.user.id, "test_platform", "edit"))) {
+      return new Response(JSON.stringify({ error: "Your role does not allow sending results" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     // Fetch test

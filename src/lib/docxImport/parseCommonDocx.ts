@@ -18,7 +18,6 @@
 //   pure number    (5, 12, -3.5)       -> integer
 // An admin can override the detected type in the preview dialog.
 
-import mammoth from "mammoth";
 import type {
   DocxImage,
   ParsedDocxQuestion,
@@ -122,6 +121,8 @@ export const parseCommonDocxQuestions = async (
   const warnings: string[] = [];
   const buffer = await file.arrayBuffer();
 
+  // ~500 KB parser, downloaded only when a file is actually imported.
+  const { default: mammoth } = await import("mammoth");
   const result = await mammoth.convertToHtml(
     { arrayBuffer: buffer },
     {

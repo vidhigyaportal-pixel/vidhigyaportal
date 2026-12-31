@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { isStaffAccount } from "../_shared/account-guard.ts";
+import { hasPermission, loadAccount } from "../_shared/permissions.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,6 +57,9 @@ Deno.serve(async (req) => {
       admin.rpc("has_role", { _user_id: callerId, _role: "super_admin" }),
     ]);
     if (!isAdmin && !isSuper) return json(403, { error: "Only admins can onboard school students" });
+    if (!(await hasPermission(admin, callerId, "students", "create"))) {
+      return json(403, { error: "Your role does not allow adding students" });
+    }
 
     const body = await req.json().catch(() => ({}));
     const schoolId: string | undefined = body?.school_id;
@@ -115,16 +120,13 @@ Deno.serve(async (req) => {
             { onConflict: "user_id,role" },
           );
         } else {
-          // Skip if non-student (admin/super_admin/teacher/mentor)
-          const { data: roles } = await admin
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", userId);
-          const roleSet = new Set((roles ?? []).map((r) => r.role));
-          if (roleSet.has("admin") || roleSet.has("super_admin") || roleSet.has("teacher") || roleSet.has("mentor")) {
+          // Skip staff accounts (admins, centre admins and staff)
+          const account = await loadAccount(admin, userId);
+          if (isStaffAccount(account)) {
             results.push({ email, status: "error", error: "Email belongs to a non-student account" });
             continue;
           }
+          const roleSet = new Set(account.roles);
           if (!roleSet.has("student")) {
             await admin.from("user_roles").upsert(
               { user_id: userId, role: "student" },

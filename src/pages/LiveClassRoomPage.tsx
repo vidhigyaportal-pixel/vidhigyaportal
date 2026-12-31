@@ -213,7 +213,7 @@ const LiveClassRoomPage = () => {
               {/* Vidhigya logo cover over Jitsi watermark (top-left of iframe) */}
               <div className="pointer-events-none absolute top-2 left-2 md:top-3 md:left-3 z-10 flex items-center gap-2 rounded-lg bg-black/70 px-2.5 py-1 backdrop-blur-sm">
                 <VidhigyaLogo className="h-5 md:h-6" variant="white" />
-                <span className="text-[10px] md:text-xs font-bold text-white tracking-wide">Vidhigya Scholars</span>
+                <span className="text-[10px] md:text-xs font-bold text-white tracking-wide">Vidhigya</span>
               </div>
             </>
           ) : (

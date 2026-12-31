@@ -2,6 +2,15 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+import {
+  isEmail,
+  MAX_PUBLIC_EMAILS_PER_IP,
+  MAX_PUBLIC_EMAILS_PER_RECIPIENT,
+  PUBLIC_EMAIL_TEMPLATE,
+  PUBLIC_EMAIL_WINDOW_SECONDS,
+  publicTemplateData,
+} from '../_shared/email-policy.ts'
+import { clientIp, withinLimit } from '../_shared/rate-limit.ts'
 
 // Configuration baked in at scaffold time — do NOT change these manually.
 // To update, re-run the email domain setup flow.
@@ -30,9 +39,9 @@ function generateToken(): string {
     .join('')
 }
 
-// Auth note: this function uses verify_jwt = true in config.toml, so Supabase's
-// gateway validates the caller's JWT (anon or service_role) before the request
-// reaches this code. No in-function auth check is needed.
+// Auth note: verify_jwt = true only proves the caller has a valid key, and the anon
+// key is public. So the service role and admins may send anything; everyone else may
+// only send the enquiry thank-you (see _shared/email-policy.ts), with rate limits.
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -79,6 +88,41 @@ Deno.serve(async (req) => {
     )
   }
 
+  // Create Supabase client with service role (bypasses RLS)
+  const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+  let trusted = token === supabaseServiceKey
+  if (!trusted && token) {
+    const { data } = await supabase.auth.getUser(token)
+    if (data?.user) {
+      const { data: isAdmin } = await supabase.rpc('is_admin_or_super', { _user_id: data.user.id })
+      trusted = isAdmin === true
+    }
+  }
+
+  if (!trusted) {
+    if (templateName !== PUBLIC_EMAIL_TEMPLATE || !isEmail(recipientEmail)) {
+      return new Response(JSON.stringify({ error: 'Not allowed' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    const ip = clientIp(req.headers)
+    const allowed =
+      (await withinLimit(supabase, `mail:to:${recipientEmail.toLowerCase()}`, MAX_PUBLIC_EMAILS_PER_RECIPIENT, PUBLIC_EMAIL_WINDOW_SECONDS)) &&
+      (!ip || (await withinLimit(supabase, `mail:ip:${ip}`, MAX_PUBLIC_EMAILS_PER_IP, PUBLIC_EMAIL_WINDOW_SECONDS)))
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: 'Too many emails. Please try again later.' }), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    templateData = publicTemplateData(templateData)
+    // Kept apart from the keys internal senders use, so none of them can be pre-empted.
+    idempotencyKey = `public:${String(idempotencyKey).slice(0, 200)}`
+  }
+
   if (!templateName) {
     return new Response(
       JSON.stringify({ error: 'templateName is required' }),
@@ -96,7 +140,7 @@ Deno.serve(async (req) => {
     console.error('Template not found in registry', { templateName })
     return new Response(
       JSON.stringify({
-        error: `Template '${templateName}' not found. Available: ${Object.keys(TEMPLATES).join(', ')}`,
+        error: 'Template not found',
       }),
       {
         status: 404,
@@ -121,9 +165,6 @@ Deno.serve(async (req) => {
       }
     )
   }
-
-  // Create Supabase client with service role (bypasses RLS)
-  const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
   // 2. Check suppression list (fail-closed: if we can't verify, don't send)
   const { data: suppressed, error: suppressionError } = await supabase

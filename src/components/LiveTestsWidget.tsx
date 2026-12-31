@@ -156,7 +156,7 @@ const LiveTestsWidget = () => {
         <Link to="/my-tests" className="text-xs font-bold text-primary hover:underline">All tests →</Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {visible.map(({ t, status }) => {
           const attempt = attempts[t.id];
           const startMs = t.starts_at ? new Date(t.starts_at).getTime() : null;
@@ -214,7 +214,7 @@ const LiveTestsWidget = () => {
       {recent.length > 0 && (
         <div className="mt-6 border-t pt-4">
           <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">Recent results</h3>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {recent.map((r) => (
               <Link
                 key={r.id}

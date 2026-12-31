@@ -39,8 +39,6 @@
 // The returned ParsedDocxQuestion list is what `uploadImages.ts` and the
 // DocxBulkImportDialog consume.
 
-import mammoth from "mammoth";
-import JSZip from "jszip";
 import { normaliseSubject } from "@/lib/constants";
 
 // ---------------------------------------------------------------------------
@@ -99,6 +97,8 @@ const rewriteOmmlInXml = (xml: string): string => {
 };
 
 const preprocessDocxBuffer = async (buffer: ArrayBuffer): Promise<ArrayBuffer> => {
+  // Loaded on first use; outside the try so a failed download is not silently ignored.
+  const { default: JSZip } = await import("jszip");
   try {
     const zip = await JSZip.loadAsync(buffer);
     const docFile = zip.file("word/document.xml");
@@ -750,6 +750,7 @@ export const docxFileToHtml = async (
   const rawBuffer = await file.arrayBuffer();
   const buffer = await preprocessDocxBuffer(rawBuffer);
 
+  const { default: mammoth } = await import("mammoth");
   const result = await mammoth.convertToHtml(
     { arrayBuffer: buffer },
     {

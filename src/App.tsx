@@ -6,22 +6,26 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-// Eager: layouts, guards, marketing entry — required on first paint.
-import StudentLayout from "./components/StudentLayout";
-import AdminLayout from "./components/AdminLayout";
-import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
-import CentreAdminDashboardRedirect from "./components/CentreAdminDashboardRedirect";
+// Eager: only what the public home page needs on first paint.
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import MetaPixel from "./components/MetaPixel";
+import VercelInsights from "./components/VercelInsights";
 import PublicLayout from "./components/PublicLayout";
 import Spinner from "./components/Spinner";
 import { AuthProvider } from "./context/AuthContext";
 import MaintenanceGate from "./components/MaintenanceGate";
 import LandingPage from "./pages/LandingPage";
-import LoginPage from "./pages/LoginPage";
-import SignupPage from "./pages/SignupPage";
-import LegacyOrNotFound from "./pages/LegacyOrNotFound";
+import { ADMIN_LOGIN_PATH } from "@/lib/adminLoginPath";
+
+// Lazy: signed-in layouts and guards, so visitors don't download the portal shell.
+const StudentLayout = lazy(() => import("./components/StudentLayout"));
+const AdminLayout = lazy(() => import("./components/AdminLayout"));
+const ProtectedAdminRoute = lazy(() => import("./components/ProtectedAdminRoute"));
+const CentreAdminDashboardRedirect = lazy(() => import("./components/CentreAdminDashboardRedirect"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const SignupPage = lazy(() => import("./pages/SignupPage"));
+const LegacyOrNotFound = lazy(() => import("./pages/LegacyOrNotFound"));
 
 // Lazy: every other page. Each becomes its own JS chunk.
 const CareerPage = lazy(() => import("./pages/CareerPage"));
@@ -175,6 +179,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <VercelInsights />
         <ScrollToTop />
         <MetaPixel />
         <AuthProvider>
@@ -291,7 +296,7 @@ const App = () => (
                 <Route path="/mentor/*" element={<Navigate to="/" replace />} />
 
                 {/* Staff auth */}
-                <Route path="/admin/login" element={<AdminLoginPage />} />
+                <Route path={ADMIN_LOGIN_PATH} element={<AdminLoginPage />} />
 
                 {/* Protected staff/admin pages */}
                 <Route

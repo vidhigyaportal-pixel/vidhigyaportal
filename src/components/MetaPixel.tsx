@@ -6,8 +6,11 @@ const SCRIPT_ID = "meta-pixel-script";
 
 const MetaPixel = () => {
   const location = useLocation();
+  // Never report staff pages: the sign-in address is meant to stay unlisted.
+  const isStaffPage = location.pathname.startsWith("/admin");
 
   useEffect(() => {
+    if (isStaffPage) return;
     if (!META_PIXEL_ID || typeof window === "undefined") {
       if (import.meta.env.DEV) {
         console.warn("Meta Pixel disabled: VITE_META_PIXEL_ID is not configured");
@@ -31,6 +34,8 @@ const MetaPixel = () => {
       fbq.push = fbq;
       window.fbq = fbq;
       window._fbq = fbq;
+      // Page views are sent by the effect below, which skips staff pages.
+      (fbq as unknown as { disablePushState: boolean }).disablePushState = true;
       fbq("init", META_PIXEL_ID);
     }
 
@@ -41,12 +46,12 @@ const MetaPixel = () => {
       script.src = "https://connect.facebook.net/en_US/fbevents.js";
       document.head.appendChild(script);
     }
-  }, []);
+  }, [isStaffPage]);
 
   useEffect(() => {
-    if (!META_PIXEL_ID || !window.fbq) return;
+    if (isStaffPage || !META_PIXEL_ID || !window.fbq) return;
     window.fbq("track", "PageView");
-  }, [location.pathname, location.search, location.hash]);
+  }, [isStaffPage, location.pathname, location.search, location.hash]);
 
   return null;
 };

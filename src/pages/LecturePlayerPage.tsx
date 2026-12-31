@@ -262,7 +262,7 @@ const LecturePlayerPage = () => {
     toast.success("Notes saved");
   };
 
-  if (loading || authLoading || !accessChecked) {
+  if (loading || authLoading || (course && !accessChecked)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <Loader2 className="h-7 w-7 animate-spin text-primary" />
@@ -273,9 +273,9 @@ const LecturePlayerPage = () => {
   if (!course || !activeLesson) {
     return (
       <div className="p-10 text-center">
-        <h1 className="font-display text-xl font-black text-foreground">No content available</h1>
-        <Link to={`/my-courses/${slug}`} className="mt-4 inline-block text-sm text-primary hover:underline">
-          Back to Study Material
+        <h1 className="font-display text-xl font-black text-foreground">{course ? "No content available" : "Course not found"}</h1>
+        <Link to={course ? `/my-courses/${slug}` : "/my-courses"} className="mt-4 inline-block text-sm text-primary hover:underline">
+          {course ? "Back to Study Material" : "Back to My Courses"}
         </Link>
       </div>
     );

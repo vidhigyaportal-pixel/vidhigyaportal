@@ -120,7 +120,7 @@ const CbtLoginPage = () => {
                 <ShieldCheck className="h-3.5 w-3.5" /> Secure Sign-In
               </div>
               <h2 className="mt-2 font-display text-2xl font-black text-vidhigya-ink">
-                Sign in to yout test
+                Sign in to your test
               </h2>
               <p className="mt-1 text-sm text-vidhigya-mist">
                 Use your <b>registration number</b> and <b>password</b>.

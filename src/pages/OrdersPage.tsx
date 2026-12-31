@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { LuLoaderCircle as Loader2, LuPackage as Package } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAppStore } from "@/store/useAppStore";
+import { useAuth } from "@/context/AuthContext";
 
 type OrderRow = {
   id: string;
@@ -30,6 +31,8 @@ const statusColor = (s: string) => {
 
 const OrdersPage = () => {
   const { user } = useAppStore();
+  const { session, loading: authLoading } = useAuth();
+  const location = useLocation();
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -46,6 +49,8 @@ const OrdersPage = () => {
       setLoading(false);
     })();
   }, [user]);
+
+  if (!authLoading && !session) return <Navigate to="/login" state={{ from: location }} replace />;
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">

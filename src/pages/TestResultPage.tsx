@@ -249,6 +249,8 @@ const TestResultPage = () => {
   const avgSecPerQ = total > 0 ? Math.round(seconds / total) : 0;
 
   const released = !!rankInfo?.released;
+  // The answer key stays closed to students until release; staff (under /admin) may always review.
+  const canReview = released || basePath === "/admin";
   const performanceLabel = accuracy >= 80 ? "Excellent" : accuracy >= 60 ? "Good" : accuracy >= 40 ? "Keep going" : "Needs work";
 
   const pieData = [
@@ -587,16 +589,21 @@ const TestResultPage = () => {
                         <td className="px-2 py-3 text-right">{acc}%</td>
                         <td className="px-2 py-3 text-right font-semibold">{stat.score.toFixed(1)} / {stat.maxScore.toFixed(0)}</td>
                         <td className="px-2 py-3 text-right">
-                          <Link to={`${basePath}/tests/${slug}/result/${id}/subject/${slugifySubject(subj)}`}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
-                            Review <ChevronRight className="h-3 w-3" />
-                          </Link>
+                          {canReview && (
+                            <Link to={`${basePath}/tests/${slug}/result/${id}/subject/${slugifySubject(subj)}`}
+                              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
+                              Review <ChevronRight className="h-3 w-3" />
+                            </Link>
+                          )}
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
+              {!canReview && (
+                <p className="mt-3 text-xs text-muted-foreground">Question-wise review is available after results are released.</p>
+              )}
             </div>
           )}
         </div>

@@ -7,6 +7,7 @@ import { useCourseDetail } from "@/hooks/useCourseDetail";
 import { useAuth } from "@/context/AuthContext";
 import { useBoostSettings } from "@/hooks/useBoostSettings";
 import { supabase } from "@/integrations/supabase/client";
+import { courseFileLink } from "@/lib/courseFiles";
 import {
   Dialog,
   DialogContent,
@@ -571,10 +572,7 @@ const CourseDetailPage = () => {
                     </div>
                     {enrolled ? (
                       <a
-                        href={pdf.file_url}
-                        download
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        {...courseFileLink(pdf.file_url)}
                         className="rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-primary-dark transition-colors shrink-0"
                       >
                         Download

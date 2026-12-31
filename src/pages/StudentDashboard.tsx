@@ -99,7 +99,7 @@ const StudentDashboard = () => {
       </section>
 
       {/* Progress + Schedule */}
-      <section className="grid gap-5 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Progress card */}
         <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-6">
           <div className="mb-5 flex items-center justify-between">
@@ -209,7 +209,7 @@ const StudentDashboard = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.continueWatching.slice(0, 3).map((cw) => (
               <Link
                 key={cw.course_id + cw.lesson_slug}

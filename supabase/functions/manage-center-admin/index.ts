@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { centreLoginError } from "../_shared/account-guard.ts";
+import { hasPermission, loadAccount } from "../_shared/permissions.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -36,6 +38,9 @@ Deno.serve(async (req) => {
       admin.rpc("has_role", { _user_id: userData.user.id, _role: "super_admin" }),
     ]);
     if (!isAdmin && !isSuper) return json(403, { error: "Only admins can manage centre logins" });
+    if (!(await hasPermission(admin, userData.user.id, "centres", "edit"))) {
+      return json(403, { error: "Your role does not allow managing centre logins" });
+    }
 
     const body = await req.json();
     const action = String(body?.action ?? "");
@@ -74,6 +79,13 @@ Deno.serve(async (req) => {
         if (createErr) throw createErr;
         target = created.user!;
       } else {
+        const denied = centreLoginError(
+          { isSuper: !!isSuper, isAdmin: true, centreIds: [] },
+          await loadAccount(admin, target.id),
+          centre_id,
+          "create",
+        );
+        if (denied) return json(403, { error: denied });
         const { error: updErr } = await admin.auth.admin.updateUserById(target.id, {
           password,
           email_confirm: true,

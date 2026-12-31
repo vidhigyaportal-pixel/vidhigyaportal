@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import VidhigyaBadge from "@/components/vidhigya/VidhigyaBadge";
 import { useSitePage } from "@/hooks/useSitePage";
 import Seo from "@/components/Seo";
@@ -38,6 +39,11 @@ const SitePageContent = ({ slug, fallbackTitle, badge = "Legal" }: Props) => {
               <div className="h-4 w-full bg-muted animate-pulse rounded" />
               <div className="h-4 w-5/6 bg-muted animate-pulse rounded" />
             </div>
+          ) : !html.trim() ? (
+            <p className="text-center text-sm text-muted-foreground">
+              This page is not available right now. Please{" "}
+              <Link to="/contact" className="font-semibold text-vidhigya-purple underline">contact us</Link> for a copy.
+            </p>
           ) : (
             <div
               className="prose prose-sm md:prose-base max-w-none prose-headings:font-display prose-headings:text-vidhigya-purple prose-a:text-vidhigya-orange"

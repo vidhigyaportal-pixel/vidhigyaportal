@@ -5,6 +5,8 @@
 // Supports dry_run (validates without writing). Returns per-row results.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { disallowedCourseIds, isStaffAccount } from "../_shared/account-guard.ts";
+import { hasPermission, isSuspended, loadAccount } from "../_shared/permissions.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -194,6 +196,28 @@ Deno.serve(async (req) => {
     } else if (isAnyAdmin && scopeCentreId) {
       forcedCentreId = scopeCentreId;
     }
+
+    if (!isAnyAdmin && isCentreStaff && (await isSuspended(admin, uid))) {
+      return json(403, { error: "This centre is currently suspended" });
+    }
+
+    // Custom roles: admins are checked platform-wide, centre staff at their centre.
+    const permissionCentre = isAnyAdmin ? null : forcedCentreId;
+    const permissions = new Map<string, boolean>();
+    const may = async (module: string, action: "create" | "edit") => {
+      const key = `${module}:${action}`;
+      let allowed = permissions.get(key);
+      if (allowed === undefined) {
+        allowed = await hasPermission(admin, uid, module, action, permissionCentre);
+        permissions.set(key, allowed);
+      }
+      return allowed;
+    };
+    const forbidden = () => json(403, { error: "Your role does not allow this import" });
+    if (kind === "centres" && !((await may("centres", "create")) && (await may("centres", "edit")))) return forbidden();
+    if (kind === "enrollments" && !(await may("students", "edit"))) return forbidden();
+    if (kind === "centre_courses" && !(await may("courses", "create"))) return forbidden();
+    if (kind === "students" && !(await may("students", "create")) && !(await may("students", "edit"))) return forbidden();
 
     const results: RowResult[] = [];
 
@@ -527,6 +551,56 @@ Deno.serve(async (req) => {
             throw new Error("A student with this roll number/phone already exists at a different centre");
           }
 
+          if (target) {
+            if (!(await may("students", "edit"))) throw new Error("Your role does not allow editing students");
+            // A roll number or phone must never select a staff account for overwriting.
+            if (isStaffAccount(await loadAccount(admin, target.user_id))) {
+              throw new Error("This roll number/phone belongs to a staff account");
+            }
+          }
+
+          // Course enrollments — accepts course_ids array (or comma string) and course_slugs
+          // (comma string), plus the course linked to the resolved batch.
+          const idList: string[] = [];
+          const rawIds = r.course_ids ?? r.course_id;
+          if (Array.isArray(rawIds)) {
+            for (const x of rawIds) {
+              const s = String(x ?? "").trim();
+              if (s) idList.push(s);
+            }
+          } else if (rawIds != null && String(rawIds).trim() !== "") {
+            String(rawIds).split(",").map((s) => s.trim()).filter(Boolean).forEach((s) => idList.push(s));
+          }
+          const slugList: string[] = [];
+          if (r.course_slugs != null && String(r.course_slugs).trim() !== "") {
+            String(r.course_slugs).split(",").map((s) => s.trim()).filter(Boolean).forEach((s) => slugList.push(s));
+          } else if (r.course_slug != null && String(r.course_slug).trim() !== "") {
+            slugList.push(String(r.course_slug).trim());
+          }
+          if (slugList.length) {
+            const { data: cs } = await admin.from("courses").select("id").in("slug", slugList);
+            (cs ?? []).forEach((c: any) => { if (c?.id) idList.push(String(c.id)); });
+          }
+          const linkedCourseId = batchId ? batchCourseById.get(batchId) ?? null : null;
+          if (linkedCourseId) idList.push(String(linkedCourseId));
+          const uniqIds = Array.from(new Set(idList));
+          if (!isAnyAdmin && uniqIds.length) {
+            const [{ data: courses }, { data: enrolled }] = await Promise.all([
+              admin.from("courses").select("id, centre_id, is_global").in("id", uniqIds),
+              target
+                ? admin.from("enrollments").select("course_id").eq("user_id", target.user_id)
+                : Promise.resolve({ data: [] }),
+            ]);
+            const refused = disallowedCourseIds({
+              requested: uniqIds,
+              courses: (courses ?? []) as any[],
+              staffCentreIds: [...staffCentres],
+              batchCourseIds: linkedCourseId ? [linkedCourseId] : [],
+              currentCourseIds: (enrolled ?? []).map((e: any) => e.course_id as string),
+            });
+            if (refused.length) throw new Error("Cannot enrol in a course from another centre");
+          }
+
           const toE164In = (p: string | null): string | null => {
             if (!p) return null;
             const digits = p.replace(/\D/g, "");
@@ -589,6 +663,7 @@ Deno.serve(async (req) => {
             // only create students stamped with their own centre_id (centreId
             // is already forced to their own centre above for non-admins).
             if (!isAnyAdmin && !isCentreStaff) throw new Error("Not authorised to create new students");
+            if (!(await may("students", "create"))) throw new Error("Your role does not allow adding students");
             if (!fullName) throw new Error("full_name (Student Name) is required to create a new student");
             // Every newly created centre student must be complete. Validation
             // happens per row so a CSV can import valid records while clearly
@@ -606,7 +681,7 @@ Deno.serve(async (req) => {
               ? `roll-${effectiveRoll}`
               : `phone-${phone}`;
             const email = `${emailSeed}@students.vidhigya.local`.toLowerCase().replace(/[^a-z0-9@.\-]/g, "");
-            const password = `Vidhigya@${Math.random().toString(36).slice(2, 10)}`;
+            const password = `Vidhigya@${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
 
             let newUid: string | null = null;
             const { data: created, error: cErr } = await withAuthRetry(() =>
@@ -621,8 +696,14 @@ Deno.serve(async (req) => {
               newUid = created.user.id;
             } else if (cErr) {
               const existingId = await findAuthUserIdByEmail(supabaseUrl, serviceKey, email);
-              if (existingId) newUid = existingId;
-              else throw new Error(cErr.message || "Failed to create auth user");
+              if (!existingId) throw new Error(cErr.message || "Failed to create auth user");
+              // Reusing a login must not hand over a staff account or another centre's student.
+              const account = await loadAccount(admin, existingId);
+              if (isStaffAccount(account)) throw new Error("This login belongs to a staff account");
+              if (!isAnyAdmin && account.profileCentreId && account.profileCentreId !== centreId) {
+                throw new Error("A student with this roll number/phone already exists at a different centre");
+              }
+              newUid = existingId;
             }
             if (!newUid) throw new Error("Failed to resolve auth user ID");
 
@@ -657,34 +738,7 @@ Deno.serve(async (req) => {
             results.push({ row: i + 1, ok: true, id: newUid });
           }
 
-          // Course enrollments — accepts course_ids array (or comma string) and course_slugs (comma string)
           if (resolvedUid) {
-            const idList: string[] = [];
-            const rawIds = r.course_ids ?? r.course_id;
-            if (Array.isArray(rawIds)) {
-              for (const x of rawIds) {
-                const s = String(x ?? "").trim();
-                if (s) idList.push(s);
-              }
-            } else if (rawIds != null && String(rawIds).trim() !== "") {
-              String(rawIds).split(",").map((s) => s.trim()).filter(Boolean).forEach((s) => idList.push(s));
-            }
-            const slugList: string[] = [];
-            if (r.course_slugs != null && String(r.course_slugs).trim() !== "") {
-              String(r.course_slugs).split(",").map((s) => s.trim()).filter(Boolean).forEach((s) => slugList.push(s));
-            } else if (r.course_slug != null && String(r.course_slug).trim() !== "") {
-              slugList.push(String(r.course_slug).trim());
-            }
-            if (slugList.length) {
-              const { data: cs } = await admin.from("courses").select("id").in("slug", slugList);
-              (cs ?? []).forEach((c: any) => { if (c?.id) idList.push(String(c.id)); });
-            }
-            // Auto-enroll into the course linked to the resolved batch
-            if (batchId) {
-              const linkedCourseId = batchCourseById.get(batchId);
-              if (linkedCourseId) idList.push(String(linkedCourseId));
-            }
-            const uniqIds = Array.from(new Set(idList));
             if (uniqIds.length) {
               // Course validity: expires_at = course.end_date (if any).
               const { data: endRows } = await admin

@@ -1,6 +1,7 @@
 // Cashfree: create payment order + payment session
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { cartQuantity } from "../_shared/payment-rules.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -52,6 +53,7 @@ Deno.serve(async (req) => {
 
     if (body.orderType === "cart") {
       if (!body.items?.length) return json({ error: "Cart empty" }, 400);
+      if (body.items.some((i) => i.type !== "book" && i.type !== "pack")) return json({ error: "Invalid item type" }, 400);
 
       const bookIds = body.items.filter((i) => i.type === "book").map((i) => i.id);
       const packIds = body.items.filter((i) => i.type === "pack").map((i) => i.id);
@@ -68,7 +70,7 @@ Deno.serve(async (req) => {
       for (const ci of body.items) {
         const src = ci.type === "book" ? (books || []).find((b: any) => b.id === ci.id) : (packs || []).find((p: any) => p.id === ci.id);
         if (!src) return json({ error: `Item not found: ${ci.id}` }, 400);
-        const qty = Math.max(1, Math.floor(ci.quantity || 1));
+        const qty = cartQuantity(ci.quantity);
         const price = Number(src.price);
         subtotal += price * qty;
         items.push({ item_type: ci.type, item_id: ci.id, item_title: src.title, unit_price: price, quantity: qty });
@@ -169,12 +171,18 @@ Deno.serve(async (req) => {
       })
       .select("id")
       .single();
-    if (oErr || !order) return json({ error: oErr?.message || "Order create failed" }, 500);
+    if (oErr || !order) {
+      console.error("order insert failed", oErr);
+      return json({ error: "Order create failed" }, 500);
+    }
 
     const { error: itemsErr } = await admin
       .from("order_items")
       .insert(items.map((i) => ({ ...i, order_id: order.id })));
-    if (itemsErr) return json({ error: "Order items failed: " + itemsErr.message }, 500);
+    if (itemsErr) {
+      console.error("order items insert failed", itemsErr);
+      return json({ error: "Order create failed" }, 500);
+    }
 
     if (couponId) {
       const { error: redErr } = await admin.from("coupon_redemptions").insert({
@@ -228,7 +236,8 @@ Deno.serve(async (req) => {
     const cfJson = await cfRes.json();
     if (!cfRes.ok || !cfJson.payment_session_id) {
       await admin.from("orders").update({ status: "failed", notes: `cf_create_failed: ${JSON.stringify(cfJson)}` }).eq("id", order.id);
-      return json({ error: cfJson.message || "Cashfree order failed", details: cfJson }, 502);
+      console.error("cashfree order failed", cfJson);
+      return json({ error: cfJson.message || "Cashfree order failed" }, 502);
     }
 
     await admin.from("orders").update({
@@ -241,11 +250,17 @@ Deno.serve(async (req) => {
     // for enquiries originally submitted anonymously (the caller here is
     // always the same authenticated user completing the payment).
     if (body.orderType === "course" && (body as any).enquiryId) {
+      // Only an enquiry for this course that is anonymous or the caller's own: the
+      // id comes from the browser.
       await admin.from("course_enquiries").update({
         payment_order_id: order.id,
         payment_status: "initiated",
         user_id: user.id,
-      }).eq("id", (body as any).enquiryId);
+      })
+        .eq("id", (body as any).enquiryId)
+        .eq("course_id", body.courseId)
+        .neq("payment_status", "paid")
+        .or(`user_id.is.null,user_id.eq.${user.id}`);
     }
 
     return json({
@@ -256,7 +271,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error(e);
-    return json({ error: (e as Error).message }, 500);
+    return json({ error: "Could not start payment" }, 500);
   }
 });
 

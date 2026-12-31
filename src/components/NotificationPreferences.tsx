@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LuBell as Bell, LuMail as Mail, LuMessageCircle as MessageCircle, LuMessageSquare as MessageSquare, LuCalendarClock as CalendarClock, LuCreditCard as CreditCard, LuSparkles as Sparkles, LuLoaderCircle as Loader2 } from "react-icons/lu";
+import { LuBell as Bell, LuMail as Mail, LuCalendarClock as CalendarClock, LuCreditCard as CreditCard, LuSparkles as Sparkles, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -31,23 +31,11 @@ const DEFAULT_PREFS: Prefs = {
 };
 
 const CATEGORIES: Array<{
-  key: "mentor_message" | "doubt_answered" | "live_class_reminder" | "payment_receipt" | "system";
+  key: "live_class_reminder" | "payment_receipt" | "system";
   label: string;
   description: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    key: "mentor_message",
-    label: "Mentor messages",
-    description: "Direct messages from your mentor",
-    icon: MessageCircle,
-  },
-  {
-    key: "doubt_answered",
-    label: "Doubt answers",
-    description: "When a teacher or AI answers your question",
-    icon: MessageSquare,
-  },
   {
     key: "live_class_reminder",
     label: "Live class reminders",

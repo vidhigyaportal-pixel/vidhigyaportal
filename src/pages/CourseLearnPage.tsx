@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { useParams, useSearchParams, Link, useNavigate } from "react-router-dom";
 import { LuArrowLeft as ArrowLeft, LuCircleCheck as CheckCircle2, LuCircle as Circle, LuCircleDot as CircleDot, LuMenu as Menu, LuFileText as FileText, LuChevronRight as ChevronRight, LuChevronDown as ChevronDown, LuVideo as VideoIcon, LuPlay as Play, LuLock as Lock } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
+import { courseFileLink } from "@/lib/courseFiles";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
@@ -343,9 +344,7 @@ function TopicPane({
               {pdfs.map((p) => (
                 <a
                   key={p.id}
-                  href={p.file_url}
-                  target="_blank"
-                  rel="noreferrer"
+                  {...courseFileLink(p.file_url)}
                   className="flex items-center gap-2 p-3 border rounded hover:bg-muted/40"
                 >
                   <FileText className="h-4 w-4 text-primary" />
@@ -467,7 +466,7 @@ function PdfsTab({ topic }: { topic: CourseTopic }) {
   return (
     <div className="space-y-2 pt-2">
       {topic.pdfs.map((p) => (
-        <a key={p.id} href={p.file_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 p-2 border rounded hover:bg-muted/50">
+        <a key={p.id} {...courseFileLink(p.file_url)} className="flex items-center gap-2 p-2 border rounded hover:bg-muted/50">
           <FileText className="h-4 w-4" /><span className="flex-1 text-sm">{p.title}</span><span className="text-xs text-muted-foreground">Download</span>
         </a>
       ))}

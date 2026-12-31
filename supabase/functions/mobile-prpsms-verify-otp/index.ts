@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { claimOtpAttempt, MAX_OTP_ATTEMPTS } from "../_shared/otp.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,13 +73,19 @@ Deno.serve(async (req) => {
       return json(400, { error: "OTP expired" });
     }
 
-    const eligible = unexpired.filter((candidate) => (candidate.attempts ?? 0) < 5);
-    if (!eligible.length) {
+    const eligible = unexpired.filter((candidate) => (candidate.attempts ?? 0) < MAX_OTP_ATTEMPTS);
+    // Count the attempt on each code BEFORE comparing, atomically, so parallel
+    // guesses cannot all be checked against the same attempt count.
+    const claimed: typeof eligible = [];
+    for (const candidate of eligible) {
+      if (await claimOtpAttempt(admin, candidate)) claimed.push(candidate);
+    }
+    if (!claimed.length) {
       return json(429, { error: "Too many attempts" });
     }
 
     let matchedRecord: (typeof eligible)[number] | undefined;
-    for (const candidate of eligible) {
+    for (const candidate of claimed) {
       const hash = await sha256Hex(`${e164}:${candidate.purpose}:${otp}`);
       if (hash === candidate.otp_hash) {
         matchedRecord = candidate;
@@ -86,17 +93,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (!matchedRecord) {
-      await Promise.all(
-        eligible.map((candidate) =>
-          admin
-            .from("phone_otps")
-            .update({ attempts: (candidate.attempts ?? 0) + 1 })
-            .eq("id", candidate.id)
-        ),
-      );
-      return json(400, { error: "Incorrect OTP" });
-    }
+    if (!matchedRecord) return json(400, { error: "Incorrect OTP" });
 
     // A successful login consumes every outstanding code for this phone so
     // an older delayed SMS cannot be replayed later.
@@ -206,6 +203,6 @@ Deno.serve(async (req) => {
     });
   } catch (error) {
     console.error("mobile-prpsms-verify-otp failed", error);
-    return json(500, { error: (error as Error).message });
+    return json(500, { error: "Could not verify OTP. Please try again." });
   }
 });

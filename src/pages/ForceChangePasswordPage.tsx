@@ -1,50 +1,32 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { LuFlame as Flame, LuLock as Lock, LuLoaderCircle as Loader2, LuEye as Eye, LuEyeOff as EyeOff, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
+import { needsPasswordChange } from "@/lib/forcedPassword";
 
 const ForceChangePasswordPage = () => {
   const navigate = useNavigate();
-  const { session, user, loading } = useAuth();
+  const { session, user, loading, roleReady, isStaff, isCenterAdmin } = useAuth();
+  const home = isStaff ? "/admin/dashboard" : isCenterAdmin ? "/admin/students" : "/dashboard";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const passwordSaved = useRef(false);
   const [show, setShow] = useState(false);
 
-  // If no session, send to login. If flag is not set, send to dashboard.
-  // If the user has already updated their password before (updated_at is well
-  // after created_at) but the flag is stale, clear it automatically and exit.
+  // Signed out goes to sign-in; anyone without the flag goes to their own home.
   useEffect(() => {
     if (loading) return;
     if (!session) {
       navigate("/login", { replace: true });
       return;
     }
-    const mustChange = Boolean(
-      (user?.app_metadata as Record<string, unknown> | undefined)?.must_change_password,
-    );
-    if (!mustChange) {
-      navigate("/teacher/dashboard", { replace: true });
-      return;
+    if (roleReady && !needsPasswordChange(user, false)) {
+      navigate(home, { replace: true });
     }
-
-    // Stale-flag recovery: if the auth user was updated more than 60s after
-    // creation, they have already changed their password at least once. The
-    // edge function call must have failed previously — clear it now.
-    const createdAt = user?.created_at ? new Date(user.created_at).getTime() : 0;
-    const updatedAt = user?.updated_at ? new Date(user.updated_at).getTime() : 0;
-    if (createdAt && updatedAt && updatedAt - createdAt > 60_000) {
-      (async () => {
-        const { error } = await supabase.functions.invoke("clear-password-flag");
-        if (!error) {
-          await supabase.auth.refreshSession();
-          navigate("/teacher/dashboard", { replace: true });
-        }
-      })();
-    }
-  }, [loading, session, user, navigate]);
+  }, [loading, session, user, roleReady, home, navigate]);
 
   const submit = async () => {
     if (password.length < 8) {
@@ -56,23 +38,28 @@ const ForceChangePasswordPage = () => {
       return;
     }
     setSubmitting(true);
-    const { error: updErr } = await supabase.auth.updateUser({ password });
-    if (updErr) {
-      setSubmitting(false);
-      toast.error(updErr.message);
-      return;
+    // Once the password is saved, a retry only needs to clear the flag: sending the
+    // same password again would be refused as unchanged.
+    if (!passwordSaved.current) {
+      const { error: updErr } = await supabase.auth.updateUser({ password });
+      if (updErr) {
+        setSubmitting(false);
+        toast.error(updErr.message);
+        return;
+      }
+      passwordSaved.current = true;
     }
     const { error: clearErr } = await supabase.functions.invoke("clear-password-flag");
     if (clearErr) {
-      // Password was changed but flag wasn't cleared — still proceed but warn.
-      toast.error("Password updated, but please refresh if prompted again.");
-    } else {
-      toast.success("Password updated. Welcome to Vidhigya!");
+      setSubmitting(false);
+      toast.error("Your password is saved, but we could not finish. Please press the button again.");
+      return;
     }
+    toast.success("Password updated. Welcome to Vidhigya!");
     // Refresh session so the new app_metadata is picked up.
     await supabase.auth.refreshSession();
     setSubmitting(false);
-    navigate("/teacher/dashboard", { replace: true });
+    navigate(home, { replace: true });
   };
 
   return (

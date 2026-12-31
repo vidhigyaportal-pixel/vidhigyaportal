@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { toE164, sha256Hex } from "../_shared/saakshi-sms.ts";
+import { claimOtpAttempt } from "../_shared/otp.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,12 +49,13 @@ Deno.serve(async (req) => {
     if (new Date(record.expires_at).getTime() < Date.now()) {
       return new Response(JSON.stringify({ error: "OTP expired" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    if ((record.attempts ?? 0) >= 5) {
+    // Count the attempt before comparing, atomically, so parallel guesses cannot
+    // all be checked against the same attempt count.
+    if (!(await claimOtpAttempt(supabase, record))) {
       return new Response(JSON.stringify({ error: "Too many attempts" }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     const hash = await sha256Hex(`${e164}:${purpose}:${otp}`);
     if (hash !== record.otp_hash) {
-      await supabase.from("phone_otps").update({ attempts: (record.attempts ?? 0) + 1 }).eq("id", record.id);
       return new Response(JSON.stringify({ error: "Incorrect OTP" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     await supabase.from("phone_otps").update({ verified_at: new Date().toISOString() }).eq("id", record.id);
@@ -159,6 +161,11 @@ Deno.serve(async (req) => {
       if (!email) {
         return new Response(JSON.stringify({ error: "Account has no email" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
+      const { data: suspended, error: suspendedError } = await supabase.rpc("is_centre_suspended_for_user", { _user_id: profile.user_id });
+      if (suspendedError) throw suspendedError;
+      if (suspended) {
+        return new Response(JSON.stringify({ error: "This centre is currently suspended. Please contact Vidhigya HQ." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       const { data: link, error: linkErr } = await supabase.auth.admin.generateLink({
         type: "recovery", email,
       });
@@ -190,6 +197,7 @@ Deno.serve(async (req) => {
     }
     return new Response(JSON.stringify({ ok: true, purpose, phone: e164, valid_for_minutes: 10 }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    console.error("prpsms-verify-otp failed", e);
+    return new Response(JSON.stringify({ error: "Could not verify OTP. Please try again." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });

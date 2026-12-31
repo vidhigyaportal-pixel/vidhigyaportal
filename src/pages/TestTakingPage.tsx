@@ -14,6 +14,7 @@ import TestImage from "@/components/test/TestImage";
 import { optionLabel, resolveOptionStyle } from "@/lib/optionLabel";
 import { sortSubjects } from "@/lib/tests/subjectOrder";
 import { getStudentAttemptGate, isAlreadyAttemptedError } from "@/lib/testAttemptGuard";
+import { submitAttempt } from "@/lib/tests/submitAttempt";
 
 type QuestionType =
   | "mcq-single"
@@ -123,6 +124,7 @@ const TestTakingPage = () => {
   const [tabSwitches, setTabSwitches] = useState(0);
   const [showTabWarning, setShowTabWarning] = useState(false);
   const [showAutoBlocked, setShowAutoBlocked] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const tabSwitchesRef = useRef(0);
   const blockedRef = useRef(false);
   const lastViolationAtRef = useRef<number>(0);
@@ -348,6 +350,7 @@ const TestTakingPage = () => {
         blockedRef.current = true;
         setShowTabWarning(false);
         setShowAutoBlocked(true);
+        setSubmitting(true);
         // Persist once more, THEN auto-submit, so submit_test_attempt scores the latest answers.
         (async () => {
           try { await persistProgressRef.current?.(answersRef.current, statusesRef.current); } catch { /* ignore */ }
@@ -803,6 +806,7 @@ const TestTakingPage = () => {
   const handleSubmit = async (auto = false) => {
     if (!attemptId) return;
     setSubmitting(true);
+    setSubmitFailed(false);
     // Always read from refs so auto-submit (triggered from event handlers) sees
     // the latest answers/statuses, not a stale React-closure snapshot.
     const latestAnswers: Record<string, AnswerVal> = { ...answersRef.current };
@@ -816,7 +820,7 @@ const TestTakingPage = () => {
     answersRef.current = latestAnswers;
     statusesRef.current = latestStatuses;
     const saved = await persistProgress(latestAnswers, latestStatuses);
-    await supabase.from("test_attempts").update({
+    const error = await submitAttempt(() => supabase.from("test_attempts").update({
       answers: saved?.answers ?? latestAnswers,
       question_statuses: saved?.statuses ?? latestStatuses,
       status: auto ? "auto_submitted" : "submitted",
@@ -826,38 +830,41 @@ const TestTakingPage = () => {
         tab_switches: tabSwitchesRef.current,
         ...(blockedRef.current ? { auto_submitted_reason: "window_switch" } : {}),
       },
-    }).eq("id", attemptId);
-    const { error } = await supabase.rpc("submit_test_attempt", { _attempt_id: attemptId });
-    if (error) toast.error(error.message);
-    else {
-      // Subject-wise marks are computed synchronously by the scoring RPC —
-      // show them immediately rather than making the student wait for the
-      // result page (which may be locked until an admin releases results).
-      const { data: fresh } = await supabase
-        .from("test_attempts")
-        .select("metadata")
-        .eq("id", attemptId)
-        .maybeSingle();
-      const metaQuestions = ((fresh as any)?.metadata?.questions ?? []) as Array<{
-        subject?: string; marks?: number; max_marks?: number;
-      }>;
-      if (metaQuestions.length) {
-        const bySubject = new Map<string, { score: number; max: number }>();
-        metaQuestions.forEach((q) => {
-          const subj = q.subject || "General";
-          const cur = bySubject.get(subj) ?? { score: 0, max: 0 };
-          cur.score += Number(q.marks ?? 0);
-          cur.max += Number(q.max_marks ?? 0);
-          bySubject.set(subj, cur);
-        });
-        const subjects = sortSubjects(bySubject.keys(), test?.exam_pattern)
-          .map((subject) => ({ subject, ...bySubject.get(subject)! }));
-        setSubmittedSubjects(subjects);
-        setSubmittedTotal({
-          score: subjects.reduce((s, x) => s + x.score, 0),
-          max: subjects.reduce((s, x) => s + x.max, 0),
-        });
-      }
+    }).eq("id", attemptId), () => supabase.rpc("submit_test_attempt", { _attempt_id: attemptId }));
+    if (error) {
+      // Stay on the test with the local backup intact, so the student can submit again.
+      toast.error(`Your test was not submitted: ${error.message}. Check your connection and try again.`);
+      setSubmitting(false);
+      setSubmitFailed(true);
+      return;
+    }
+    // Subject-wise marks are computed synchronously by the scoring RPC —
+    // show them immediately rather than making the student wait for the
+    // result page (which may be locked until an admin releases results).
+    const { data: fresh } = await supabase
+      .from("test_attempts")
+      .select("metadata")
+      .eq("id", attemptId)
+      .maybeSingle();
+    const metaQuestions = ((fresh as any)?.metadata?.questions ?? []) as Array<{
+      subject?: string; marks?: number; max_marks?: number;
+    }>;
+    if (metaQuestions.length) {
+      const bySubject = new Map<string, { score: number; max: number }>();
+      metaQuestions.forEach((q) => {
+        const subj = q.subject || "General";
+        const cur = bySubject.get(subj) ?? { score: 0, max: 0 };
+        cur.score += Number(q.marks ?? 0);
+        cur.max += Number(q.max_marks ?? 0);
+        bySubject.set(subj, cur);
+      });
+      const subjects = sortSubjects(bySubject.keys(), test?.exam_pattern)
+        .map((subject) => ({ subject, ...bySubject.get(subject)! }));
+      setSubmittedSubjects(subjects);
+      setSubmittedTotal({
+        score: subjects.reduce((s, x) => s + x.score, 0),
+        max: subjects.reduce((s, x) => s + x.max, 0),
+      });
     }
     try {
       localStorage.removeItem(`attempt:${attemptId}:answers`);
@@ -867,6 +874,7 @@ const TestTakingPage = () => {
       ? "/cbt/submitted"
       : `/tests/${slug}/result/${attemptId}`;
     // When blocked by window-switch we show a dedicated modal instead of success
+    setSubmitting(false);
     if (!blockedRef.current) setShowSuccess(true);
   };
 
@@ -1197,7 +1205,7 @@ const TestTakingPage = () => {
         </div>
 
         {/* === Right rail === */}
-        <aside className={`lg:w-[300px] lg:shrink-0 border-t lg:border-t-0 lg:border-l border-neutral-200 bg-white flex flex-col ${paletteOpen ? "fixed inset-x-0 bottom-0 top-24 z-40 lg:static" : "hidden lg:flex"}`}>
+        <aside className={`lg:w-[300px] lg:shrink-0 border-t lg:border-t-0 lg:border-l border-neutral-200 bg-white flex flex-col ${paletteOpen ? "fixed inset-x-0 bottom-0 top-[7.125rem] z-40 lg:static" : "hidden lg:flex"}`}>
           <div className="p-3 space-y-3 overflow-y-auto flex-1">
             <CandidateCard name={candidate.name} avatarUrl={candidate.avatar} />
 
@@ -1408,17 +1416,19 @@ const TestTakingPage = () => {
               <ShieldAlert className="h-12 w-12 text-red-600" />
             </div>
             <h3 className="mt-5 font-display text-xl font-black text-neutral-900">
-              Test auto-submitted
+              {submitFailed ? "Test not submitted yet" : submitting ? "Submitting your test..." : "Test auto-submitted"}
             </h3>
             <p className="mt-3 text-sm text-neutral-600 leading-relaxed">
-              You switched the test window 3 times. As per the exam policy, your test has been
-              submitted automatically. The Vidhigya team will review your attempt.
+              {submitFailed
+                ? "You switched the test window 3 times, but the test could not be sent. Your answers are kept on this device. Check your connection and try again."
+                : "You switched the test window 3 times. As per the exam policy, your test is submitted automatically. The Vidhigya team will review your attempt."}
             </p>
             <button
-              onClick={() => navigate(successTargetRef.current, { replace: true })}
-              className="mt-6 w-full rounded-md bg-red-600 hover:bg-red-700 px-5 py-2.5 text-xs font-black text-white uppercase tracking-wider"
+              onClick={() => submitFailed ? handleSubmit(true) : navigate(successTargetRef.current, { replace: true })}
+              disabled={submitting && !submitFailed}
+              className="mt-6 w-full rounded-md bg-red-600 hover:bg-red-700 px-5 py-2.5 text-xs font-black text-white uppercase tracking-wider disabled:opacity-50"
             >
-              Exit Test
+              {submitFailed ? "Retry submission" : "Exit Test"}
             </button>
           </div>
         </div>

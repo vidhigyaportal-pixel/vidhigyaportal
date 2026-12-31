@@ -4,6 +4,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { resolveCallerAccess } from "../_shared/authz.ts";
 import { withAuthRetry } from "../_shared/retry.ts";
+import { isStaffAccount } from "../_shared/account-guard.ts";
+import { hasPermission, isSuspended, loadAccount } from "../_shared/permissions.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,12 +43,19 @@ Deno.serve(async (req) => {
     const userId = String(body?.user_id ?? "");
     if (!userId) return json(400, { error: "Missing user_id" });
 
-    // Centre admins may only touch students mapped to a centre they staff.
+    const target = await loadAccount(admin, userId);
+    // Centre staff may only touch students mapped to a centre they staff.
     if (!access.isAdminOrSuper) {
-      const { data: target } = await admin.from("profiles").select("centre_id").eq("user_id", userId).maybeSingle();
-      if (!target?.centre_id || !access.centreIds.has(target.centre_id)) {
+      if (await isSuspended(admin, access.userId)) return json(403, { error: "This centre is currently suspended" });
+      if (!target.profileCentreId || !access.centreIds.has(target.profileCentreId)) {
         return json(403, { error: "That student is not in your centre" });
       }
+    }
+    // Never another staff member's password: that would be an account takeover.
+    if (isStaffAccount(target)) return json(403, { error: "That account is a staff account, not a student" });
+    const centreScope = access.isAdminOrSuper ? null : target.profileCentreId;
+    if (!(await hasPermission(admin, access.userId, "students", "edit", centreScope))) {
+      return json(403, { error: "Your role does not allow editing students" });
     }
 
     let password = String(body?.password ?? "").trim();

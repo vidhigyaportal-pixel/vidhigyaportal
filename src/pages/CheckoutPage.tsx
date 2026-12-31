@@ -31,7 +31,7 @@ const CheckoutPage = () => {
   const placeOrder = async () => {
     if (!user) {
       toast.error("Please sign in to checkout");
-      navigate("/login");
+      navigate("/login?redirect=%2Fe-store%2Fcheckout");
       return;
     }
     if (cart.length === 0) {
@@ -91,7 +91,7 @@ const CheckoutPage = () => {
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
                 />
                 <CityAutocompleteInput
-                  className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                   placeholder="City"
                   value={form.city}
                   onChange={(city) => setForm({ ...form, city })}

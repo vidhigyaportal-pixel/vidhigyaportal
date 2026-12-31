@@ -67,7 +67,8 @@ Deno.serve(async (req) => {
     });
     const cfJson = await cfRes.json();
     if (!cfRes.ok || !cfJson.payment_session_id) {
-      return json({ error: cfJson.message || "Cashfree order failed", details: cfJson }, 502);
+      console.error("cashfree order failed", cfJson);
+      return json({ error: cfJson.message || "Cashfree order failed" }, 502);
     }
 
     await admin.from("boost_registrations").update({
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error(e);
-    return json({ error: (e as Error).message }, 500);
+    return json({ error: "Could not start payment" }, 500);
   }
 });
 

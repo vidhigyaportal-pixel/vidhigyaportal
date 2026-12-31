@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { renderTemplate, sendSms, toDestNumber, toE164, TEMPLATES, TemplateName } from "../_shared/saakshi-sms.ts";
+import { hasPermission } from "../_shared/permissions.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,6 +16,8 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
+  // Set once this request owns the broadcast, so a crash does not leave it "running".
+  let releaseClaim: (() => PromiseLike<unknown>) | null = null;
   try {
     const { broadcast_id } = (await req.json().catch(() => ({}))) as { broadcast_id?: string };
     if (!broadcast_id) {
@@ -39,6 +42,11 @@ Deno.serve(async (req) => {
     }
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    // Free-form bulk SMS has no permission module of its own: "sms" is granted to
+    // super admins and to admins who have no restricted custom role.
+    if (!(await hasPermission(supabase, userData.user.id, "sms", "create"))) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const { data: bc, error: bcErr } = await supabase.from("sms_broadcasts").select("*").eq("id", broadcast_id).maybeSingle();
     if (bcErr || !bc) {
       return new Response(JSON.stringify({ error: "Broadcast not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -49,6 +57,19 @@ Deno.serve(async (req) => {
     if (bc.status === "running" || bc.status === "completed") {
       return new Response(JSON.stringify({ error: `Broadcast already ${bc.status}` }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
+
+    // Claim the broadcast in one statement: two clicks must not both send it.
+    const { data: claimed, error: claimErr } = await supabase
+      .from("sms_broadcasts")
+      .update({ status: "running", started_at: new Date().toISOString() })
+      .eq("id", broadcast_id)
+      .not("status", "in", "(running,completed)")
+      .select("id");
+    if (claimErr) throw claimErr;
+    if (!claimed?.length) {
+      return new Response(JSON.stringify({ error: "Broadcast already running" }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    releaseClaim = () => supabase.from("sms_broadcasts").update({ status: "failed" }).eq("id", broadcast_id).eq("status", "running");
 
     // Expand audience if no recipients are pre-loaded.
     const { count: existingRecip } = await supabase
@@ -150,6 +171,7 @@ Deno.serve(async (req) => {
 
     return new Response(JSON.stringify({ ok: true, sent: sentCount ?? 0, failed: failedCount ?? 0 }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
+    if (releaseClaim) await releaseClaim();
     return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });

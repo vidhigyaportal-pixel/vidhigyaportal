@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { roleHasScope } from "../_shared/permissions.ts";
+import { withAuthRetry } from "../_shared/retry.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -25,32 +27,11 @@ Deno.serve(async (req) => {
     const token = authHeader.replace("Bearer ", "");
     const admin = createClient(supabaseUrl, serviceKey);
 
-    // Decode JWT payload (gateway already verified the signature when verify_jwt=true,
-    // and we re-check authorization via has_role below using service role).
-    let userId: string | null = null;
-    let userEmail: string | null = null;
-    try {
-      const payloadB64 = token.split(".")[1];
-      const padded = payloadB64.replace(/-/g, "+").replace(/_/g, "/");
-      const json = atob(padded + "===".slice((padded.length + 3) % 4));
-      const claims = JSON.parse(json);
-      userId = claims?.sub ?? null;
-      userEmail = claims?.email ?? null;
-    } catch (_) { /* fall through */ }
-
-    // Fallback to SDK lookup if decoding failed.
-    if (!userId) {
-      try {
-        const { data: u } = await admin.auth.getUser(token);
-        if (u?.user) {
-          userId = u.user.id;
-          userEmail = u.user.email ?? null;
-        }
-      } catch (_) { /* ignore */ }
-    }
-
-    if (!userId) return json(401, { error: "Unauthorized" });
-    const userData = { user: { id: userId, email: userEmail } };
+    // The gateway does not check this function's JWT (verify_jwt = false), so the
+    // signature must be verified here: getUser() does that, decoding does not.
+    const { data: caller, error: callerErr } = await withAuthRetry(() => admin.auth.getUser(token));
+    if (callerErr || !caller?.user) return json(401, { error: "Unauthorized" });
+    const userData = { user: { id: caller.user.id, email: caller.user.email ?? null } };
     const { data: isSuper } = await admin.rpc("has_role", {
       _user_id: userData.user.id,
       _role: "super_admin",
@@ -108,6 +89,10 @@ Deno.serve(async (req) => {
       const phone = body?.phone ? String(body.phone).trim() : null;
       if (!email || !password || password.length < 8 || !full_name)
         return json(400, { error: "email, full_name and password (min 8 chars) required" });
+      const custom_role_id_create = body?.custom_role_id ? String(body.custom_role_id) : null;
+      if (custom_role_id_create && !(await roleHasScope(admin, custom_role_id_create, "admin"))) {
+        return json(400, { error: "That is not an admin role" });
+      }
 
       const { data: existing } = await admin.auth.admin.listUsers({ perPage: 1000 });
       let user = existing?.users.find((u) => u.email?.toLowerCase() === email);
@@ -122,6 +107,11 @@ Deno.serve(async (req) => {
         if (cErr) throw cErr;
         user = created.user!;
       } else {
+        const { data: existingIsSuper, error: superErr } = await admin.rpc("has_role", {
+          _user_id: user.id,
+          _role: "super_admin",
+        });
+        if (superErr || existingIsSuper) return json(403, { error: "Cannot modify a super admin" });
         await admin.auth.admin.updateUserById(user.id, {
           password,
           email_confirm: true,
@@ -138,7 +128,6 @@ Deno.serve(async (req) => {
         .insert({ user_id: user.id, role: "admin" });
       if (rErr) throw rErr;
       // Optional: assign a custom admin role on creation
-      const custom_role_id_create = body?.custom_role_id ? String(body.custom_role_id) : null;
       if (custom_role_id_create) {
         await admin.from("role_assignments").delete().eq("user_id", user.id);
         await admin.from("role_assignments").insert(
@@ -156,6 +145,9 @@ Deno.serve(async (req) => {
         _user_id: user_id, _role: "super_admin",
       });
       if (targetIsSuper) return json(403, { error: "Cannot modify a super admin" });
+      if (role_id && !(await roleHasScope(admin, role_id, "admin"))) {
+        return json(400, { error: "That is not an admin role" });
+      }
       await admin.from("role_assignments").delete().eq("user_id", user_id);
       if (role_id) {
         await admin.from("role_assignments").insert(

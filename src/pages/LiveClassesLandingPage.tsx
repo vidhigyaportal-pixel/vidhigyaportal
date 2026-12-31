@@ -119,10 +119,10 @@ const LiveClassesLandingPage = () => {
               {user ? "View My Classes" : "Join the Next Class"} <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              to="/educators"
+              to="/about"
               className="inline-flex items-center gap-2 rounded-pill border border-white/20 bg-white/5 px-7 py-3 text-sm font-bold text-white backdrop-blur-sm hover:bg-white/10 transition-colors"
             >
-              Meet the Educators
+              About Vidhigya
             </Link>
           </div>
 

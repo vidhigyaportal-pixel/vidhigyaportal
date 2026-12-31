@@ -1,9 +1,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { clientIp, withinLimit } from "../_shared/rate-limit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SETTINGS_ID = "a0000000-0000-0000-0000-0000000b0057";
+// A school may register a whole class from one connection, so this is generous.
+const MAX_REGISTRATIONS_PER_IP_PER_HOUR = 60;
+const MAX_FIELD_LENGTH = 200;
 
 type RegistrationInput = {
   full_name?: string;
@@ -25,7 +29,7 @@ type RegistrationInput = {
   coupon_code?: string | null;
 };
 
-const cleanText = (value: unknown) => typeof value === "string" ? value.trim() : "";
+const cleanText = (value: unknown) => typeof value === "string" ? value.trim().slice(0, MAX_FIELD_LENGTH) : "";
 const nullableText = (value: unknown) => cleanText(value) || null;
 const digits = (value: unknown) => cleanText(value).replace(/\D/g, "");
 
@@ -48,6 +52,10 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+    const ip = clientIp(req.headers);
+    if (ip && !(await withinLimit(admin, `boost:ip:${ip}`, MAX_REGISTRATIONS_PER_IP_PER_HOUR, 3600))) {
+      return json({ error: "Too many registrations from this connection. Please try again later." }, 429);
+    }
     let duplicateQuery = admin
       .from("boost_registrations")
       .select("email")
@@ -141,7 +149,7 @@ Deno.serve(async (req) => {
     return json({ registration_id: registration.id, admit_card_number: registration.admit_card_number, amount });
   } catch (error) {
     console.error(error);
-    return json({ error: error instanceof Error ? error.message : "Could not create registration" }, 500);
+    return json({ error: "Could not create registration" }, 500);
   }
 });
 

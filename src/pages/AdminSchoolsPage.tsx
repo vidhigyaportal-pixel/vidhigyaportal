@@ -91,12 +91,24 @@ const AdminSchoolsPage = () => {
   const reload = async () => {
     setLoading(true);
     const { data, error } = await (supabase as any)
-      .from("schools").select("*").order("created_at", { ascending: false });
+      .from("schools")
+      .select("id, name, code, city, country, board, address, is_active, created_at")
+      .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     const list: SchoolRow[] = data ?? [];
 
     if (list.length) {
       const ids = list.map((s) => s.id);
+      // Contact details are staff-only columns. Without them an edit would save blanks.
+      const { data: contacts, error: contactError } = await supabase.rpc("admin_get_school_contacts", { _school_ids: ids });
+      if (contactError) {
+        toast.error(contactError.message);
+        setSchools([]);
+        setLoading(false);
+        return;
+      }
+      const contactById = new Map((contacts ?? []).map((c) => [c.id, c]));
+      list.forEach((s) => Object.assign(s, contactById.get(s.id)));
       const { data: counts } = await (supabase as any)
         .from("profiles").select("school_id").in("school_id", ids);
       const map = new Map<string, number>();

@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { renderTemplate, sendSms, toDestNumber, toE164, TEMPLATES, TemplateName } from "../_shared/saakshi-sms.ts";
+import { hasPermission } from "../_shared/permissions.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,7 +45,10 @@ Deno.serve(async (req) => {
       }
       senderId = userData.user.id;
       const { data: isAdmin } = await userClient.rpc("is_admin_or_super", { _user_id: senderId });
-      if (!isAdmin) {
+      // Arbitrary SMS has no permission module of its own: "sms" is granted to super
+      // admins and to admins who have no restricted custom role.
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
+      if (!isAdmin || !(await hasPermission(admin, senderId, "sms", "create"))) {
         return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
     }

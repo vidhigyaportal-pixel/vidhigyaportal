@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { LuArrowLeft as ArrowLeft, LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuCircleMinus as MinusCircle, LuTarget as Target, LuLoaderCircle as Loader2 } from "react-icons/lu";
+import { LuArrowLeft as ArrowLeft, LuCircleCheck as CheckCircle2, LuCircleX as XCircle, LuCircleMinus as MinusCircle, LuTarget as Target, LuLoaderCircle as Loader2, LuLock as Lock } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { calcPercent } from "@/lib/progress";
 import MathRenderer from "@/components/MathRenderer";
 import MatchFollowing, { type MatchItem } from "@/components/test/MatchFollowing";
 import { optionLabel, resolveOptionStyle, type OptionLabelStyle } from "@/lib/optionLabel";
 import { examPatternByCode } from "@/lib/examPattern";
+import { answerKeyState, type AnswerKeyState } from "@/lib/tests/answerKey";
 
 const slugifySubject = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "general";
@@ -93,6 +94,7 @@ const TestSubjectBreakdownPage = () => {
   // the student-only route.
   const basePath = useLocation().pathname.startsWith("/admin") ? "/admin" : "";
   const [loading, setLoading] = useState(true);
+  const [keyState, setKeyState] = useState<AnswerKeyState>("ready");
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, { selected: any }>>({});
   const [subjectName, setSubjectName] = useState<string>(subject ?? "");
@@ -129,6 +131,12 @@ const TestSubjectBreakdownPage = () => {
       const pat = examPatternByCode((testRes.data as { exam_pattern?: string | null } | null)?.exam_pattern);
       setFallbackMarks({ correct: pat?.marksCorrect ?? 1, wrong: pat?.marksWrong ?? 0 });
       if (cancelled) return;
+      const nextKeyState = answerKeyState(ansRes.error);
+      setKeyState(nextKeyState);
+      if (nextKeyState !== "ready") {
+        setLoading(false);
+        return;
+      }
       const ansMap = new Map<string, { correct_answer: any; explanation: string | null }>(
         ((ansRes.data ?? []) as any[]).map((a) => [a.id, { correct_answer: a.correct_answer, explanation: a.explanation }]),
       );
@@ -155,6 +163,32 @@ const TestSubjectBreakdownPage = () => {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (keyState !== "ready") {
+    return (
+      <div className="mx-auto max-w-4xl space-y-5 p-4 lg:p-6">
+        <Link
+          to={`${basePath}/tests/${slug}/result/${attemptId}`}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to result
+        </Link>
+        <div className="rounded-2xl border border-dashed border-border p-8 text-center">
+          <Lock className="mx-auto mb-2 h-6 w-6 text-primary" />
+          <p className="font-display text-sm font-bold text-foreground">
+            {keyState === "awaiting-release"
+              ? "Question review is available after results are released"
+              : "Could not load the answers for this test"}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {keyState === "awaiting-release"
+              ? "Your answers are saved. Come back here once your centre releases the results."
+              : "Please check your connection and reload the page."}
+          </p>
+        </div>
       </div>
     );
   }

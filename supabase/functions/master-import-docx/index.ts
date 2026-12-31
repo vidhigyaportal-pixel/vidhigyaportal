@@ -16,6 +16,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import JSZip from "npm:jszip@3.10.1";
 // mammoth is a CommonJS module; npm: specifier handles interop.
 import mammoth from "npm:mammoth@1.8.0";
+import { hasPermission, isSuspended } from "../_shared/permissions.ts";
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -128,6 +129,36 @@ const extFromContentType = (ct: string): string => {
 };
 
 // ---------------------------------------------------------------------------
+// Only people who may create or edit tests: each import writes to storage with
+// the service role, so the public anon key must not be enough.
+// ---------------------------------------------------------------------------
+const mayImport = async (req: Request): Promise<boolean | null> => {
+  const header = req.headers.get("Authorization") ?? "";
+  const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
+  if (!token) return null;
+  const { data, error } = await admin.auth.getUser(token);
+  const uid = data?.user?.id;
+  if (error || !uid) return null;
+
+  const canWriteTests = async (centreId: string | null) =>
+    (await hasPermission(admin, uid, "test_platform", "create", centreId)) ||
+    (await hasPermission(admin, uid, "test_platform", "edit", centreId));
+
+  const [{ data: isAdmin }, { data: isSuper }] = await Promise.all([
+    admin.rpc("has_role", { _user_id: uid, _role: "admin" }),
+    admin.rpc("has_role", { _user_id: uid, _role: "super_admin" }),
+  ]);
+  if (isAdmin || isSuper) return canWriteTests(null);
+
+  const { data: staff } = await admin.from("centre_staff").select("centre_id").eq("user_id", uid);
+  if (!staff?.length || (await isSuspended(admin, uid))) return false;
+  for (const row of staff as { centre_id: string }[]) {
+    if (await canWriteTests(row.centre_id)) return true;
+  }
+  return false;
+};
+
+// ---------------------------------------------------------------------------
 // Handler
 // ---------------------------------------------------------------------------
 Deno.serve(async (req) => {
@@ -142,6 +173,13 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const allowed = await mayImport(req);
+    if (!allowed) {
+      return new Response(
+        JSON.stringify({ error: allowed === null ? "Unauthorized" : "Your role does not allow importing questions" }),
+        { status: allowed === null ? 401 : 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
     const warnings: string[] = [];
 
     // 1. Parse multipart upload

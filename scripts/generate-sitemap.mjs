@@ -11,8 +11,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 
 // Minimal .env loader — avoids adding a dotenv dependency just for this script.
-function loadEnv() {
-  const envPath = resolve(root, ".env");
+// Variables already set win, then .env.local, then .env (the same order Vite uses).
+function loadEnv(file) {
+  const envPath = resolve(root, file);
   if (!existsSync(envPath)) return;
   for (const line of readFileSync(envPath, "utf8").split("\n")) {
     const trimmed = line.trim();
@@ -24,7 +25,8 @@ function loadEnv() {
     if (!(key in process.env)) process.env[key] = value;
   }
 }
-loadEnv();
+loadEnv(".env.local");
+loadEnv(".env");
 
 function readEnv(value) {
   if (!value) return undefined;
@@ -38,7 +40,9 @@ function readEnv(value) {
   return trimmed;
 }
 
-const SITE_URL = readEnv(process.env.VITE_PUBLIC_SITE_URL);
+// On Vercel, fall back to the project's production domain (a system variable, without the protocol).
+const vercelDomain = readEnv(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+const SITE_URL = readEnv(process.env.VITE_PUBLIC_SITE_URL) || (vercelDomain ? `https://${vercelDomain}` : undefined);
 const SUPABASE_URL = readEnv(process.env.VITE_SUPABASE_URL);
 const SUPABASE_KEY =
   readEnv(process.env.VITE_SUPABASE_PUBLISHABLE_KEY) ||
@@ -96,7 +100,7 @@ function urlEntry(path, lastmod, priority = 0.5, changefreq = "weekly") {
 
 async function main() {
   if (!SITE_URL) {
-    console.warn("[sitemap] Set VITE_PUBLIC_SITE_URL to generate the sitemap for this deployment.");
+    console.warn("[sitemap] No sitemap written: set VITE_PUBLIC_SITE_URL to generate the sitemap for this deployment.");
     return;
   }
 
@@ -109,14 +113,26 @@ async function main() {
   } else {
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const [{ data: courses }, { data: centres }, { data: series }, { data: posts }, { data: leaders }, { data: campaign }] =
+    // A failed query leaves those pages out; say so in the build log instead of staying silent.
+    const logged = (table, query) =>
+      query.then((result) => {
+        if (result.error) console.warn(`[sitemap] ${table} skipped: ${result.error.message}`);
+        return result;
+      });
+
+    const [
+      { data: courses }, { data: centres }, { data: series }, { data: posts }, { data: leaders }, { data: campaign },
+      { data: books }, { data: packs },
+    ] =
       await Promise.all([
-        supabase.from("courses").select("slug, updated_at").eq("is_published", true),
-        supabase.from("centres").select("slug, updated_at").eq("is_suspended", false),
-        supabase.from("test_series").select("slug, updated_at").eq("is_published", true),
-        supabase.from("blog_posts").select("slug, updated_at").eq("status", "published"),
-        supabase.from("leadership_profiles").select("slug, updated_at").eq("is_active", true),
-        supabase.from("landing_page_config").select("updated_at").eq("id", "default").eq("is_published", true).maybeSingle(),
+        logged("courses", supabase.from("courses").select("slug, updated_at").eq("is_published", true)),
+        logged("centres", supabase.from("centres").select("slug, updated_at").eq("is_suspended", false)),
+        logged("test_series", supabase.from("test_series").select("slug, updated_at").eq("is_published", true)),
+        logged("blog_posts", supabase.from("blog_posts").select("slug, updated_at").eq("status", "published")),
+        logged("leadership_profiles", supabase.from("leadership_profiles").select("slug, updated_at").eq("is_active", true)),
+        logged("landing_page_config", supabase.from("landing_page_config").select("updated_at").eq("id", "default").eq("is_published", true).maybeSingle()),
+        logged("books", supabase.from("books").select("slug, updated_at").eq("is_published", true)),
+        logged("module_packs", supabase.from("module_packs").select("slug, updated_at").eq("is_published", true)),
       ]);
 
     (courses ?? []).forEach((c) => entries.push(urlEntry(`/courses/${c.slug}`, c.updated_at, 0.7, "weekly")));
@@ -125,10 +141,12 @@ async function main() {
     (series ?? []).forEach((s) => entries.push(urlEntry(`/test-series/${s.slug}`, s.updated_at, 0.7, "weekly")));
     (posts ?? []).forEach((p) => entries.push(urlEntry(`/blog/${p.slug}`, p.updated_at, 0.5, "monthly")));
     (leaders ?? []).forEach((l) => entries.push(urlEntry(`/about/${l.slug}`, l.updated_at, 0.5, "monthly")));
+    (books ?? []).forEach((b) => entries.push(urlEntry(`/e-store/${b.slug}`, b.updated_at, 0.5, "monthly")));
+    (packs ?? []).forEach((p) => entries.push(urlEntry(`/e-store/pack/${p.slug}`, p.updated_at, 0.5, "monthly")));
     if (campaign) entries.push(urlEntry("/new", campaign.updated_at, 0.8, "weekly"));
 
     console.log(
-      `[sitemap] ${courses?.length ?? 0} courses, ${centres?.length ?? 0} centres, ${series?.length ?? 0} test series, ${posts?.length ?? 0} blog posts, ${leaders?.length ?? 0} leadership profiles.`,
+      `[sitemap] ${courses?.length ?? 0} courses, ${centres?.length ?? 0} centres, ${series?.length ?? 0} test series, ${posts?.length ?? 0} blog posts, ${leaders?.length ?? 0} leadership profiles, ${books?.length ?? 0} books, ${packs?.length ?? 0} packs.`,
     );
   }
 

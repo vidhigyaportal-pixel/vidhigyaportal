@@ -18,17 +18,17 @@
 
 ---
 
-## Snapshot — 2026-12-26 (commit `058218e` on `main`; DB migrations + edge functions live; frontend not deployed)
+## Snapshot — 2026-12-31 (database migrations and edge functions live; frontend on Vercel, built from `main`)
 
 **Overall:** the platform (roles, centres, courses, tests/CBT, store, payments, CMS) is largely built. The rebrand,
 exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depends mostly on client material
-(fees, centre details, legal pages, SMS DLT), then frontend deployment and end-to-end QA.
+(fees, centre details, legal pages, SMS DLT), then end-to-end QA.
 
 | Area | Rough completion |
 |---|---|
 | Platform features (inherited) | ~85% — built, needs Vidhigya content and end-to-end re-testing |
 | Brand / rebrand (code) | ~95% — done; some artwork missing |
-| Rebrand (live DB + edge functions) | ✅ deployed 2026-12-22 (verified by live queries + `functions list`); frontend not deployed |
+| Rebrand (live DB + edge functions) | ✅ deployed 2026-12-22 (verified by live queries + `functions list`) |
 | Exam taxonomy (streams, exams, subjects, classes, batch codes, marking) | ✅ in code and live DB (15 exams active, CLAT defaults) — not tested end-to-end in a browser |
 | Vidhigya academic content (public copy: CLAT / AILET / CLAT PG / IPMAT / CUET) | ~90% — converted; left: BOOST, legal pages, remaining artwork |
 | Dependency security | ✅ 0 npm audit vulnerabilities |
@@ -39,9 +39,9 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 |---|---|---|
 | Install | `npm install` | ✅ clean, no warnings |
 | Security | `npm audit` | ✅ 0 vulnerabilities |
-| Build | `npm run build` | ✅ passes (2026-12-30) |
-| Type check | `npx tsc -p tsconfig.app.json --noEmit` | ✅ 0 errors (2026-12-30) |
-| Tests | `npm test` | ✅ 132/132 (2026-12-30) |
+| Build | `npm run build` | ✅ passes (2026-12-31); main chunk 770 KB / 215 KB gzip (was 919 / 255) |
+| Type check | `npx tsc -p tsconfig.app.json --noEmit` | ✅ 0 errors (2026-12-31) |
+| Tests | `npm test` | ✅ 196/196 (2026-12-31) |
 | Dev server | `npm run dev` → http://localhost:8080 | ✅ runs; pages render with no console errors (checked in Edge) |
 | Brand leftovers in repo | `grep -rIil bansal --exclude-dir=node_modules --exclude-dir=.git .` | ✅ none |
 | JEE/NEET content left | `grep -rIoiE "\b(JEE\|NEET\|IIT\|AIIMS)\b" src \| wc -l` | ✅ 18 case-sensitive mentions in 10 files — only BOOST content and comments/tests for legacy stored values (was 465 / 66) |
@@ -50,14 +50,14 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 
 ## Next step
 
-0. **Owner:** make the GitHub repo private and ask GitHub Support to purge commit `7a7e05a`; create the first super
-   admin.
-1. **Owner:** once Vercel has built the 2026-12-30 push, check the Vercel site: open a page address directly and an old one such as `/clat/`.
-2. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
+1. **Owner:** check the Vercel site after this release: `/admin/<slug>`, an old address such as `/clat/`, response
+   headers, and that Analytics and Speed Insights receive data. Change the first super admin password.
+2. **Agent:** centre approval for sign-ups, and move the email sender to `vidhigya.com` (owner decisions, 2026-12-31).
+3. **Owner:** verify `vidhigya.com` as a sending domain with the email provider (DNS records), or email will not send.
+4. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
    certificate, grievance contact and faculty/centre photos.
-3. **Then:** legal pages, BOOST rework, **Phase 5 — QA** (screens in a browser, checkout) and the old-site cut-over
+5. **Then:** legal pages, BOOST rework, checkout QA with Cashfree sandbox keys and the old-site cut-over
    (`docs/seo-migration.md`).
-
 
 ---
 
@@ -120,7 +120,7 @@ function definitions, columns and indexes (kept outside the repo).
       `supabase/functions/_shared/saakshi-sms.ts` word for word; only the OTP template is approved.
 - [x] **Hosting:** the frontend is on **Vercel** (owner, 2026-12-30; URL not recorded). `vercel.json` adds the old-site
       301s and serves the app for every address. The AWS workflow below is unused.
-- [ ] **Deploy the frontend** (it expects the new DB). CI (`.github/workflows/deploy.yml`) runs only on a push to
+- [x] **Deploy the frontend:** Vercel builds `main` (owner, 2026-12-31). The AWS steps below are unused. The old AWS CI (`.github/workflows/deploy.yml`) runs only on a push to
       branch `local-work`, which does not exist yet (the repo has only `main`). Needed first:
   1. AWS hosting: S3 bucket, CloudFront distribution and access keys (ideally on Vidhigya's own account).
   2. GitHub secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET_NAME`,
@@ -137,7 +137,7 @@ After deploying: create courses + PAN-India batches; review live content in the 
 ## Roadmap (remaining work, in order)
 
 **Phase 1 — Deploy & stabilise** (owner + agent)
-- [ ] Pending deployment above
+- [x] Pending deployment above (except payments and SMS DLT)
 - [x] Fix the `tsc` errors (26 → 0, 2026-12-26)
 - [x] Fix `useBoostContent.test.ts` (timeline has 3 items) (2026-12-26)
 - [x] Remove stale `bun.lock` / `bun.lockb` (2026-12-26)
@@ -198,25 +198,28 @@ After deploying: create courses + PAN-India batches; review live content in the 
 
 ## Known issues
 
-- **No user accounts on live**, so nobody can sign in to the admin panel. A first super admin must be created.
+- One account on live: the first super admin (created 2026-12-31). Change its initial password after first sign-in.
 - Saakshi password: owner changed it and chose to leave the app's secret as it is (2026-12-30). SMS and login OTPs
   may fail; set `SAAKSHI_PASSWORD` if they do.
 - **No published courses in the live database** (checked with the public key 2026-12-30); course pages show fallback content.
 - **Old-site cut-over:** follow `docs/seo-migration.md`. Blog posts, images and PDFs are exported but not yet hosted.
 - **Student data was in a public repo.** `src/data/cbtRoster.json` (84 students of the previous institute, many
-  minors) was removed from all history and force-pushed on 2026-12-30. **GitHub still serves the old commit
-  `7a7e05a` by its hash** until GitHub Support purges it (or the repo is deleted and recreated); the repo is public.
-  Old clones must be re-cloned, not pushed. Treat as a data-protection incident. Pre-rewrite backup:
-  `../_git-backup/before-rewrite.git` (contains the data — delete once no longer needed).
-- Security backlog (pre-existing, from the 2026-12-22 review): `cbt-login` rate limit deployed 2026-12-30; edge functions
-  `bulk-import` authorise by role only (not `has_permission()` custom roles); ~250 `auth_rls_initplan` and ~240
-  `multiple_permissive_policies` advisor warnings (performance); SMS sending is sequential per student; DOCX parsing runs
-  on the main thread; `profiles_roll_number_upper_idx` isn't unique (rolls differing only by case would collide).
+  minors) was removed from all history and force-pushed on 2026-12-30. GitHub may still serve the pre-rewrite commit by
+  its hash until GitHub Support purges it (or the repo is deleted and recreated); the repo is public.
+  Old clones must be re-cloned, not pushed. Treat as a data-protection incident. The pre-rewrite backup outside the repo
+  contains the data — delete it once no longer needed.
+- **Open security and payment items** are listed in `../_qa/open-security-items.md`, outside this public repository.
+  Read it before working on sign-up, roles, centres, OTP or Cashfree.
+- **Tests:** screens say a test auto-submits at time-up, but it only reopens the submit dialog; they also say progress
+  saves every 15 s (it is 20 s).
+- **Smaller:** blog view counter calls a missing `increment_blog_view`; load errors often look like empty states; some
+  store and centre pages have no `<Seo>`; SMS sends one student at a time; DOCX parsing runs on the main thread;
+  database advisor performance warnings (`auth_rls_initplan`, `multiple_permissive_policies`).
 - **Live refund policy** (`site_pages` slug `refund-policy`) says jurisdiction is **Kota (Rajasthan)** — inherited from the previous owner. Needs the client's correct jurisdiction, and approval of the rest of the policy.
 - `/boost` is hidden but still has JEE / NEET / Kota wording inside it; rewrite before showing it again.
 - Kiosk flag (`src/lib/cbtKiosk.ts`) is client-side UX only (skips single-device check); grants no access.
 
-- Main JS chunk ~890 KB (build warns about >500 KB chunks) — consider more route-level code splitting later.
+- Main JS chunk 770 KB (build still warns above 500 KB); shipping only the Lucide icons in use would save about 60 KB.
 
 ---
 
@@ -264,3 +267,21 @@ After deploying: create courses + PAN-India batches; review live content in the 
 - 2026-12-30 — Rewrote git history to remove the student roster and force-pushed `main` (files unchanged, commit hashes changed). Applied `20261230100000` and deployed `cbt-login` (verified live: 429 after 10 wrong tries). Added `vercel.json`; removed the unused `EnrollmentModal`. Ran an end-to-end test on live with temporary data, then deleted it: test create → take → score → rank → re-attempt and kiosk login work; found the student write holes above. Wrote `20261230110000` for them — verified on PGlite only; the push to live was blocked pending owner approval. Verified: tsc 0, tests 132/132, build ✅, audit 0. Not committed.
 - 2026-12-30 — Applied `20261230110000_protect_self_service_writes.sql` to live (owner approved). Verified: end-to-end test with temporary data 41/41 (test create → score → rank → re-attempt, kiosk login, live class access, and each former student write hole now closed); temporary data deleted and counts confirmed. Not covered: checkout/payments (no Cashfree keys), SMS, and screens in a browser for these flows.
 - 2026-12-30 — Committed and pushed the 2026-12-30 work to `main`. Verified before the commit: tsc 0, tests 132/132, build ✅, no secrets found in the changes. The Vercel build of this push is not yet checked.
+- 2026-12-31 — Created the first super admin on live (verified: sign-in works, role `super_admin`, profile present). Owner decided to take no further action on the cached roster commit `7a7e05a` (still served on 2026-12-31; repo still public).
+- 2026-12-31 — Staff sign-in moved to `/admin/<slug>` (`VITE_ADMIN_LOGIN_SLUG`, value in the untracked `.env.local`; added `.env.example`). Signed-out visitors to other `/admin` pages get a 404. **Vercel needs the same variable**, otherwise it keeps `/admin/login`. Password change for the super admin is in the portal (My Profile); there is no email reset for staff. Verified: tsc 0, tests 139/139, build ✅, browser check on a local server (404s, sign-in at the slug, profile, sign-out). Changing the password was not exercised. Not committed.
+- 2026-12-31 — Phase 5 QA started: swept all static admin routes at 1366 and 390 px with database writes blocked. Found the missing `lessons`/`schools` read grants (migration written, not applied) and that forced password change was never enforced (fixed; redirect checked in Edge with a browser-only flag, the change itself not exercised). Schools page now loads contacts through `admin_get_school_contacts`, so an edit cannot blank them. Verified: tsc 0, tests 141/141, build ✅. Student screens, checkout and pages needing data are not yet covered. Not committed.
+- 2026-12-31 — Applied `20261231100000` to live (owner approved). Verified: column permissions read back as intended, Schools screen loads cleanly. Signed-out reads of `lessons` still fail because `anon` lacks `chapters`; wrote `20261231110000`, not applied.
+- 2026-12-31 — Applied `20261231110000` to live (owner approved). Verified signed out: `chapters`, `lessons` and `course_reviews` readable; `lessons.video_url`, `course_resources` and `schools` refused.
+- 2026-12-31 — Four parallel agents, then a code review (not committed, nothing deployed or applied). Database permission
+  audit (migration `20261231200000`); edge function security fixes (25 functions, migration `20261231300000`); public and
+  student screen QA with a mocked backend (a failed test submit no longer reports success, login returns to the page
+  asked for, course files open through signed URLs, mobile overflow fixes); route and library lazy loading, CI workflow
+  (`.github/workflows/ci.yml`, not yet run on GitHub), SEO tags, sitemap and headers; Vercel Analytics and Speed Insights
+  with query strings and the admin slug stripped; Meta pixel off on `/admin`. Fixed six review findings. Verified: tsc 0,
+  tests 196/196, build ✅, audit 0. Edge functions were not run (no Deno); Vercel headers and signed-in flows against the
+  real backend are unverified.
+- 2026-12-31 — **Released** (owner approved): deployed the 25 changed edge functions and applied `20261231200000` and
+  `20261231300000` to live, then committed and pushed to `main`. Verified: all 25 functions answer a preflight request;
+  `manage-admin` rejects a forged token with 401; unique roll-number index and new buckets present; signed-out reads of
+  public tables work and private ones are refused. Not exercised: the functions' signed-in actions. Also fixed the editor
+  error in `supabase/functions/tsconfig.json` (`ignoreDeprecations` value not valid before TypeScript 6).

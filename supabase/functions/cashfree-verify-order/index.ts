@@ -2,6 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { describeOrder, mapCashfreeStatus, recordPayment } from "../_shared/record-payment.ts";
+import { enrollmentExpiry, PAYABLE_ORDER_STATUSES } from "../_shared/payment-rules.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -66,8 +67,16 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (resolved === "paid" && order.status !== "paid") {
-      await admin.from("orders").update({ status: "paid" }).eq("id", order.id);
+    // Conditional, so this and the webhook cannot both act, and a shipped or
+    // refunded order is never put back to "paid" by revisiting the return page.
+    let newlyPaid = false;
+    if (resolved === "paid" && PAYABLE_ORDER_STATUSES.includes(order.status)) {
+      const { data: moved, error: moveErr } = await admin.from("orders")
+        .update({ status: "paid" }).eq("id", order.id).in("status", PAYABLE_ORDER_STATUSES).select("id");
+      if (moveErr) throw moveErr;
+      newlyPaid = !!moved?.length;
+    }
+    if (newlyPaid) {
       await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("order_id", order.id);
       const { data: items } = await admin
         .from("order_items").select("item_type, item_id, item_title").eq("order_id", order.id);
@@ -76,9 +85,7 @@ Deno.serve(async (req) => {
           // Course validity: access expires at course.end_date (if set).
           const { data: course } = await admin
             .from("courses").select("end_date").eq("id", it.item_id).maybeSingle();
-          const expiresAt = course?.end_date
-            ? new Date(`${course.end_date}T23:59:59Z`).toISOString()
-            : null;
+          const expiresAt = enrollmentExpiry(course?.end_date);
           await admin.from("enrollments").upsert({
             user_id: order.user_id, course_id: it.item_id, is_active: true,
             expires_at: expiresAt,
@@ -93,7 +100,7 @@ Deno.serve(async (req) => {
     return json({ status: resolved, order, payments });
   } catch (e) {
     console.error(e);
-    return json({ error: (e as Error).message }, 500);
+    return json({ error: "Could not verify payment" }, 500);
   }
 });
 

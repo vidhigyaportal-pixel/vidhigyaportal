@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { LuArrowLeft as ArrowLeft, LuPlus as Plus, LuTrash2 as Trash2, LuPencil as Pencil, LuChevronRight as ChevronRight, LuChevronDown as ChevronDown, LuGripVertical as GripVertical, LuEye as Eye, LuVideo as Video, LuFileText as FileText, LuExternalLink as ExternalLink, LuUpload as Upload } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
+import { courseFileLink } from "@/lib/courseFiles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -963,7 +964,7 @@ function PdfTab({ topic, courseId, onSaved, readOnly }: { topic: CourseTopic; co
       {(topic.pdfs ?? []).map((p) => (
         <div key={p.id} className="flex items-center gap-3 p-2 border rounded">
           <FileText className="h-4 w-4" />
-          <a href={p.file_url} target="_blank" rel="noreferrer" className="flex-1 text-sm truncate hover:underline">
+          <a {...courseFileLink(p.file_url)} className="flex-1 text-sm truncate hover:underline">
             {p.title}
           </a>
           {!readOnly && (

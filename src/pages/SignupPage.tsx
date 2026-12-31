@@ -132,7 +132,7 @@ const SignupPage = () => {
             </div>
           </div>
           <div className="space-y-5 mt-12">
-            {["Live classes from top educators", "CLAT, AILET, IPMAT & CUET mock tests with rank", "AI doubt solver — available 24/7"].map((t) => (
+            {["Live classes from top educators", "CLAT, AILET, IPMAT & CUET mock tests with rank", "Regular doubt-clearing sessions with mentors"].map((t) => (
               <div key={t} className="flex items-center gap-3">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary/30">
                   <Check className="h-4 w-4 text-white" />
@@ -141,7 +141,7 @@ const SignupPage = () => {
               </div>
             ))}
           </div>
-          <p className="mt-12 text-sm text-white/85">Join 50,000+ students already learning</p>
+          <p className="mt-12 text-sm text-white/85">950+ NLU selections from our Classroom Programme</p>
           <Sparkles className="mt-8 h-6 w-6 text-accent animate-pulse" />
         </div>
       </div>

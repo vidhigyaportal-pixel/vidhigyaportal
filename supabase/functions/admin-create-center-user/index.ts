@@ -5,6 +5,8 @@
 // Callable by admin/super_admin for any centre, or by that centre's own admin.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { centreLoginError } from "../_shared/account-guard.ts";
+import { hasPermission, isSuspended, loadAccount, roleHasScope } from "../_shared/permissions.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -78,6 +80,13 @@ Deno.serve(async (req) => {
   const role = rawRole === "owner" ? "owner" : "manager";
   const customRoleId: string | null = body.custom_role_id ?? null;
 
+  if (action !== "create" && action !== "reset_password") return json(400, { error: "Unknown action" });
+
+  const { data: isSuper } = await admin.rpc("has_role", { _user_id: callerId, _role: "super_admin" });
+  if (isAdmin && !(await hasPermission(admin, callerId, "centres", "edit"))) {
+    return json(403, { error: "Your role does not allow managing centre logins" });
+  }
+
   // Non-admins must be the centre admin (no custom role assigned) for the target centre.
   if (!isAdmin) {
     if (!centerId) return json(403, { error: "Only admins can perform this action" });
@@ -86,11 +95,15 @@ Deno.serve(async (req) => {
       _centre_id: centerId,
     });
     if (!isCentreAdmin) return json(403, { error: "Only the Centre Admin can perform this action" });
+    if (await isSuspended(admin, callerId)) return json(403, { error: "This centre is currently suspended" });
   }
 
   if (!email || !password) return json(400, { error: "email and password are required" });
   if (password.length < 8) return json(400, { error: "Password must be at least 8 characters" });
   if (action === "create" && !centerId) return json(400, { error: "centre_id is required when creating" });
+  if (customRoleId && !(await roleHasScope(admin, customRoleId, "centre"))) {
+    return json(400, { error: "That is not a centre role" });
+  }
 
   // Look up existing user. lookup_user_id_by_email() itself checks
   // is_admin_or_super(auth.uid()) — but auth.uid() is NULL for the
@@ -108,6 +121,22 @@ Deno.serve(async (req) => {
     const existingUser = usersPage.users.find((u) => u.email?.toLowerCase() === email);
     if (existingUser) userId = existingUser.id;
     if (usersPage.users.length < 1000) break;
+  }
+
+  // An existing account keeps its own password unless the caller may manage it.
+  if (userId) {
+    const { data: ownStaff } = await admin.from("centre_staff").select("centre_id").eq("user_id", callerId);
+    const denied = centreLoginError(
+      {
+        isSuper: !!isSuper,
+        isAdmin: !!isAdmin,
+        centreIds: (ownStaff ?? []).map((s: { centre_id: string }) => s.centre_id),
+      },
+      await loadAccount(admin, userId),
+      centerId,
+      action,
+    );
+    if (denied) return json(403, { error: denied });
   }
 
   if (action === "create") {

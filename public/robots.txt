@@ -12,3 +12,7 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+# Private pages are marked noindex by response header (vercel.json), so they are not
+# blocked here: a crawler has to fetch a page to see that.
+Sitemap: https://www.vidhigya.com/sitemap.xml

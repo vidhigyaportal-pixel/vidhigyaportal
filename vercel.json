@@ -167,18 +167,38 @@
       "statusCode": 301
     },
     {
+      "source": "/careers",
+      "destination": "/career",
+      "statusCode": 301
+    },
+    {
+      "source": "/gallery",
+      "destination": "/gallery/images",
+      "statusCode": 301
+    },
+    {
+      "source": "/mentorship",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/educators",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
       "source": "/careers-2",
-      "destination": "/careers",
+      "destination": "/career",
       "statusCode": 301
     },
     {
       "source": "/careers-3",
-      "destination": "/careers",
+      "destination": "/career",
       "statusCode": 301
     },
     {
       "source": "/career-opportunities",
-      "destination": "/careers",
+      "destination": "/career",
       "statusCode": 301
     },
     {
@@ -354,8 +374,104 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/).*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/((?!payments/return|boost/payment-return).*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/((?!assets/).*)\\.(png|jpg|jpeg|webp|gif|svg|ico)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/:section(admin|dashboard|my-tests|learn|my-live-classes|leaderboard|analytics|my-courses|explore-courses|profile|notifications|settings|login|signup|verify-email|auth|access-denied|unsubscribe|cbt|orders|payments|thank-you|store|center|centre)/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/tests/:slug/:path+",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/courses/:slug/learn",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/live-classes/:slug",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/e-store/checkout",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/boost/payment-return",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

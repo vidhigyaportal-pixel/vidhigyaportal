@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { LuArrowLeft as ArrowLeft, LuLoaderCircle as Loader2, LuPhone as Phone, LuSparkles as Sparkles } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,13 +7,14 @@ import { useAuth } from "@/context/AuthContext";
 import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import Seo from "@/components/Seo";
+import { loginRedirect } from "@/lib/loginRedirect";
 
 type Step = "phone" | "otp" | "name";
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirectTo = searchParams.get("redirect");
+  const redirectTo = loginRedirect(searchParams.get("redirect"), useLocation().state);
   const { session, user, isStaff, isCenterAdmin, roleReady, loading } = useAuth();
 
   useEffect(() => {

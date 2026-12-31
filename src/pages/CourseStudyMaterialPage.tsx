@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { courseFileLink } from "@/lib/courseFiles";
 import { useAuth } from "@/context/AuthContext";
 import { LuBookOpen as BookOpen, LuChevronRight as ChevronRight, LuFileText as FileText, LuCirclePlay as PlayCircle, LuClipboardCheck as ClipboardCheck, LuArrowLeft as ArrowLeft, LuLoaderCircle as Loader2, LuDownload as Download, LuLanguages as Languages, LuNewspaper as Newspaper, LuSigma as Sigma, LuBrain as Brain, LuScale as Scale, LuGraduationCap as GraduationCap, LuCircleCheck as CheckCircle2, LuClock as Clock, LuLayers as Layers, LuSparkles as Sparkles } from "react-icons/lu";
 import { Progress } from "@/components/ui/progress";
@@ -527,9 +528,7 @@ const CourseStudyMaterialPage = () => {
                                 return (
                                   <li key={it.data.id}>
                                     <a
-                                      href={it.data.file_url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
+                                      {...courseFileLink(it.data.file_url)}
                                       className="flex items-center gap-3 px-4 lg:px-5 py-3 hover:bg-muted/30 transition-colors group"
                                     >
                                       <div

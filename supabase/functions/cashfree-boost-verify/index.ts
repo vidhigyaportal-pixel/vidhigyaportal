@@ -2,6 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { mapCashfreeStatus, recordPayment } from "../_shared/record-payment.ts";
+import { PAYABLE_BOOST_STATUSES } from "../_shared/payment-rules.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -71,16 +72,18 @@ Deno.serve(async (req) => {
     if (cfStatus === "PAID") newStatus = "paid";
     else if (cfStatus === "EXPIRED" || cfStatus === "TERMINATED") newStatus = "failed";
 
-    if (newStatus !== reg.payment_status) {
+    if (newStatus !== reg.payment_status && PAYABLE_BOOST_STATUSES.includes(reg.payment_status)) {
       const patch: any = { payment_status: newStatus };
       if (newStatus === "paid") {
         patch.paid_at = new Date().toISOString();
         patch.status = "confirmed";
       }
-      await admin.from("boost_registrations").update(patch).eq("id", reg.id);
-      if (newStatus === "paid") {
+      const { data: moved, error: moveErr } = await admin.from("boost_registrations")
+        .update(patch).eq("id", reg.id).in("payment_status", PAYABLE_BOOST_STATUSES).select("id");
+      if (moveErr) throw moveErr;
+      if (moved?.length && newStatus === "paid") {
         await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("boost_registration_id", reg.id);
-      } else if (newStatus === "failed") {
+      } else if (moved?.length && newStatus === "failed") {
         await admin.from("coupon_redemptions").update({ status: "failed" }).eq("boost_registration_id", reg.id).eq("status", "pending");
       }
     }
@@ -93,7 +96,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error(e);
-    return json({ error: (e as Error).message }, 500);
+    return json({ error: "Could not verify payment" }, 500);
   }
 });
 

@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { isStaffAccount } from "../_shared/account-guard.ts";
+import { hasPermission, isSuspended, loadAccount } from "../_shared/permissions.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -54,6 +56,13 @@ Deno.serve(async (req) => {
       authorised = !!staff;
     }
     if (!authorised) return json(403, { error: "Not authorised for this centre" });
+    const isPlatformAdmin = !!(isAdmin || isSuper);
+    if (!isPlatformAdmin && (await isSuspended(admin, caller))) {
+      return json(403, { error: "This centre is currently suspended" });
+    }
+    if (!(await hasPermission(admin, caller, "students", "create", isPlatformAdmin ? null : centre_id))) {
+      return json(403, { error: "Your role does not allow adding students" });
+    }
 
     const full_name = String(body?.full_name ?? "").trim();
     const phone = body?.phone ? String(body.phone).trim() : null;
@@ -96,13 +105,21 @@ Deno.serve(async (req) => {
       email = `student-${seed}-${Date.now().toString(36)}@students.vidhigya.local`;
     }
     if (!password || password.length < 8) {
-      password = `Vidhigya@${Math.random().toString(36).slice(2, 10)}`;
+      password = `Vidhigya@${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
+    }
+
+    if (batch_id && !isPlatformAdmin) {
+      const { data: batch } = await admin.from("course_batches").select("centre_id").eq("id", batch_id).maybeSingle();
+      if (!batch || (batch.centre_id && batch.centre_id !== centre_id)) {
+        return json(403, { error: "That batch does not belong to your centre" });
+      }
     }
 
     // Find or create auth user
     const { data: userList } = await admin.auth.admin.listUsers({ perPage: 1000 });
     let target = userList?.users.find((u) => u.email?.toLowerCase() === email) ?? null;
 
+    let existing = false;
     if (!target) {
       const { data: created, error: createErr } = await admin.auth.admin.createUser({
         email,
@@ -112,17 +129,21 @@ Deno.serve(async (req) => {
       });
       if (createErr) throw createErr;
       target = created.user!;
+    } else {
+      existing = true;
     }
 
-    // Block if target is admin/teacher
-    const { data: existingRoles } = await admin
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", target.id);
-    const roleSet = new Set((existingRoles ?? []).map((r: any) => r.role));
-    if (roleSet.has("admin") || roleSet.has("super_admin") || roleSet.has("teacher")) {
+    // An existing account may only be updated if it is a student (and, for centre
+    // staff, already a student of this centre): otherwise an email address would be
+    // enough to take over another centre's student or a staff member.
+    const account = await loadAccount(admin, target.id);
+    if (existing && isStaffAccount(account)) {
       return json(400, { error: "This email belongs to a staff/admin account" });
     }
+    if (existing && !isPlatformAdmin && account.profileCentreId !== centre_id) {
+      return json(403, { error: "This email belongs to a student outside your centre" });
+    }
+    const roleSet = new Set(account.roles);
 
     // Ensure student role
     if (!roleSet.has("student")) {

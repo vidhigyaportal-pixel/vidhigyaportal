@@ -9,11 +9,9 @@
     "skipLibCheck": true,
     "noImplicitAny": false,
     "allowJs": true,
-    "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
     "paths": {
-      "https://*": ["*"],
-      "npm:*": ["*"]
+      "https://*": ["./*"],
+      "npm:*": ["./*"]
     }
   },
   "include": ["**/*.ts", "deno.d.ts"]

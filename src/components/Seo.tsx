@@ -44,6 +44,22 @@ function removeMetaTag(attr: "name" | "property", key: string) {
   document.querySelector(`meta[${attr}="${key}"]`)?.remove();
 }
 
+// The site-wide tags from index.html, read before any page changes them.
+const defaultOf = (selector: string) => document.querySelector(selector)?.getAttribute("content") ?? "";
+const DEFAULTS: [attr: "name" | "property", key: string, content: string][] = (
+  [
+    ["name", "description"],
+    ["property", "og:type"],
+    ["property", "og:title"],
+    ["property", "og:description"],
+    ["name", "twitter:title"],
+    ["name", "twitter:description"],
+    ["property", "og:image"],
+    ["name", "twitter:image"],
+  ] as const
+).map(([attr, key]) => [attr, key, defaultOf(`meta[${attr}="${key}"]`)]);
+const DEFAULT_IMAGE = defaultOf('meta[property="og:image"]');
+
 /**
  * Per-page <head> manager for this SPA. There is no SSR/prerendering here, so
  * index.html's static tags are the only thing crawlers that don't execute JS
@@ -70,9 +86,11 @@ export default function Seo({ title, description, path, image, noindex, og = "we
     const url = `${SITE_URL}${path ?? window.location.pathname}`;
     setMetaTag("property", "og:url", url);
 
-    if (image) {
-      setMetaTag("property", "og:image", image);
-      setMetaTag("name", "twitter:image", image);
+    // Social previews need an absolute address; uploaded images already are one.
+    const preview = image ? new URL(image, `${SITE_URL}/`).href : DEFAULT_IMAGE;
+    if (preview) {
+      setMetaTag("property", "og:image", preview);
+      setMetaTag("name", "twitter:image", preview);
     } else {
       removeMetaTag("property", "og:image");
       removeMetaTag("name", "twitter:image");
@@ -105,6 +123,13 @@ export default function Seo({ title, description, path, image, noindex, og = "we
       document.title = prevTitle;
       removeMetaTag("name", "robots");
       scripts.forEach((s) => s.remove());
+      // The next page may have no <Seo>: don't leave it this page's address and summary.
+      document.querySelector('link[rel="canonical"]')?.remove();
+      removeMetaTag("property", "og:url");
+      DEFAULTS.forEach(([attr, key, content]) => {
+        if (content) setMetaTag(attr, key, content);
+        else removeMetaTag(attr, key);
+      });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [title, description, path, image, noindex, og, JSON.stringify(jsonLd), raw]);

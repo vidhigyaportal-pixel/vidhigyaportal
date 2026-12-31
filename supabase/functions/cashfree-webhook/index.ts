@@ -2,6 +2,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { describeOrder, mapCashfreeStatus, recordPayment } from "../_shared/record-payment.ts";
+import {
+  cashfreeSignature,
+  enrollmentExpiry,
+  PAYABLE_BOOST_STATUSES,
+  PAYABLE_ORDER_STATUSES,
+  safeEqual,
+} from "../_shared/payment-rules.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -19,15 +26,10 @@ Deno.serve(async (req) => {
 
   // Verify HMAC-SHA256(timestamp + rawBody, CASHFREE_SECRET_KEY), base64
   try {
-    const enc = new TextEncoder();
-    const key = await crypto.subtle.importKey(
-      "raw", enc.encode(SECRET),
-      { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
-    );
-    const sig = await crypto.subtle.sign("HMAC", key, enc.encode(timestamp + rawBody));
-    const expected = btoa(String.fromCharCode(...new Uint8Array(sig)));
-    if (expected !== signature) {
-      console.warn("Signature mismatch", { expected, got: signature });
+    const expected = await cashfreeSignature(SECRET, timestamp, rawBody);
+    if (!safeEqual(expected, signature)) {
+      // Never log the expected value: it is a valid signature for this body.
+      console.warn("Signature mismatch");
       return new Response("Bad signature", { status: 401 });
     }
   } catch (e) {
@@ -78,19 +80,22 @@ Deno.serve(async (req) => {
           metadata: { type, order_id: orderId, payment_method: cfPayment.payment_group ?? null },
         })
       : true;
-    if (type === "PAYMENT_SUCCESS_WEBHOOK" && paymentStatus === "SUCCESS" && reg.payment_status !== "paid") {
-      await admin.from("boost_registrations").update({
+    if (type === "PAYMENT_SUCCESS_WEBHOOK" && paymentStatus === "SUCCESS" && PAYABLE_BOOST_STATUSES.includes(reg.payment_status)) {
+      const { data: moved, error: moveErr } = await admin.from("boost_registrations").update({
         payment_status: "paid",
         status: "confirmed",
         payment_ref: paymentId ?? null,
         paid_at: new Date().toISOString(),
-      }).eq("id", reg.id);
-      await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("boost_registration_id", reg.id);
+      }).eq("id", reg.id).in("payment_status", PAYABLE_BOOST_STATUSES).select("id");
+      if (moveErr) return new Response("registration update failed", { status: 500 });
+      if (moved?.length) {
+        await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("boost_registration_id", reg.id);
+      }
     } else if ((type === "PAYMENT_FAILED_WEBHOOK" || type === "PAYMENT_USER_DROPPED_WEBHOOK") && reg.payment_status === "pending") {
       await admin.from("boost_registrations").update({
         payment_status: "failed",
         payment_ref: paymentId ?? null,
-      }).eq("id", reg.id);
+      }).eq("id", reg.id).eq("payment_status", "pending");
       await admin.from("coupon_redemptions").update({ status: "failed" }).eq("boost_registration_id", reg.id).eq("status", "pending");
     }
     if (!boostLedgerOk) return new Response("ledger write failed", { status: 500 });
@@ -123,9 +128,16 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Handle success
-  if (type === "PAYMENT_SUCCESS_WEBHOOK" && paymentStatus === "SUCCESS" && order.status !== "paid") {
-    await admin.from("orders").update({ status: "paid" }).eq("id", order.id);
+  // Handle success. The update is conditional so a replayed event (or verify-order
+  // running at the same time) cannot repeat it, or reopen a shipped/refunded order.
+  let newlyPaid = false;
+  if (type === "PAYMENT_SUCCESS_WEBHOOK" && paymentStatus === "SUCCESS" && PAYABLE_ORDER_STATUSES.includes(order.status)) {
+    const { data: moved, error: moveErr } = await admin.from("orders")
+      .update({ status: "paid" }).eq("id", order.id).in("status", PAYABLE_ORDER_STATUSES).select("id");
+    if (moveErr) return new Response("order update failed", { status: 500 });
+    newlyPaid = !!moved?.length;
+  }
+  if (newlyPaid) {
     await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("order_id", order.id);
 
     // Reflect on linked course enquiry, if any.
@@ -142,10 +154,14 @@ Deno.serve(async (req) => {
 
     for (const it of items || []) {
       if (it.item_type === "course") {
+        // Course validity: access expires at course.end_date (if set).
+        const { data: course } = await admin
+          .from("courses").select("end_date").eq("id", it.item_id).maybeSingle();
         await admin.from("enrollments").upsert({
           user_id: order.user_id,
           course_id: it.item_id,
           is_active: true,
+          expires_at: enrollmentExpiry(course?.end_date),
           last_accessed_at: new Date().toISOString(),
           centre_id: order.resolved_centre_id ?? null,
           offering_id: order.resolved_offering_id ?? null,
@@ -187,7 +203,7 @@ Deno.serve(async (req) => {
     if (order.status === "pending") {
       await admin.from("orders").update({
         status: type === "PAYMENT_FAILED_WEBHOOK" ? "failed" : "cancelled",
-      }).eq("id", order.id);
+      }).eq("id", order.id).eq("status", "pending");
       await admin.from("coupon_redemptions").update({ status: "failed" }).eq("order_id", order.id).eq("status", "pending");
     }
     // Flip enquiry to failed too (only if it isn't already paid).

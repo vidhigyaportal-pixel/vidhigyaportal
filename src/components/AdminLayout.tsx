@@ -8,6 +8,7 @@ import LogoutButton from "@/components/LogoutButton";
 import NotificationBell from "@/components/NotificationBell";
 import { memo, useCallback, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { ADMIN_LOGIN_PATH } from "@/lib/adminLoginPath";
 import { useAppStore } from "@/store/useAppStore";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useCenterAdmin } from "@/hooks/useCenterAdmin";
@@ -317,7 +318,7 @@ const AdminLayout = () => {
   const handleLogout = useCallback(async () => {
     await signOut();
     toast.success("Signed out");
-    navigate("/admin/login", { replace: true });
+    navigate(ADMIN_LOGIN_PATH, { replace: true });
   }, [signOut, navigate]);
 
   const email = user?.email ?? "";

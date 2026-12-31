@@ -14,6 +14,7 @@ import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { courseFileLink } from "@/lib/courseFiles";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -933,9 +934,7 @@ const AdminCourseContentPage = () => {
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <a
-                      href={r.file_url}
-                      target="_blank"
-                      rel="noreferrer"
+                      {...courseFileLink(r.file_url)}
                       className="rounded-lg p-2 text-muted-foreground hover:bg-muted transition-colors"
                       title="Download"
                     >

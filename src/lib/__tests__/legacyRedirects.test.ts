@@ -60,7 +60,7 @@ describe("legacyRedirect", () => {
     }
   });
 
-  it("loads the app for every other address", () => {
-    expect(vercel.rewrites).toEqual([{ source: "/(.*)", destination: "/index.html" }]);
+  it("loads the app for every other address, but not for missing build files", () => {
+    expect(vercel.rewrites).toEqual([{ source: "/((?!assets/).*)", destination: "/index.html" }]);
   });
 });

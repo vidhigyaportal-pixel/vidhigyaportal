@@ -7,6 +7,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { resolveCallerAccess } from "../_shared/authz.ts";
 import { withAuthRetry } from "../_shared/retry.ts";
+import { isStaffAccount } from "../_shared/account-guard.ts";
+import { hasPermission, isSuspended, loadAccount } from "../_shared/permissions.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -137,6 +139,13 @@ Deno.serve(async (req) => {
     if (!access.isAdminOrSuper && access.centreIds.size === 0) {
       return json(403, { error: "Forbidden" });
     }
+    if (access.isAdminOrSuper) {
+      if (!(await hasPermission(admin, access.userId, "students", "edit"))) {
+        return json(403, { error: "Your role does not allow editing students" });
+      }
+    } else if (await isSuspended(admin, access.userId)) {
+      return json(403, { error: "This centre is currently suspended" });
+    }
 
     const body = await req.json().catch(() => ({}));
     const userIds: string[] = Array.from(
@@ -170,6 +179,17 @@ Deno.serve(async (req) => {
       }
       scopedProfs.push(p);
     }
+
+    // has_permission() per centre, asked once.
+    const centreEdit = new Map<string, boolean>();
+    const mayEditCentre = async (centreId: string) => {
+      let ok = centreEdit.get(centreId);
+      if (ok === undefined) {
+        ok = await hasPermission(admin, access.userId, "students", "edit", centreId);
+        centreEdit.set(centreId, ok);
+      }
+      return ok;
+    };
 
     const results: Array<{
       user_id: string;
@@ -210,6 +230,31 @@ Deno.serve(async (req) => {
           batch: p.batch_label ?? null,
           password: null,
           status: `error: ${genErr instanceof Error ? genErr.message : String(genErr)}`,
+        });
+        continue;
+      }
+
+      // A failed lookup must only skip this row: passwords already changed are returned
+      // at the end, so aborting the run would lose them.
+      let refused: string | null;
+      try {
+        refused = !access.isAdminOrSuper && !(await mayEditCentre(p.centre_id!))
+          ? "forbidden_no_permission"
+          : isStaffAccount(await loadAccount(admin, p.user_id))
+            ? "forbidden_staff_account"
+            : null;
+      } catch (checkErr) {
+        refused = `error: ${checkErr instanceof Error ? checkErr.message : String(checkErr)}`;
+      }
+      if (refused) {
+        results.push({
+          user_id: p.user_id,
+          roll_number: p.roll_number ?? null,
+          full_name: p.full_name ?? null,
+          centre,
+          batch: p.batch_label ?? null,
+          password: null,
+          status: refused,
         });
         continue;
       }

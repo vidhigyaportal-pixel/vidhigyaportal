@@ -4,6 +4,7 @@
 // gets duplicate reminders even if cron fires multiple times.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { withinLimit } from '../_shared/rate-limit.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
 
   if (error) {
     console.error('Failed to fetch upcoming reminders', error)
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: 'Could not load reminders' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
@@ -38,6 +39,11 @@ Deno.serve(async (req) => {
   let skipped = 0
 
   for (const row of (rows as any[]) ?? []) {
+    // One in-app notice and one email per person per class. Cron runs see the same
+    // class several times, and anyone holding the public key can call this function.
+    const inAppKey = `reminder:${row.class_id}:${row.user_id}`
+    const mailKey = `reminder-mail:${row.class_id}:${row.user_id}`
+
     // Check user preferences
     const { data: prefs } = await supabase
       .from('notification_preferences')
@@ -49,7 +55,7 @@ Deno.serve(async (req) => {
     const wantsInApp = prefs?.inapp_live_class_reminder ?? true
 
     // In-app notification
-    if (wantsInApp) {
+    if (wantsInApp && (await withinLimit(supabase, inAppKey, 1, 3600))) {
       await supabase.from('notifications').insert({
         user_id: row.user_id,
         title: 'Live class starting soon',
@@ -60,14 +66,14 @@ Deno.serve(async (req) => {
     }
 
     // Email
-    if (wantsEmail && row.user_email) {
+    if (wantsEmail && row.user_email && (await withinLimit(supabase, mailKey, 1, 3600))) {
       const startsAt = new Date(row.starts_at).toLocaleString('en-IN', {
         dateStyle: 'medium',
         timeStyle: 'short',
         timeZone: 'Asia/Kolkata',
       })
       try {
-        await supabase.functions.invoke('send-transactional-email', {
+        const { error: sendError } = await supabase.functions.invoke('send-transactional-email', {
           body: {
             templateName: 'live-class-reminder',
             recipientEmail: row.user_email,
@@ -82,9 +88,12 @@ Deno.serve(async (req) => {
             },
           },
         })
+        if (sendError) throw sendError
         sent++
       } catch (e) {
         console.error('Failed to enqueue reminder', e)
+        // Free the slot so the next cron run tries again.
+        await supabase.rpc('cbt_login_release', { _roll_key: mailKey, _ip_key: '' })
         skipped++
       }
     } else {

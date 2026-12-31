@@ -1,6 +1,8 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { useAuth, type UserRole } from "@/context/AuthContext";
+import { needsPasswordChange } from "@/lib/forcedPassword";
+import { isKioskSession } from "@/lib/cbtKiosk";
 
 type Props = {
   /**
@@ -45,7 +47,7 @@ const homeForRole = (role: UserRole | null): string => {
  *   their actual role so they're never stranded.
  */
 const ProtectedRoute = ({ allow, loginPath = "/login", fallbackPath }: Props) => {
-  const { session, role, roleReady, loading } = useAuth();
+  const { session, user, role, roleReady, loading } = useAuth();
   const location = useLocation();
 
   if (loading || (session && !roleReady)) {
@@ -58,6 +60,10 @@ const ProtectedRoute = ({ allow, loginPath = "/login", fallbackPath }: Props) =>
 
   if (!session) {
     return <Navigate to={loginPath} state={{ from: location }} replace />;
+  }
+
+  if (needsPasswordChange(user, isKioskSession())) {
+    return <Navigate to="/auth/change-password" replace />;
   }
 
   // Allowing "admin" implicitly allows "super_admin" (super_admin is a strictly
