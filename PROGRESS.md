@@ -50,18 +50,16 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 
 ## Next step
 
-1. **Owner:** approve setting the `RESEND_API_KEY` and `SITE_URL` (`https://vidhigyaportal.vercel.app`) secrets on
-   live. Until then no email is sent.
-2. **Owner (Resend):** verify `vidhigya.com` in Resend; add a webhook for `email.bounced` and `email.complained`
+1. **Owner (Resend):** verify `vidhigya.com` in Resend; add a webhook for `email.bounced` and `email.complained`
    pointing at the `handle-email-suppression` function and put its `RESEND_WEBHOOK_SECRET` in
    `supabase/functions/.env`; set the same Resend account as custom SMTP in Supabase Auth.
-3. **Owner (Google):** create a Google OAuth web client (redirect URI = the Supabase callback URL), enable the Google
+2. **Owner (Google):** create a Google OAuth web client (redirect URI = the Supabase callback URL), enable the Google
    provider in Supabase, and set the Site URL and `/auth/callback` redirect URL.
-4. **Owner:** check the Vercel site: `/admin/<slug>`, an old address such as `/clat/`, response headers, and that
+3. **Owner:** check the Vercel site: `/admin/<slug>`, an old address such as `/clat/`, response headers, and that
    Analytics and Speed Insights receive data. Change the first super admin password.
-5. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
+4. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
    certificate, grievance contact and faculty/centre photos.
-6. **Then:** legal pages, BOOST rework, checkout QA with Cashfree sandbox keys and the old-site cut-over
+5. **Then:** legal pages, BOOST rework, checkout QA with Cashfree sandbox keys and the old-site cut-over
    (`docs/seo-migration.md`).
 
 ---
@@ -82,7 +80,7 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 | 10 | E-store, books, module packs, checkout, coupons (Cashfree) | ♻️ | Inherited books removed from seed. Cashfree keys/merchant must be Vidhigya's — verify. |
 | 11 | BOOST scholarship test (page, registration, payment) | 🟡 | **Hidden from the public site 2026-12-26** (`SHOW_BOOST` in `src/lib/features.ts`); admin screens kept. Client wants a scholarship test; rework when the PDF arrives, then set the flag to `true`. |
 | 12 | Live classes (Jitsi) | ♻️ | Room prefix now `vidhigya-`. |
-| 13 | Notifications: SMS (Saakshi bulk SMS), email (transactional templates), in-app | 🟡 | Transport switched to Saakshi (`_shared/saakshi-sms.ts`, mock-tested 2026-12-24). SAAKSHI_* secrets set on live 2026-12-24; credentials verified (balance call: Trans 22,366). 8 `prpsms-*` functions deployed 2026-12-24. OTP uses the DLT-approved template (sender VDHGYA) — live test sent 2026-12-24, provider accepted. Only OTP is DLT-approved: Result, payment confirmation, login credentials etc. must be registered on DLT before they deliver. Email moved from Lovable to Resend, released 2026-12-31 (live key not set yet, so nothing sends): `_shared/resend.ts`, a 30-second queue schedule (none existed, so queued mail was never sent) and a signed bounce/complaint webhook. |
+| 13 | Notifications: SMS (Saakshi bulk SMS), email (transactional templates), in-app | 🟡 | Transport switched to Saakshi (`_shared/saakshi-sms.ts`, mock-tested 2026-12-24). SAAKSHI_* secrets set on live 2026-12-24; credentials verified (balance call: Trans 22,366). 8 `prpsms-*` functions deployed 2026-12-24. OTP uses the DLT-approved template (sender VDHGYA) — live test sent 2026-12-24, provider accepted. Only OTP is DLT-approved: Result, payment confirmation, login credentials etc. must be registered on DLT before they deliver. Email moved from Lovable to Resend, released 2026-12-31 (API key set on live; domain verification and a real send not yet checked): `_shared/resend.ts`, a 30-second queue schedule (none existed, so queued mail was never sent) and a signed bounce/complaint webhook. |
 | 14 | CMS: landing page, banners, stats, testimonials, leadership, gallery, blogs, site pages (legal) | 🟡 | Live content converted; gallery and founder photos added 2026-12-26. Left: legal pages (address, grievance contact), banners, achievement posters. |
 | 15 | Public website pages (home, about, courses, centres, contact, careers, achievements, alumni…) | 🟡 | Copy converted 2026-12-23; gallery, About and founder page checked in Edge 2026-12-26, other pages not reviewed in a browser. |
 | 16 | Enquiries & lead intake (website forms + `vidhigya-lp` Landing Page Studio) | ✅ | `enquiries` table with `landing_page` / `campaign` sources and UTM columns (migrations `20261212*`, `20261216*`). |
@@ -310,3 +308,5 @@ After deploying: create courses + PAN-India batches; review live content in the 
   `handle-email-suppression`. Verified on live: the queue schedule is active and its first run succeeded, students
   but not visitors can request a centre, and unsigned or forged calls to the functions are refused. Not done: the
   email secrets on live. Not verified: a real email or Google sign-in.
+- 2026-12-31 — Set `RESEND_API_KEY` and `SITE_URL` on live (owner approved; verified both names are listed). Not
+  verified: that `vidhigya.com` is verified in Resend, or a real send.
