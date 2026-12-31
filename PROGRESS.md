@@ -41,7 +41,7 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 | Security | `npm audit` | ✅ 0 vulnerabilities |
 | Build | `npm run build` | ✅ passes (2026-12-31); main chunk 770 KB / 215 KB gzip (was 919 / 255) |
 | Type check | `npx tsc -p tsconfig.app.json --noEmit` | ✅ 0 errors (2026-12-31) |
-| Tests | `npm test` | ✅ 196/196 (2026-12-31) |
+| Tests | `npm test` | ✅ 200/200 (2026-12-31) |
 | Dev server | `npm run dev` → http://localhost:8080 | ✅ runs; pages render with no console errors (checked in Edge) |
 | Brand leftovers in repo | `grep -rIil bansal --exclude-dir=node_modules --exclude-dir=.git .` | ✅ none |
 | JEE/NEET content left | `grep -rIoiE "\b(JEE\|NEET\|IIT\|AIIMS)\b" src \| wc -l` | ✅ 18 case-sensitive mentions in 10 files — only BOOST content and comments/tests for legacy stored values (was 465 / 66) |
@@ -50,13 +50,12 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 
 ## Next step
 
-1. **Owner:** check the Vercel site after this release: `/admin/<slug>`, an old address such as `/clat/`, response
-   headers, and that Analytics and Speed Insights receive data. Change the first super admin password.
-2. **Agent:** centre approval for sign-ups, and move the email sender to `vidhigya.com` (owner decisions, 2026-12-31).
-3. **Owner:** verify `vidhigya.com` as a sending domain with the email provider (DNS records), or email will not send.
-4. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
+1. **Agent:** move email sending to Resend and check Google sign-in end to end (owner decisions, 2026-12-31).
+2. **Owner:** check the Vercel site: `/admin/<slug>`, an old address such as `/clat/`, response headers, and that
+   Analytics and Speed Insights receive data. Change the first super admin password.
+3. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
    certificate, grievance contact and faculty/centre photos.
-5. **Then:** legal pages, BOOST rework, checkout QA with Cashfree sandbox keys and the old-site cut-over
+4. **Then:** legal pages, BOOST rework, checkout QA with Cashfree sandbox keys and the old-site cut-over
    (`docs/seo-migration.md`).
 
 ---
@@ -65,11 +64,11 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 
 | # | Module | Status | Notes / main files |
 |---|---|---|---|
-| 1 | Auth (password, phone OTP, email verify, forced password change, single-device login) | ♻️ | `AuthContext`, `LoginPage`, `SignupPage`, OTP edge functions. Signup asks for a Vidhigya stream + class (verified by tsc/tests, not end-to-end). The fake-OTP `mobile-otp-mock` function was deleted. |
+| 1 | Auth (password, phone OTP, email verify, forced password change, single-device login) | ♻️ | `AuthContext`, `LoginPage`, `SignupPage`, OTP edge functions. Signup asks for a Vidhigya stream + class (verified by tsc/tests, not end-to-end). Choosing a centre at signup creates an approval request. The fake-OTP `mobile-otp-mock` function was deleted. |
 | 2 | Roles & permissions (super_admin / admin / center_admin / student, custom roles) | ♻️ | Works as designed in CONTEXT.md; `has_permission()` RLS. Not re-tested end to end. |
 | 3 | Admin portal shell & dashboard | ♻️ | `AdminLayout`, `AdminDashboard` (58 admin pages). |
 | 4 | Franchise centres (HQ + centres, staff, suspension, roll numbers, centre CMS) | ♻️ | HQ is chosen by `centres.is_hq` — live DB still has the old HQ centre row until migrated/edited. Static centre list now = Vidhigya's 8 centres (`src/data/centres.ts`). |
-| 5 | Students & batches (many-to-many, bulk import, CBT setup) | 🟡 | PAN-India codes now `CLAT-XI`…`CLATPG-PG`, `IPM-*`, `CUET-*`, `JUD-PG` (unique per code). Batch rows must be created by an admin once courses exist. `bulk-import` maps stream+class → code, pages through all rows, rejects ambiguous codes. `cbt-bulk-setup` deleted (unused, phone-as-password). |
+| 5 | Students & batches (many-to-many, bulk import, CBT setup) | 🟡 | PAN-India codes now `CLAT-XI`…`CLATPG-PG`, `IPM-*`, `CUET-*`, `JUD-PG` (unique per code). Batch rows must be created by an admin once courses exist. `bulk-import` maps stream+class → code, pages through all rows, rejects ambiguous codes. `cbt-bulk-setup` deleted (unused, phone-as-password). Centre approval (2026-12-31): `CentreRequestsPanel` on the Students page (HQ and that centre's staff), `CentreRequestNotice` on the student dashboard, table `centre_join_requests`. |
 | 6 | Courses & LMS (chapters, lectures, quizzes, study material, progress) | ♻️ | Catalogue copy converted 2026-12-23; fees unknown. LMS flows not re-tested. |
 | 7 | Tests, question bank, CBT kiosk, docx/CSV import | 🟡 | Exam pattern picker prefills marks/duration/sections (remaps draft questions on change); subjects follow the stream; DOCX parser understands section headers and CLAT passages; negative marks always ≤ 0; question HTML sanitised (DOMPurify). Kiosk login hardened (generic errors, exact roll match); kiosk tabs flagged via `src/lib/cbtKiosk.ts`. Unit-tested; not tested end to end. |
 | 8 | Test series & registrations | ♻️ | Catalogue copy converted 2026-12-23; flows not re-tested. |
@@ -84,7 +83,7 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 | 17 | Brand & theme (palette, logo, favicon, `Vidhigya*` components) | ✅ | Verified visually in Edge. Real photos/artwork still needed (see Roadmap). |
 | 18 | Icons → `react-icons` (Lucide set) | ✅ | 224 files migrated; CMS icon names via `src/lib/iconByName.ts` (curated list). |
 | 19 | Dependency security & tooling | ✅ | 0 vulnerabilities; React Router v7, Tiptap 3.35, jsdom 31, `@vitejs/plugin-react`. |
-| 20 | CI/CD (GitHub Actions → S3 + CloudFront on branch `local-work`) | ♻️ | `.github/workflows/deploy.yml`; uses `npm ci`. Not run since the upgrades. |
+| 20 | CI/CD | ✅ | `.github/workflows/ci.yml` passed on GitHub for `19ad718`; Vercel deploys `main`. The old AWS workflow `deploy.yml` is unused. |
 
 ---
 
@@ -285,3 +284,13 @@ After deploying: create courses + PAN-India batches; review live content in the 
   `manage-admin` rejects a forged token with 401; unique roll-number index and new buckets present; signed-out reads of
   public tables work and private ones are refused. Not exercised: the functions' signed-in actions. Also fixed the editor
   error in `supabase/functions/tsconfig.json` (`ignoreDeprecations` value not valid before TypeScript 6).
+- 2026-12-31 — Verified the release push: CI check passed and the Vercel deployment succeeded for `19ad718`.
+- 2026-12-31 — Built centre approval (owner decision): signing up as a centre student now creates a request that HQ or
+  that centre's staff approve or reject; the database ignores a centre sent directly by the browser. Email sender moved
+  to `vidhigya.com`; old site name removed from `platform_settings` (same migration). Verified: 28 checks on a local
+  Postgres (PGlite) with the live permission functions, tsc 0, tests 200/200, build ✅. **Not applied, deployed or
+  pushed**; the new screens were not checked in a browser.
+- 2026-12-31 — **Released centre approval** (owner approved): applied `20261231400000` to live, deployed
+  `send-transactional-email`, committed and pushed. Verified: live permissions and triggers read back as intended, the
+  function answers a preflight request. A real signup and approval has not been run on live. Owner chose Resend for email
+  and asked for Google sign-in.

@@ -9,6 +9,7 @@ import { filterBatchesForCentre, type BatchVisibility } from "@/lib/batchVisibil
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import BulkCsvDialog, { type BulkServerResult } from "@/components/BulkCsvDialog";
 import TablePagination from "@/components/TablePagination";
+import CentreRequestsPanel from "@/components/admin/CentreRequestsPanel";
 import { TABLE_PAGE_SIZE_ALL } from "@/lib/tablePageSize";
 import { fetchStaffUserIds, supabaseErrorMessage } from "@/lib/studentListQuery";
 import { CLASS_LEVELS, CLASS_LEVEL_TO_CODE, STREAMS, panIndiaBatchCode } from "@/lib/constants";
@@ -870,6 +871,11 @@ const AdminStudentsPage = () => {
           </button>
         </div>
       </div>
+
+      <CentreRequestsPanel
+        centreNames={new Map(centres.map((c) => [c.id, centreLabel(c)]))}
+        onApproved={load}
+      />
 
       <BulkCsvDialog
         open={bulkOpen}

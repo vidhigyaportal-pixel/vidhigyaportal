@@ -4,6 +4,7 @@ import { useAppStore } from "@/store/useAppStore";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import LiveBadge from "@/components/LiveBadge";
 import LiveTestsWidget from "@/components/LiveTestsWidget";
+import CentreRequestNotice from "@/components/CentreRequestNotice";
 
 const formatTime = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
@@ -33,6 +34,8 @@ const StudentDashboard = () => {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 pb-20 lg:p-8 lg:pb-8">
+      <CentreRequestNotice />
+
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-secondary via-secondary to-primary p-6 lg:p-8">
         <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/30 blur-3xl" />

@@ -260,18 +260,23 @@ const SignupPage = () => {
                 ))}
               </div>
               {form.is_offline_student === "yes" && (
-                <select
-                  value={form.centre_id}
-                  onChange={(e) => update("centre_id", e.target.value)}
-                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-                >
-                  <option value="">Choose your centre…</option>
-                  {centers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.city}{c.area && c.area !== c.city ? ` — ${c.area}` : ""}, {c.state}
-                    </option>
-                  ))}
-                </select>
+                <>
+                  <select
+                    value={form.centre_id}
+                    onChange={(e) => update("centre_id", e.target.value)}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="">Choose your centre…</option>
+                    {centers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.city}{c.area && c.area !== c.city ? ` — ${c.area}` : ""}, {c.state}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-muted-foreground">
+                    Your centre confirms this before centre classes and tests appear in your account.
+                  </p>
+                </>
               )}
             </div>
 
