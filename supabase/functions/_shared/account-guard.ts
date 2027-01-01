@@ -51,13 +51,29 @@ export function centreLoginError(
   return null;
 }
 
-export type CourseFacts = { id: string; centre_id: string | null; is_global: boolean | null };
+export type CourseFacts = {
+  id: string;
+  centre_id: string | null;
+  is_global: boolean | null;
+  price?: number | string | null;
+  mode?: string | null;
+};
 
 /**
- * Courses centre staff may not give to a student: another centre's (or HQ-only)
- * courses. Allowed: their own centre's, global and unowned ones (what the Students
- * screen offers), the course behind an assignable batch, and courses the student
- * already has.
+ * Courses centre staff may give to a student on their own say: their own centre's,
+ * and shared (global or unowned) ones that are not sold online, meaning free,
+ * offline or residential. Mirrors public.centre_may_grant_course().
+ */
+export function centreMayGrantCourse(course: CourseFacts, staffCentreIds: string[]): boolean {
+  if (course.centre_id !== null && staffCentreIds.includes(course.centre_id)) return true;
+  if (!course.is_global && course.centre_id !== null) return false;
+  if (Number(course.price ?? 0) <= 0) return true;
+  return ["offline", "residential"].includes((course.mode ?? "").trim().toLowerCase());
+}
+
+/**
+ * The requested courses the caller may not give. The course behind an assignable
+ * batch and courses the student holds right now are always allowed.
  */
 export function disallowedCourseIds(input: {
   requested: string[];
@@ -71,7 +87,6 @@ export function disallowedCourseIds(input: {
   return input.requested.filter((id) => {
     if (granted.has(id)) return false;
     const c = byId.get(id);
-    if (!c) return true;
-    return !(c.is_global || c.centre_id === null || input.staffCentreIds.includes(c.centre_id));
+    return !c || !centreMayGrantCourse(c, input.staffCentreIds);
   });
 }

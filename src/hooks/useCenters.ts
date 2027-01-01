@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { CENTERS as STATIC_CENTERS, THEME_IMAGE, type Center, type CenterTheme } from "@/data/centres";
+import { CENTERS as STATIC_CENTERS, THEME_IMAGE, findCenter, type Center, type CenterTheme } from "@/data/centres";
 
 export type DBCenter = Center & {
   id: string;
@@ -27,6 +27,8 @@ const mapRow = (r: any): DBCenter => ({
   phone: r.phone ?? "",
   email: r.email ?? undefined,
   isHQ: !!r.is_hq,
+  // No database column for this: the brochure data says which centre is the corporate office.
+  isCorporateOffice: !!findCenter(r.slug)?.isCorporateOffice,
   established: r.established ?? undefined,
   theme: (r.theme ?? "metro") as CenterTheme,
   image_url: r.image_url ?? null,

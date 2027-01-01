@@ -4,13 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAppStore, AppNotification } from "@/store/useAppStore";
 import { useAuth } from "@/context/AuthContext";
 
-export const useNotifications = () => {
+/** The fetch alone (no realtime channel), so the list page can show a failure and retry. */
+export const useNotificationsQuery = () => {
   const { user } = useAuth();
-  const qc = useQueryClient();
-  const { setNotifications, addNotification } = useAppStore();
   const key = ["notifications", user?.id ?? null];
 
-  const query = useQuery({
+  return useQuery({
     queryKey: key,
     enabled: !!user,
     queryFn: async () => {
@@ -26,6 +25,14 @@ export const useNotifications = () => {
     },
     staleTime: 60 * 1000,
   });
+};
+
+export const useNotifications = () => {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const { setNotifications, addNotification } = useAppStore();
+  const key = ["notifications", user?.id ?? null];
+  const query = useNotificationsQuery();
 
   useEffect(() => {
     if (!user) {

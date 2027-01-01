@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { isStaffAccount } from "../_shared/account-guard.ts";
 import { hasPermission, loadAccount } from "../_shared/permissions.ts";
+import { staffPhoneFields } from "../_shared/phone-identity.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -141,7 +142,7 @@ Deno.serve(async (req) => {
           school_id: schoolId,
         };
         if (raw.full_name) profileUpdate.full_name = raw.full_name;
-        if (raw.phone) profileUpdate.phone = raw.phone;
+        if (raw.phone) Object.assign(profileUpdate, staffPhoneFields({ phone: raw.phone }));
         if (raw.target_exam) profileUpdate.target_exam = raw.target_exam;
         if (raw.class_level) profileUpdate.class_level = raw.class_level;
         if (raw.city) profileUpdate.city = raw.city;

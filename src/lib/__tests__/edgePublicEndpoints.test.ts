@@ -5,7 +5,6 @@ import { clientIp, withinLimit } from "../../../supabase/functions/_shared/rate-
 import {
   cartQuantity,
   cashfreeSignature,
-  enrollmentExpiry,
   PAYABLE_ORDER_STATUSES,
   safeEqual,
 } from "../../../supabase/functions/_shared/payment-rules";
@@ -21,11 +20,6 @@ describe("payment rules", () => {
   it("clamps cart quantities", () => {
     expect([cartQuantity(-5), cartQuantity(undefined), cartQuantity("x"), cartQuantity(2.9), cartQuantity(1e12)])
       .toEqual([1, 1, 1, 2, 100]);
-  });
-
-  it("expires access at the end of the course's last day", () => {
-    expect(enrollmentExpiry("2027-05-31")).toBe("2027-05-31T23:59:59.000Z");
-    expect(enrollmentExpiry(null)).toBeNull();
   });
 
   it("signs webhooks the way Cashfree does", async () => {

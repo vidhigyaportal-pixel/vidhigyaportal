@@ -2,10 +2,12 @@ import { LuShoppingBag as ShoppingBag, LuStar as Star, LuClock as Clock, LuSearc
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCourses } from "@/hooks/useCourses";
+import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 
 const StorePage = () => {
   const [search, setSearch] = useState("");
-  const { courses, loading } = useCourses();
+  const { courses, loading, error, retry } = useCourses();
   const filtered = courses.filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase()) ||
     c.subject.toLowerCase().includes(search.toLowerCase()) ||
@@ -14,6 +16,7 @@ const StorePage = () => {
 
   return (
     <div className="p-4 lg:p-6 space-y-6">
+      <Seo title="Course Store" description="Explore Vidhigya courses." noindex />
       <div className="rounded-2xl bg-gradient-to-r from-primary via-accent to-secondary p-6 text-white">
         <div className="flex items-center gap-3 mb-2">
           <ShoppingBag className="h-7 w-7" />
@@ -36,6 +39,8 @@ const StorePage = () => {
         <div className="flex h-60 items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
+      ) : error ? (
+        <LoadError what="the courses" onRetry={retry} />
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
           <GraduationCap className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />

@@ -3,6 +3,7 @@ import { LuVideo as Video, LuCalendar as Calendar, LuClock as Clock, LuUsers as 
 import { Link } from "react-router-dom";
 import { useLiveClasses } from "@/hooks/useLiveClasses";
 import LiveBadge from "@/components/LiveBadge";
+import LoadError from "@/components/LoadError";
 import { STREAMS, SUBJECTS_BY_STREAM } from "@/lib/constants";
 
 // Card colours keyed by the shared subject taxonomy; unknown subjects fall back to the brand gradient.
@@ -30,7 +31,7 @@ const formatDate = (iso: string) => {
 };
 
 const LiveClassesListPage = () => {
-  const { classes: liveAndUpcoming, loading } = useLiveClasses("all");
+  const { classes: liveAndUpcoming, loading, error, retry } = useLiveClasses("all");
 
   const now = new Date();
   const live = liveAndUpcoming.filter((c) => c.status === "live");
@@ -42,6 +43,14 @@ const LiveClassesListPage = () => {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 lg:p-6">
+        <LoadError what="your live classes" onRetry={retry} />
       </div>
     );
   }

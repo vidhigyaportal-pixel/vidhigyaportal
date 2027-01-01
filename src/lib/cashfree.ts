@@ -55,7 +55,11 @@ type CashfreeOrderData = { order_id: string; payment_session_id: string; cf_orde
 // server-side, or may reject if the popup is dismissed without completing.
 export async function createCashfreeOrder(args: StartPaymentArgs): Promise<CashfreeOrderData> {
   const { data, error } = await supabase.functions.invoke("cashfree-create-order", { body: args });
-  if (error) throw new Error(error.message || "Could not start payment");
+  if (error) {
+    // The function's reason (for example, a coupon in use) is in the response body.
+    const reason = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(reason?.error || error.message || "Could not start payment");
+  }
   if (!data?.payment_session_id) throw new Error(data?.error || "Payment session missing");
   return data as CashfreeOrderData;
 }

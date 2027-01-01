@@ -2,7 +2,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { describeOrder, mapCashfreeStatus, recordPayment } from "../_shared/record-payment.ts";
-import { enrollmentExpiry, PAYABLE_ORDER_STATUSES } from "../_shared/payment-rules.ts";
+import { paidAmountMatches, PAYABLE_ORDER_STATUSES } from "../_shared/payment-rules.ts";
+import { confirmOrderPayment } from "../_shared/confirm-payment.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -27,7 +28,7 @@ Deno.serve(async (req) => {
     if (!order_id) return json({ error: "order_id required" }, 400);
 
     const { data: order } = await admin
-      .from("orders").select("id, user_id, status, total, resolved_centre_id, resolved_offering_id").eq("id", order_id).maybeSingle();
+      .from("orders").select("id, user_id, status, total, currency").eq("id", order_id).maybeSingle();
     if (!order || order.user_id !== userData.user.id) return json({ error: "Order not found" }, 404);
 
     // Fast path: already paid in DB
@@ -43,8 +44,11 @@ Deno.serve(async (req) => {
     });
     const payments = await r.json();
     let resolved: "paid" | "failed" | "pending" | "cancelled" = "pending";
+    let success: { cf_payment_id?: string | number } | undefined;
     if (Array.isArray(payments)) {
-      if (payments.some((p) => p.payment_status === "SUCCESS")) resolved = "paid";
+      success = payments.find((p) => p.payment_status === "SUCCESS" && paidAmountMatches(order, p));
+      if (success) resolved = "paid";
+      else if (payments.some((p) => p.payment_status === "SUCCESS")) console.error("Paid amount does not match", order.id);
       else if (payments.some((p) => p.payment_status === "USER_DROPPED")) resolved = "cancelled";
       else if (payments.length && payments.every((p) => p.payment_status === "FAILED")) resolved = "failed";
     }
@@ -62,39 +66,20 @@ Deno.serve(async (req) => {
           amount: Number(p.payment_amount ?? order.total),
           currency: p.payment_currency ?? "INR",
           status: mapCashfreeStatus(p.payment_status),
-          metadata: { source: "verify", order_id: order.id, payment_method: p.payment_group ?? null },
+          metadata: {
+            source: "verify",
+            order_id: order.id,
+            payment_method: p.payment_group ?? null,
+            amount_mismatch: p.payment_status === "SUCCESS" && !paidAmountMatches(order, p),
+          },
         });
       }
     }
 
-    // Conditional, so this and the webhook cannot both act, and a shipped or
-    // refunded order is never put back to "paid" by revisiting the return page.
-    let newlyPaid = false;
-    if (resolved === "paid" && PAYABLE_ORDER_STATUSES.includes(order.status)) {
-      const { data: moved, error: moveErr } = await admin.from("orders")
-        .update({ status: "paid" }).eq("id", order.id).in("status", PAYABLE_ORDER_STATUSES).select("id");
-      if (moveErr) throw moveErr;
-      newlyPaid = !!moved?.length;
-    }
-    if (newlyPaid) {
-      await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("order_id", order.id);
-      const { data: items } = await admin
-        .from("order_items").select("item_type, item_id, item_title").eq("order_id", order.id);
-      for (const it of items || []) {
-        if (it.item_type === "course") {
-          // Course validity: access expires at course.end_date (if set).
-          const { data: course } = await admin
-            .from("courses").select("end_date").eq("id", it.item_id).maybeSingle();
-          const expiresAt = enrollmentExpiry(course?.end_date);
-          await admin.from("enrollments").upsert({
-            user_id: order.user_id, course_id: it.item_id, is_active: true,
-            expires_at: expiresAt,
-            last_accessed_at: new Date().toISOString(),
-            centre_id: order.resolved_centre_id ?? null,
-            offering_id: order.resolved_offering_id ?? null,
-          }, { onConflict: "user_id,course_id" });
-        }
-      }
+    // Shared with the webhook: whichever arrives first applies everything once,
+    // and a shipped or refunded order is never put back to "paid".
+    if (success && PAYABLE_ORDER_STATUSES.includes(order.status)) {
+      await confirmOrderPayment(admin, order.id, success.cf_payment_id?.toString());
     }
 
     return json({ status: resolved, order, payments });

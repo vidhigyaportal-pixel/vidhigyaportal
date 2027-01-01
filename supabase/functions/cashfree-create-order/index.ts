@@ -2,6 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { cartQuantity } from "../_shared/payment-rules.ts";
+import { couponOrderExpiry, releaseCoupon, reserveForOrder } from "../_shared/coupon-hold.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -184,18 +185,20 @@ Deno.serve(async (req) => {
       return json({ error: "Order create failed" }, 500);
     }
 
+    const cfHeaders = { "x-api-version": CF_API_VERSION, "x-client-id": APP_ID, "x-client-secret": SECRET };
+
+    // Hold the coupon for this order; the database enforces its limits.
     if (couponId) {
-      const { error: redErr } = await admin.from("coupon_redemptions").insert({
-        coupon_id: couponId,
-        user_id: user.id,
+      const held = await reserveForOrder(admin, { baseUrl: CF_BASE, headers: cfHeaders }, {
+        couponId,
+        discount: discountAmount,
+        orderId: order.id,
+        userId: user.id,
         identifier: user.email ?? null,
-        order_id: order.id,
-        discount_amount: discountAmount,
-        status: "pending",
       });
-      if (redErr) {
-        await admin.from("orders").update({ status: "failed", notes: `coupon_redemption_failed: ${redErr.message}` }).eq("id", order.id);
-        return json({ error: "Could not apply coupon" }, 500);
+      if (!held.ok) {
+        await admin.from("orders").update({ status: "failed", notes: `coupon_not_reserved: ${held.message}` }).eq("id", order.id);
+        return json({ error: held.message || "Could not apply coupon" }, 400);
       }
     }
 
@@ -210,17 +213,14 @@ Deno.serve(async (req) => {
     // Call Cashfree
     const cfRes = await fetch(`${CF_BASE}/orders`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-version": CF_API_VERSION,
-        "x-client-id": APP_ID,
-        "x-client-secret": SECRET,
-      },
+      headers: { "Content-Type": "application/json", ...cfHeaders },
       body: JSON.stringify({
         order_id: order.id,
         order_amount: total,
         order_currency: "INR",
         order_note: orderNotes || returnLabel,
+        // A coupon order closes before its hold lapses.
+        ...(couponId ? { order_expiry_time: couponOrderExpiry() } : {}),
         customer_details: {
           customer_id: user.id,
           customer_name: customerName,
@@ -232,10 +232,15 @@ Deno.serve(async (req) => {
           notify_url: `${SUPABASE_URL}/functions/v1/cashfree-webhook`,
         },
       }),
+    }).catch((e) => {
+      console.error("cashfree order request failed", e);
+      return null;
     });
-    const cfJson = await cfRes.json();
-    if (!cfRes.ok || !cfJson.payment_session_id) {
+    const cfJson = (await cfRes?.json().catch(() => null)) ?? {};
+    if (!cfRes?.ok || !cfJson.payment_session_id) {
       await admin.from("orders").update({ status: "failed", notes: `cf_create_failed: ${JSON.stringify(cfJson)}` }).eq("id", order.id);
+      // No payment session reached the buyer, so nothing can be paid: free the coupon.
+      if (couponId) await releaseCoupon(admin, order.id);
       console.error("cashfree order failed", cfJson);
       return json({ error: cfJson.message || "Cashfree order failed" }, 502);
     }

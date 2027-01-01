@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LuAward as Award, LuLoaderCircle as Loader2, LuX as X, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 
 type Poster = {
   id: string;
@@ -14,9 +15,12 @@ const GalleryAchievementsPage = () => {
   const [posters, setPosters] = useState<Poster[]>([]);
   const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     (async () => {
+      setLoading(true);
       const { data, error } = await supabase
         .from("achievement_posters")
         .select("id, image_url, caption, sort_order")
@@ -25,10 +29,11 @@ const GalleryAchievementsPage = () => {
       if (error) {
         console.error(error);
       }
+      setLoadFailed(!!error);
       setPosters((data as Poster[]) ?? []);
       setLoading(false);
     })();
-  }, []);
+  }, [reloads]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -57,6 +62,8 @@ const GalleryAchievementsPage = () => {
           <div className="flex h-40 items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-vidhigya-purple" />
           </div>
+        ) : loadFailed ? (
+          <LoadError what="the achievement posters" onRetry={() => setReloads((n) => n + 1)} />
         ) : posters.length === 0 ? (
           <div className="rounded-2xl bg-card border border-dashed border-border p-12 text-center text-muted-foreground">
             No achievement posters available yet.

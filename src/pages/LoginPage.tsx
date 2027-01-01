@@ -8,15 +8,16 @@ import VidhigyaLogo from "@/components/vidhigya/VidhigyaLogo";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import Seo from "@/components/Seo";
 import { loginRedirect } from "@/lib/loginRedirect";
+import { savePhoneProof } from "@/lib/phoneProof";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 
-type Step = "phone" | "otp" | "name";
+type Step = "phone" | "email" | "otp" | "name";
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTo = loginRedirect(searchParams.get("redirect"), useLocation().state);
-  const { session, user, isStaff, isCenterAdmin, roleReady, loading } = useAuth();
+  const { signIn, session, user, isStaff, isCenterAdmin, roleReady, loading } = useAuth();
 
   useEffect(() => {
     if (loading || !session || !roleReady) return;
@@ -57,6 +58,8 @@ const LoginPage = () => {
   const [mobile, setMobile] = useState("");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   const timerRef = useRef<number | null>(null);
@@ -154,7 +157,8 @@ const LoginPage = () => {
         throw new Error(msg);
       }
       if (data?.registration_required) {
-        toast.success("Your number is verified. Please complete your registration.");
+        savePhoneProof(mobile, data.phone_proof);
+        toast.success("Number verified. Complete your registration, or log in with your email within 15 minutes to link it.");
         navigate(`/signup?phone=${encodeURIComponent(mobile)}`, { replace: true });
         return;
       }
@@ -168,6 +172,24 @@ const LoginPage = () => {
       toast.success("Logged in!");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Something went wrong");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const signInWithEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !password) {
+      toast.error("Enter your email and password");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      // On success the effect above sends the user on, by role.
+      const { error } = await signIn(email.trim(), password);
+      if (error) toast.error("Sign-in failed", { description: error });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setSubmitting(false);
     }
@@ -226,32 +248,54 @@ const LoginPage = () => {
             <VidhigyaLogo className="h-10 w-auto" />
           </div>
 
-          {step === "phone" && (
+          {(step === "phone" || step === "email") && (
             <>
               <h2 className="font-display text-3xl font-extrabold text-vidhigya-ink">Welcome</h2>
               <p className="mt-1 text-sm text-vidhigya-mist">Sign in to continue.</p>
 
-              <div className="mt-8">
-                <label className="text-sm font-semibold text-vidhigya-ink">Mobile Number</label>
-                <div className="mt-2 flex items-stretch rounded-lg border-2 border-border focus-within:border-vidhigya-purple overflow-hidden">
-                  <div className="px-3 flex items-center bg-vidhigya-mist-light text-sm font-semibold text-vidhigya-ink border-r border-border">
-                    +91
+              {step === "phone" ? (
+                <>
+                <div className="mt-8">
+                  <label className="text-sm font-semibold text-vidhigya-ink">Mobile Number</label>
+                  <div className="mt-2 flex items-stretch rounded-lg border-2 border-border focus-within:border-vidhigya-purple overflow-hidden">
+                    <div className="px-3 flex items-center bg-vidhigya-mist-light text-sm font-semibold text-vidhigya-ink border-r border-border">
+                      +91
+                    </div>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
+                      placeholder="10-digit mobile"
+                      className="flex-1 px-3 py-3 text-sm text-vidhigya-ink placeholder:text-vidhigya-mist outline-none"
+                    />
                   </div>
-                  <input
-                    type="tel"
-                    inputMode="numeric"
-                    maxLength={10}
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
-                    placeholder="10-digit mobile"
-                    className="flex-1 px-3 py-3 text-sm text-vidhigya-ink placeholder:text-vidhigya-mist outline-none"
-                  />
                 </div>
-              </div>
 
-              <VidhigyaButton variant="primary" onClick={sendOtp} disabled={submitting} className="w-full mt-6">
-                {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending OTP...</> : <><Phone className="h-4 w-4" /> Send OTP</>}
-              </VidhigyaButton>
+                <VidhigyaButton variant="primary" onClick={sendOtp} disabled={submitting} className="w-full mt-6">
+                  {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending OTP...</> : <><Phone className="h-4 w-4" /> Send OTP</>}
+                </VidhigyaButton>
+                </>
+              ) : (
+                <form onSubmit={signInWithEmail} className="mt-8" noValidate>
+                  <label htmlFor="login-email" className="text-sm font-semibold text-vidhigya-ink">Email</label>
+                  <input id="login-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-2 w-full rounded-lg border-2 border-border bg-white px-3 py-3 text-sm text-vidhigya-ink placeholder:text-vidhigya-mist focus:border-vidhigya-purple outline-none" />
+                  <label htmlFor="login-password" className="mt-4 block text-sm font-semibold text-vidhigya-ink">Password</label>
+                  <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-lg border-2 border-border bg-white px-3 py-3 text-sm text-vidhigya-ink placeholder:text-vidhigya-mist focus:border-vidhigya-purple outline-none" />
+                  <VidhigyaButton type="submit" variant="primary" disabled={submitting} className="w-full mt-6">
+                    {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Signing in...</> : "Sign in"}
+                  </VidhigyaButton>
+                </form>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setStep(step === "phone" ? "email" : "phone")}
+                className="w-full mt-3 text-sm font-semibold text-vidhigya-purple hover:text-vidhigya-orange"
+              >
+                {step === "phone" ? "Sign in with email and password" : "Sign in with mobile OTP"}
+              </button>
 
               <GoogleSignInButton divider="above" label="or" returnTo={redirectTo} />
 

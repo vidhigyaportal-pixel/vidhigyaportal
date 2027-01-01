@@ -53,5 +53,5 @@ export const useLiveClasses = (filter: "all" | "live" | "upcoming" | "past" = "a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
 
-  return { classes: query.data ?? [], loading: query.isPending };
+  return { classes: query.data ?? [], loading: query.isPending, error: query.isError && !query.data, retry: () => void query.refetch() };
 };

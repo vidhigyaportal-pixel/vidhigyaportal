@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { LuBookOpen as BookOpen, LuPlay as Play, LuArrowRight as ArrowRight, LuSparkles as Sparkles, LuGraduationCap as GraduationCap, LuTrophy as Trophy, LuScale as Scale, LuBriefcase as Briefcase, LuLandmark as Landmark, LuGavel as Gavel, LuLanguages as Languages, LuNewspaper as Newspaper, LuBrain as Brain, LuSigma as Sigma, LuLoaderCircle as Loader2 } from "react-icons/lu";
 import SectionHeader from "@/components/SectionHeader";
-import { toast } from "sonner";
+import LoadError from "@/components/LoadError";
 
 type Course = {
   id: string;
@@ -58,6 +58,8 @@ const MyCoursesPage = () => {
   const { user } = useAuth();
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     const load = async () => {
@@ -67,6 +69,8 @@ const MyCoursesPage = () => {
       }
       // Exclude expired enrollments — course access is revoked after course.end_date
       // (copied to enrollments.expires_at at enroll time).
+      setLoading(true);
+      setError(false);
       const nowIso = new Date().toISOString();
       const { data, error } = await supabase
         .from("enrollments")
@@ -77,7 +81,7 @@ const MyCoursesPage = () => {
         .order("last_accessed_at", { ascending: false, nullsFirst: false });
 
       if (error) {
-        toast.error("Could not load your courses");
+        setError(true);
         setLoading(false);
         return;
       }
@@ -111,7 +115,7 @@ const MyCoursesPage = () => {
       setLoading(false);
     };
     load();
-  }, [user]);
+  }, [user, reloads]);
 
   if (!user) {
     return (
@@ -132,6 +136,14 @@ const MyCoursesPage = () => {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 lg:p-6">
+        <LoadError what="your courses" onRetry={() => setReloads((n) => n + 1)} />
       </div>
     );
   }

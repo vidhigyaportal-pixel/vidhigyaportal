@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { LuArrowLeft as ArrowLeft, LuImage as ImageIcon, LuX as X, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
+import Seo from "@/components/Seo";
 
 type Photo = {
   id: string;
@@ -74,6 +75,11 @@ const CentreGalleryPublicPage = () => {
 
   return (
     <main className="min-h-screen bg-vidhigya-cream/30">
+      <Seo
+        title={centre ? `Gallery — ${displayName}` : "Centre Gallery"}
+        description={centre ? `Photos from the Vidhigya ${displayName} centre.` : "Photos from Vidhigya centres."}
+        path={`/centres/${slug}/gallery`}
+      />
       <div className="container mx-auto max-w-6xl px-4 py-10">
         <Link to={`/centres/${slug}`} className="inline-flex items-center gap-1.5 text-sm text-vidhigya-orange hover:underline mb-4">
           <ArrowLeft className="h-4 w-4" /> Back to centre

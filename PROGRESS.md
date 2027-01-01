@@ -39,9 +39,9 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 |---|---|---|
 | Install | `npm install` | ✅ clean, no warnings |
 | Security | `npm audit` | ✅ 0 vulnerabilities |
-| Build | `npm run build` | ✅ passes (2026-12-31); main chunk 770 KB / 215 KB gzip (was 919 / 255) |
-| Type check | `npx tsc -p tsconfig.app.json --noEmit` | ✅ 0 errors (2026-12-31) |
-| Tests | `npm test` | ✅ 211/211 (2026-12-31) |
+| Build | `npm run build` | ✅ passes (2027-01-01); main chunk 777 KB / 218 KB gzip |
+| Type check | `npx tsc -p tsconfig.app.json --noEmit` | ✅ 0 errors (2027-01-01) |
+| Tests | `npm test` | ✅ 281/281 (2027-01-01) |
 | Dev server | `npm run dev` → http://localhost:8080 | ✅ runs; pages render with no console errors (checked in Edge) |
 | Brand leftovers in repo | `grep -rIil bansal --exclude-dir=node_modules --exclude-dir=.git .` | ✅ none |
 | JEE/NEET content left | `grep -rIoiE "\b(JEE\|NEET\|IIT\|AIIMS)\b" src \| wc -l` | ✅ 18 case-sensitive mentions in 10 files — only BOOST content and comments/tests for legacy stored values (was 465 / 66) |
@@ -50,17 +50,17 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 
 ## Next step
 
-1. **Owner (Resend):** verify `vidhigya.com` in Resend; add a webhook for `email.bounced` and `email.complained`
-   pointing at the `handle-email-suppression` function and put its `RESEND_WEBHOOK_SECRET` in
-   `supabase/functions/.env`; set the same Resend account as custom SMTP in Supabase Auth.
-2. **Owner (Google):** create a Google OAuth web client (redirect URI = the Supabase callback URL), enable the Google
-   provider in Supabase, and set the Site URL and `/auth/callback` redirect URL.
-3. **Owner:** check the Vercel site: `/admin/<slug>`, an old address such as `/clat/`, response headers, and that
-   Analytics and Speed Insights receive data. Change the first super admin password.
+1. **Owner (Google and domain):** in Supabase set the Site URL to `https://new.vidhigya.com` and add its
+   `/auth/callback` redirect URL (until then Google sign-in on that domain returns to `vidhigyaportal.vercel.app`);
+   verify `vidhigya.com` in Google Search Console, publish the Google app, and sign in once.
+2. **Owner (Resend):** domain verified (a test to Resend's test inbox was accepted, 2027-01-01). Left: the bounce /
+   complaint webhook and its `RESEND_WEBHOOK_SECRET`, and custom SMTP in Supabase Auth.
+3. **Owner:** check the live site's `/admin/<slug>`, an old address such as `/clat/` and analytics; create courses and
+   batches. Changing the super admin password is postponed by the owner.
 4. **Client:** renew the BSNL DLT registration; send the fee, centre and scholarship PDFs, the GST REG-06
-   certificate, grievance contact and faculty/centre photos.
-5. **Then:** legal pages, BOOST rework, checkout QA with Cashfree sandbox keys and the old-site cut-over
-   (`docs/seo-migration.md`).
+   certificate, grievance contact, refund jurisdiction, Cashfree keys and faculty/centre photos.
+5. **Then:** legal pages, BOOST rework, end-to-end QA by role, checkout QA with Cashfree sandbox keys and the old-site
+   cut-over (`docs/seo-migration.md`).
 
 ---
 
@@ -68,7 +68,7 @@ exam taxonomy, public copy, gallery and Saakshi SMS are done. What's left depend
 
 | # | Module | Status | Notes / main files |
 |---|---|---|---|
-| 1 | Auth (password, phone OTP, email verify, forced password change, single-device login) | ♻️ | `AuthContext`, `LoginPage`, `SignupPage`, OTP edge functions. Signup asks for a Vidhigya stream + class (verified by tsc/tests, not end-to-end). Choosing a centre at signup creates an approval request. The fake-OTP `mobile-otp-mock` function was deleted. Google sign-in released on login and signup (2026-12-31); the buttons stay hidden until the provider is enabled in Supabase. |
+| 1 | Auth (password, phone OTP, email verify, forced password change, single-device login) | ♻️ | `AuthContext`, `LoginPage`, `SignupPage`, OTP edge functions. Signup asks for a Vidhigya stream + class (verified by tsc/tests, not end-to-end). Choosing a centre at signup creates an approval request. The fake-OTP `mobile-otp-mock` function was deleted. Google sign-in released on login and signup (2026-12-31); the provider is enabled in Supabase (2026-12-31); a full sign-in with a real account is not yet checked. |
 | 2 | Roles & permissions (super_admin / admin / center_admin / student, custom roles) | ♻️ | Works as designed in CONTEXT.md; `has_permission()` RLS. Not re-tested end to end. |
 | 3 | Admin portal shell & dashboard | ♻️ | `AdminLayout`, `AdminDashboard` (58 admin pages). |
 | 4 | Franchise centres (HQ + centres, staff, suspension, roll numbers, centre CMS) | ♻️ | HQ is chosen by `centres.is_hq` — live DB still has the old HQ centre row until migrated/edited. Static centre list now = Vidhigya's 8 centres (`src/data/centres.ts`). |
@@ -205,6 +205,8 @@ After deploying: create courses + PAN-India batches; review live content in the 
 - Saakshi password: owner changed it and chose to leave the app's secret as it is (2026-12-30). SMS and login OTPs
   may fail; set `SAAKSHI_PASSWORD` if they do.
 - **No published courses in the live database** (checked with the public key 2026-12-30); course pages show fallback content.
+- **Centres are live** (2027-01-01): eight published, Indore is HQ (manual roll numbers); the others number as
+  `BPL01…`, `DEL01…`, `NOI01…`, `RAN01…`, `BIL01…`, `GWL01…`, `PRJ01…`.
 - **Old-site cut-over:** follow `docs/seo-migration.md`. Blog posts, images and PDFs are exported but not yet hosted.
 - **Student data was in a public repo.** `src/data/cbtRoster.json` (84 students of the previous institute, many
   minors) was removed from all history and force-pushed on 2026-12-30. GitHub may still serve the pre-rewrite commit by
@@ -213,10 +215,17 @@ After deploying: create courses + PAN-India batches; review live content in the 
   contains the data — delete it once no longer needed.
 - **Open security and payment items** are listed in `../_qa/open-security-items.md`, outside this public repository.
   Read it before working on sign-up, roles, centres, OTP or Cashfree.
-- **Tests:** screens say a test auto-submits at time-up, but it only reopens the submit dialog; they also say progress
+- **Fixed and released 2027-01-01:** tests now auto-submit at time-up (server time), the autosave text, the blog
+  view counter, load errors that looked like empty lists, and missing `<Seo>` tags.
+- **Students have no "forgot password"** screen; they can use Google with the same email, or OTP once their number is
+  linked.
+- **OTP sign-in needs a verified number** since 2027-01-01: a number typed at signup is linked only
+  after a one-time code, or when staff enter it.
+- **Smaller, still open:** question images use long-lived links; a published test's instruction images are visible
+  before it opens; BOOST payment retry reuses the Cashfree order id (unverified); the course payment SMS says
+  "BOOST Exam"; only a super admin can save the BOOST page.
   saves every 15 s (it is 20 s).
-- **Smaller:** blog view counter calls a missing `increment_blog_view`; load errors often look like empty states; some
-  store and centre pages have no `<Seo>`; SMS sends one student at a time; DOCX parsing runs on the main thread;
+- **Performance:** SMS sends one student at a time; DOCX parsing runs on the main thread;
   database advisor performance warnings (`auth_rls_initplan`, `multiple_permissive_policies`).
 - **Live refund policy** (`site_pages` slug `refund-policy`) says jurisdiction is **Kota (Rajasthan)** — inherited from the previous owner. Needs the client's correct jurisdiction, and approval of the rest of the policy.
 - `/boost` is hidden but still has JEE / NEET / Kota wording inside it; rewrite before showing it again.
@@ -310,3 +319,16 @@ After deploying: create courses + PAN-India batches; review live content in the 
   email secrets on live. Not verified: a real email or Google sign-in.
 - 2026-12-31 — Set `RESEND_API_KEY` and `SITE_URL` on live (owner approved; verified both names are listed). Not
   verified: that `vidhigya.com` is verified in Resend, or a real send.
+- 2026-12-31 — Owner enabled Google sign-in. Verified on the live site without signing in: the button shows on login and
+  signup, it opens Google's sign-in page without an error, and a cancelled sign-in returns to `/auth/callback`.
+- 2027-01-01 — Built, **not released**: the eight centres (Indore is HQ); tighter access rules (suspended centres,
+  custom roles, course grants, phone sign-in, forced password change, test material); coupon and payment confirmation
+  fixes; auto-submit, load errors, blog counter and SEO tags; email and password sign-in for students (there was none);
+  removed an unsourced "45+ Years Legacy" figure from the Centres page. Two independent reviews, findings fixed.
+  Verified: tsc 0, tests 281/281, build ✅, local Postgres checks per migration, public pages of the built app in Edge
+  against live data. Not verified: edge functions on Deno, real Cashfree, signed-in screens in a browser, the new
+  storage rules against real Storage.
+- 2027-01-01 — **Released** (owner approved): applied the five `20270101*` migrations, deployed 23 edge functions and
+  set `SITE_URL` to `https://new.vidhigya.com`. Verified on live: eight published centres, visitors cannot run the
+  payment database functions, all 23 functions answer a preflight, and calls without a signed-in user are refused. Not
+  verified: signed-in actions of the functions, real payments, image uploads by centre staff.

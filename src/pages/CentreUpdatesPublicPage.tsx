@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { LuArrowLeft as ArrowLeft, LuMegaphone as Megaphone, LuCalendar as Calendar, LuArrowRight as ArrowRight } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
+import Seo from "@/components/Seo";
 
 type Update = {
   id: string;
@@ -50,6 +51,11 @@ const CentreUpdatesPublicPage = () => {
 
   return (
     <main className="min-h-screen bg-vidhigya-cream/30">
+      <Seo
+        title={centre ? `Updates — ${displayName}` : "Centre Updates"}
+        description={centre ? `News and updates from the Vidhigya ${displayName} centre.` : "News and updates from Vidhigya centres."}
+        path={`/centres/${slug}/updates`}
+      />
       <div className="container mx-auto max-w-4xl px-4 py-10">
         <Link
           to={`/centres/${slug}`}

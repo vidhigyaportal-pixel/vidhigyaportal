@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LuLoaderCircle as Loader2, LuVideo as VideoIcon } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 
 const sb: any = supabase;
 
@@ -28,19 +29,23 @@ const toYouTubeEmbed = (url: string) => {
 const GalleryVideosPage = () => {
   const [videos, setVideos] = useState<VideoAlbum[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     (async () => {
-      const { data } = await sb
+      setLoading(true);
+      const { data, error: loadError } = await sb
         .from("gallery_albums")
         .select("*")
         .eq("kind", "video")
         .eq("is_active", true)
         .order("sort_order");
+      setError(!!loadError);
       setVideos((data ?? []) as VideoAlbum[]);
       setLoading(false);
     })();
-  }, []);
+  }, [reloads]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-vidhigya-purple-light/30 to-background">
@@ -69,6 +74,8 @@ const GalleryVideosPage = () => {
           <div className="flex h-40 items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-vidhigya-purple" />
           </div>
+        ) : error ? (
+          <LoadError what="the videos" onRetry={() => setReloads((n) => n + 1)} />
         ) : videos.length === 0 ? (
           <div className="rounded-2xl bg-card border border-dashed border-border p-12 text-center text-muted-foreground">
             No videos available yet.

@@ -102,5 +102,5 @@ export const useCourses = (targetExam?: string, subject?: string, centreId?: str
     staleTime: 5 * 60 * 1000,
   });
 
-  return { courses: query.data ?? [], loading: query.isPending };
+  return { courses: query.data ?? [], loading: query.isPending, error: query.isError && !query.data, retry: () => void query.refetch() };
 };

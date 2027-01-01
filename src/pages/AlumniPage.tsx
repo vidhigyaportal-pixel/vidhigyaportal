@@ -4,6 +4,7 @@ import { LuLoaderCircle as Loader2, LuSearch as Search, LuBuilding2 as Building2
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import LoadError from "@/components/LoadError";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
 import Seo from "@/components/Seo";
 import {
@@ -72,10 +73,13 @@ export default function AlumniPage() {
   const [yearFilter, setYearFilter] = useState<string>("all");
   const [decadeFilter, setDecadeFilter] = useState<number | "all">("all");
   const [submitOpen, setSubmitOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     (async () => {
-      const [{ data: toppersData }, { data: subsData }] = await Promise.all([
+      setLoading(true);
+      const [{ data: toppersData, error: toppersError }, { data: subsData, error: subsError }] = await Promise.all([
         supabase
           .from("toppers")
           .select(
@@ -117,10 +121,11 @@ export default function AlumniPage() {
         ...fromToppers,
         ...fromSubs.filter((a) => !seen.has(`${a.name?.toLowerCase()}|${a.batch_year ?? a.year ?? ""}`)),
       ];
+      setLoadFailed(!!(toppersError || subsError) && merged.length === 0);
       setItems(merged);
       setLoading(false);
     })();
-  }, []);
+  }, [reloads]);
 
   const featured = useMemo(() => items.filter((a) => a.is_featured).slice(0, 6), [items]);
 
@@ -373,6 +378,8 @@ export default function AlumniPage() {
             <div className="flex h-60 items-center justify-center">
               <Loader2 className="h-7 w-7 animate-spin text-vidhigya-orange" />
             </div>
+          ) : loadFailed ? (
+            <LoadError what="the alumni list" onRetry={() => setReloads((n) => n + 1)} />
           ) : filtered.length === 0 ? (
             <div className="text-center py-20">
               <GraduationCap className="mx-auto h-12 w-12 text-vidhigya-purple/30 mb-3" />

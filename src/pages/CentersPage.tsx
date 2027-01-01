@@ -79,7 +79,7 @@ export default function CentersPage() {
             {banner?.subheading ||
               `From our Indore head office to ${CENTER_COUNT} centres across India — walk in to a Vidhigya centre near you for counselling, demo classes & admissions.`}
           </p>
-          <div className="mt-8 grid grid-cols-3 gap-3 max-w-xl mx-auto">
+          <div className="mt-8 grid grid-cols-2 gap-3 max-w-sm mx-auto">
             <div className="rounded-2xl bg-white/10 backdrop-blur p-4">
               <div className="font-display text-3xl font-extrabold text-vidhigya-orange">{CENTER_COUNT}+</div>
               <div className="text-xs text-white/80 mt-1">Centres</div>
@@ -87,10 +87,6 @@ export default function CentersPage() {
             <div className="rounded-2xl bg-white/10 backdrop-blur p-4">
               <div className="font-display text-3xl font-extrabold text-vidhigya-orange">{STATE_COUNT}</div>
               <div className="text-xs text-white/80 mt-1">States & UTs</div>
-            </div>
-            <div className="rounded-2xl bg-white/10 backdrop-blur p-4">
-              <div className="font-display text-3xl font-extrabold text-vidhigya-orange">45+</div>
-              <div className="text-xs text-white/80 mt-1">Years Legacy</div>
             </div>
           </div>
         </div>

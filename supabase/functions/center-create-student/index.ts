@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { isStaffAccount } from "../_shared/account-guard.ts";
 import { hasPermission, isSuspended, loadAccount } from "../_shared/permissions.ts";
+import { staffPhoneFields } from "../_shared/phone-identity.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -165,7 +166,7 @@ Deno.serve(async (req) => {
     const profilePatch: Record<string, any> = {
       user_id: target.id,
       full_name,
-      phone,
+      ...staffPhoneFields({ phone, parent_phone }),
       centre_id,
       batch_id,
       roll_number,
@@ -173,7 +174,6 @@ Deno.serve(async (req) => {
       target_exam,
       city,
       father_name,
-      parent_phone,
       dob,
       student_status,
       is_offline_student: true,

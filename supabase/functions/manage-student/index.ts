@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { withAuthRetry } from "../_shared/retry.ts";
 import { disallowedCourseIds, isStaffAccount } from "../_shared/account-guard.ts";
+import { staffPhoneFields } from "../_shared/phone-identity.ts";
 import { hasPermission, isSuspended, loadAccount } from "../_shared/permissions.ts";
 
 const cors = {
@@ -164,8 +165,8 @@ Deno.serve(async (req) => {
         if (Array.isArray(body?.course_ids) && body.course_ids.length) {
           const requested: string[] = body.course_ids.map((x: unknown) => String(x ?? "").trim()).filter(Boolean);
           const [{ data: courses }, { data: enrolled }] = await Promise.all([
-            admin.from("courses").select("id, centre_id, is_global").in("id", requested),
-            admin.from("enrollments").select("course_id").eq("user_id", user_id),
+            admin.from("courses").select("id, centre_id, is_global, price, mode").in("id", requested),
+            admin.from("enrollments").select("course_id").eq("user_id", user_id).eq("is_active", true),
           ]);
           const refused = disallowedCourseIds({
             requested,
@@ -174,7 +175,7 @@ Deno.serve(async (req) => {
             batchCourseIds: (owned ?? []).map((b: { course_id: string | null }) => b.course_id ?? ""),
             currentCourseIds: (enrolled ?? []).map((e: { course_id: string }) => e.course_id),
           });
-          if (refused.length) return json(403, { error: "Cannot assign a course from another centre" });
+          if (refused.length) return json(403, { error: "A centre cannot give this course. Paid online courses and other centres' courses are handled by HQ." });
         }
       }
 
@@ -215,6 +216,13 @@ Deno.serve(async (req) => {
           primary = batchIds.find((id) => !testSeriesOnly.has(id)) ?? batchIds[0];
         }
         update.batch_id = primary;
+      }
+      // A number staff changed here is one the student can sign in with.
+      if (update.phone !== undefined || update.parent_phone !== undefined) {
+        const { data: numbers, error: nErr } = await admin
+          .from("profiles").select("phone, parent_phone").eq("user_id", user_id).maybeSingle();
+        if (nErr) throw nErr;
+        Object.assign(update, staffPhoneFields(update, numbers ?? {}));
       }
       if (Object.keys(update).length > 1) {
         const { error: pErr } = await admin

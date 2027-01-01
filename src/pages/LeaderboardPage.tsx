@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { LuTrophy as Trophy, LuCrown as Crown, LuInbox as Inbox, LuFilter as Filter } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
+import LoadError from "@/components/LoadError";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -40,6 +41,7 @@ const LeaderboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<Row[]>([]);
   const [rangeFilter, setRangeFilter] = useState<string>("all");
+  const [error, setError] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -53,7 +55,8 @@ const LeaderboardPage = () => {
       .select("user_id, score")
       .in("status", ["submitted", "auto_submitted"]);
     if (since) q = q.gte("submitted_at", since);
-    const { data: attempts } = await q.limit(2000);
+    const { data: attempts, error: loadError } = await q.limit(2000);
+    setError(!!loadError);
 
     const agg = new Map<string, { attempts: number; totalScore: number; bestScore: number }>();
     (attempts ?? []).forEach((a: any) => {
@@ -135,6 +138,8 @@ const LeaderboardPage = () => {
 
         {loading ? (
           <Skeleton className="h-44 w-full" />
+        ) : error ? (
+          <LoadError what="the leaderboard" onRetry={load} />
         ) : topThree.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card">
             <EmptyState title="No rankings yet" hint="Submit tests to appear on the leaderboard." />

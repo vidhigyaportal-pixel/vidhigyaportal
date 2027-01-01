@@ -4,6 +4,8 @@ import { LuLoaderCircle as Loader2, LuPackage as Package } from "react-icons/lu"
 import { supabase } from "@/integrations/supabase/client";
 import { useAppStore } from "@/store/useAppStore";
 import { useAuth } from "@/context/AuthContext";
+import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 
 type OrderRow = {
   id: string;
@@ -35,31 +37,37 @@ const OrdersPage = () => {
   const location = useLocation();
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     if (!user) return;
     (async () => {
       setLoading(true);
-      const { data } = await supabase
+      const { data, error: loadError } = await supabase
         .from("orders")
         .select("id, status, total, currency, created_at, items:order_items(item_title, quantity, unit_price)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
+      setError(!!loadError);
       setOrders((data ?? []) as unknown as OrderRow[]);
       setLoading(false);
     })();
-  }, [user]);
+  }, [user, reloads]);
 
   if (!authLoading && !session) return <Navigate to="/login" state={{ from: location }} replace />;
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">
+      <Seo title="My Orders" description="Your Vidhigya E-Store orders." noindex />
       <h1 className="font-display text-3xl font-black">My Orders</h1>
 
       {loading ? (
         <div className="flex h-60 items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
+      ) : error ? (
+        <LoadError what="your orders" onRetry={() => setReloads((n) => n + 1)} className="mt-8" />
       ) : orders.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-border bg-card p-12 text-center">
           <Package className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />

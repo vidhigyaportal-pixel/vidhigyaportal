@@ -15,6 +15,11 @@ import { optionLabel, resolveOptionStyle } from "@/lib/optionLabel";
 import { sortSubjects } from "@/lib/tests/subjectOrder";
 import { getStudentAttemptGate, isAlreadyAttemptedError } from "@/lib/testAttemptGuard";
 import { submitAttempt } from "@/lib/tests/submitAttempt";
+import { awaitingQuestions, nextQuestionCheckMs } from "@/lib/testOpening";
+import { clockAt, readServerClock, rememberClock, storedClock, type ServerClock } from "@/lib/serverClock";
+
+// Time-up submissions are spread over this long: a hall that started together ends together.
+const TIME_UP_SPREAD_MS = 5_000;
 
 type QuestionType =
   | "mcq-single"
@@ -101,6 +106,12 @@ function applyStoredOrder<T extends { id: string }>(canonical: T[], orderIds: st
   return ordered;
 }
 
+const fetchQuestions = (testId: string) =>
+  supabase
+    .from("test_questions")
+    .select("id, position, subject, topic, sub_topic, question_text, question_image_url, question_type, options, option_images, match_left, marks_correct, marks_wrong, marks_unanswered, partial_marking, answer_format")
+    .eq("test_id", testId).order("position");
+
 const TestTakingPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
@@ -125,6 +136,14 @@ const TestTakingPage = () => {
   const [showTabWarning, setShowTabWarning] = useState(false);
   const [showAutoBlocked, setShowAutoBlocked] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
+  const [timeUp, setTimeUp] = useState(false);
+  const [submittedOnTimeUp, setSubmittedOnTimeUp] = useState(false);
+  const timeUpRef = useRef(false);
+  const autoSubmitTriedRef = useRef(false);
+  const submittingRef = useRef(false);
+  const submittedRef = useRef(false);
+  // null until the server's time is known; the device clock alone never ends a test.
+  const serverClockRef = useRef<ServerClock | null>(null);
   const tabSwitchesRef = useRef(0);
   const blockedRef = useRef(false);
   const lastViolationAtRef = useRef<number>(0);
@@ -167,7 +186,7 @@ const TestTakingPage = () => {
   // Guard so the loader runs only ONCE per (slug, user.id).
   // Without this, an auth-session refresh changes `user`'s identity, the effect
   // re-fires, and setAnswers(existing.answers) wipes any local answers the
-  // student has typed but not yet auto-saved (up to 15s of work).
+  // student has typed but not yet auto-saved (up to 20s of work).
   const loadedKeyRef = useRef<string | null>(null);
 
   // Load test + existing in-progress attempt
@@ -179,6 +198,7 @@ const TestTakingPage = () => {
     loadedKeyRef.current = key;
     (async () => {
       setLoading(true);
+      const clockRead = readServerClock();
       const { data: t } = await supabase
         .from("tests")
         .select("id, title, duration_minutes, total_questions, instructions_image_url, option_label_style, exam_pattern, starts_at, ends_at, open_window_minutes, shuffle_questions")
@@ -199,10 +219,7 @@ const TestTakingPage = () => {
       setTest(t);
 
 
-      const { data: qs, error: qErr } = await supabase
-        .from("test_questions")
-        .select("id, position, subject, topic, sub_topic, question_text, question_image_url, question_type, options, option_images, match_left, marks_correct, marks_wrong, marks_unanswered, partial_marking, answer_format")
-        .eq("test_id", t.id).order("position");
+      const { data: qs, error: qErr } = await fetchQuestions(t.id);
       if (qErr) {
         console.error("[TestTakingPage] questions load failed", qErr);
         toast.error(`Could not load questions: ${qErr.message}`);
@@ -212,6 +229,10 @@ const TestTakingPage = () => {
         .from("test_attempts")
         .select("id, started_at, answers, question_statuses, status, time_override_minutes, time_override_started_at, question_order")
         .eq("user_id", user.id).eq("test_id", t.id).eq("status", "in_progress").maybeSingle();
+
+      const measured = await clockRead;
+      serverClockRef.current = measured ?? (existing ? storedClock(existing.id) : null);
+      if (measured && existing) rememberClock(existing.id, measured);
 
       // Resumed attempt: replay the exact per-student order it was created with.
       // Fresh attempt: keep canonical order for now — startAttempt() generates
@@ -274,17 +295,64 @@ const TestTakingPage = () => {
     })();
   }, [slug, user?.id, authLoading, navigate]);
 
+  // Questions are released when the test opens, so a page opened early asks again.
+  const startsAt = (test as { starts_at?: string | null } | null)?.starts_at ?? null;
+  const testId = (test as { id?: string } | null)?.id ?? null;
+  const needsQuestions = !loading && !started && questions.length === 0;
+  useEffect(() => {
+    const serverNow = () => serverClockRef.current?.() ?? Date.now();
+    if (!needsQuestions || !testId || !awaitingQuestions(startsAt, serverNow())) return;
+    let cancelled = false;
+    let timer: number;
+    const schedule = () => {
+      timer = window.setTimeout(async () => {
+        const { data } = await fetchQuestions(testId);
+        if (cancelled) return;
+        if (data?.length) setQuestions(data as unknown as TestQuestion[]);
+        else if (awaitingQuestions(startsAt, serverNow())) schedule();
+      }, nextQuestionCheckMs(startsAt, serverNow()));
+    };
+    schedule();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [needsQuestions, testId, startsAt]);
+
   // Timer
   useEffect(() => {
     if (!started || !startedAt || !test) return;
+    let wallGap = Date.now() - performance.now();
+    let askedAt = performance.now();
     const tick = () => {
+      // Ask the server again after a sleep or a device clock change (performance.now()
+      // may not count sleep), and every 30s while its time is still unknown.
+      const gap = Date.now() - performance.now();
+      if (Math.abs(gap - wallGap) > 5_000 || (!serverClockRef.current && performance.now() - askedAt > 30_000)) {
+        wallGap = gap;
+        askedAt = performance.now();
+        void readServerClock().then((clock) => {
+          if (!clock) return;
+          serverClockRef.current = clock;
+          if (attemptId) rememberClock(attemptId, clock);
+        });
+      }
       // Use admin override window if present, else regular test duration from started_at
       const base = overrideStartedAt ?? startedAt;
       const durMins = overrideMinutes ?? test.duration_minutes;
-      const elapsed = Math.floor((Date.now() - base.getTime()) / 1000);
+      const clock = serverClockRef.current;
+      const elapsed = Math.floor(((clock ? clock() : Date.now()) - base.getTime()) / 1000);
       const remaining = Math.max(0, durMins * 60 - elapsed);
       setSecondsLeft(remaining);
-      if (remaining === 0) { setShowSubmit(true); /* Student must click Submit — no auto submission */ }
+      if (remaining !== 0 || !(durMins > 0) || submittedRef.current) return;
+      // Only the device clock says time is up, and it may be wrong: ask, do not submit.
+      if (!clock) { setShowSubmit(true); return; }
+      if (!timeUpRef.current) {
+        // Lock the answers; the auto-submit effect below sends the test.
+        timeUpRef.current = true;
+        (document.activeElement as HTMLElement | null)?.blur();
+        setTimeUp(true);
+      }
     };
     tick();
     const t = setInterval(tick, 1000);
@@ -332,7 +400,7 @@ const TestTakingPage = () => {
     if (!started) return;
 
     const registerViolation = () => {
-      if (blockedRef.current) return;
+      if (blockedRef.current || timeUpRef.current || submittedRef.current) return;
       // Debounce: ignore duplicate fires within 500ms (visibilitychange + blur may both fire)
       const now = Date.now();
       if (now - lastViolationAtRef.current < 500) return;
@@ -457,7 +525,7 @@ const TestTakingPage = () => {
       if (lastS[qid] !== val) statusChanges[qid] = val;
     }
 
-    const timeSpent = startedAt ? Math.floor((Date.now() - startedAt.getTime()) / 1000) : 0;
+    const timeSpent = startedAt ? Math.floor(((serverClockRef.current?.() ?? Date.now()) - startedAt.getTime()) / 1000) : 0;
 
     const { error } = await supabase.rpc("save_test_attempt_delta", {
       _attempt_id: attemptId,
@@ -561,7 +629,7 @@ const TestTakingPage = () => {
     }
     // Re-validate the entry window server-of-truth before creating a fresh attempt.
     const tAny = test as unknown as { starts_at: string | null; ends_at: string | null; open_window_minutes: number | null };
-    const nowMs = Date.now();
+    const nowMs = serverClockRef.current?.() ?? Date.now();
     const startMs = tAny.starts_at ? new Date(tAny.starts_at).getTime() : null;
     const endMs = tAny.ends_at ? new Date(tAny.ends_at).getTime() : null;
     const entryDeadline =
@@ -609,6 +677,9 @@ const TestTakingPage = () => {
       toast.error("Could not start test");
       return;
     }
+    // If server_now() gave no answer, started_at is still the database's own clock.
+    serverClockRef.current ??= clockAt(new Date(data.started_at as string).getTime());
+    rememberClock(data.id, serverClockRef.current);
     setAttemptId(data.id);
     setStartedAt(new Date(data.started_at as string));
     if (orderIds) setQuestions((prev) => applyStoredOrder(prev, orderIds));
@@ -712,7 +783,7 @@ const TestTakingPage = () => {
   };
 
   const handleSingleSelect = (optIdx: number) => {
-    if (!q) return;
+    if (!q || timeUpRef.current) return;
     explicitClearsRef.current.delete(q.id);
     setAnswers((prev) => {
       const next = { ...prev, [q.id]: { ...(prev[q.id] ?? {}), selected: optIdx } as AnswerVal };
@@ -724,7 +795,7 @@ const TestTakingPage = () => {
   };
 
   const handleMultiToggle = (optIdx: number) => {
-    if (!q) return;
+    if (!q || timeUpRef.current) return;
     explicitClearsRef.current.delete(q.id);
     setAnswers((prev) => {
       const cur = prev[q.id];
@@ -741,7 +812,7 @@ const TestTakingPage = () => {
   };
 
   const handleNumericInput = (value: string | string[]) => {
-    if (!q) return;
+    if (!q || timeUpRef.current) return;
     explicitClearsRef.current.delete(q.id);
     setAnswers((prev) => {
       const next = { ...prev, [q.id]: { ...(prev[q.id] ?? {}), selected: value } as AnswerVal };
@@ -754,7 +825,7 @@ const TestTakingPage = () => {
   };
 
   const handleMatchChange = (next: Record<string, string>) => {
-    if (!q) return;
+    if (!q || timeUpRef.current) return;
     explicitClearsRef.current.delete(q.id);
     setAnswers((prev) => {
       const merged = { ...prev, [q.id]: { ...(prev[q.id] ?? {}), selected: next } as AnswerVal };
@@ -782,7 +853,7 @@ const TestTakingPage = () => {
     saveNow(undefined, { ...statusesRef.current, [q.id]: nextStatus });
   };
   const handleClear = () => {
-    if (!q) return;
+    if (!q || timeUpRef.current) return;
     const wasMarked = statuses[q.id] === "marked" || statuses[q.id] === "answered-marked";
     const nextStatus: QStatus = wasMarked ? "marked" : "not-answered";
     const cleared: AnswerVal = isMulti(q.question_type)
@@ -804,7 +875,9 @@ const TestTakingPage = () => {
   };
 
   const handleSubmit = async (auto = false) => {
-    if (!attemptId) return;
+    if (!attemptId || submittingRef.current || submittedRef.current) return;
+    submittingRef.current = true;
+    if (auto && timeUpRef.current) autoSubmitTriedRef.current = true;
     setSubmitting(true);
     setSubmitFailed(false);
     // Always read from refs so auto-submit (triggered from event handlers) sees
@@ -819,18 +892,25 @@ const TestTakingPage = () => {
     }
     answersRef.current = latestAnswers;
     statusesRef.current = latestStatuses;
-    const saved = await persistProgress(latestAnswers, latestStatuses);
-    const error = await submitAttempt(() => supabase.from("test_attempts").update({
-      answers: saved?.answers ?? latestAnswers,
-      question_statuses: saved?.statuses ?? latestStatuses,
-      status: auto ? "auto_submitted" : "submitted",
-      submitted_at: new Date().toISOString(),
-      time_spent_seconds: startedAt ? Math.floor((Date.now() - startedAt.getTime()) / 1000) : 0,
-      metadata: {
-        tab_switches: tabSwitchesRef.current,
-        ...(blockedRef.current ? { auto_submitted_reason: "window_switch" } : {}),
-      },
-    }).eq("id", attemptId), () => supabase.rpc("submit_test_attempt", { _attempt_id: attemptId }));
+    const autoReason = blockedRef.current ? "window_switch" : auto && timeUpRef.current ? "time_up" : null;
+    let error: { message: string } | null;
+    try {
+      const saved = await persistProgress(latestAnswers, latestStatuses);
+      error = await submitAttempt(() => supabase.from("test_attempts").update({
+        answers: saved?.answers ?? latestAnswers,
+        question_statuses: saved?.statuses ?? latestStatuses,
+        status: auto ? "auto_submitted" : "submitted",
+        submitted_at: new Date().toISOString(),
+        time_spent_seconds: startedAt ? Math.floor(((serverClockRef.current?.() ?? Date.now()) - startedAt.getTime()) / 1000) : 0,
+        metadata: {
+          tab_switches: tabSwitchesRef.current,
+          ...(autoReason ? { auto_submitted_reason: autoReason } : {}),
+        },
+      }).eq("id", attemptId), () => supabase.rpc("submit_test_attempt", { _attempt_id: attemptId }));
+    } catch (e) {
+      error = { message: e instanceof Error ? e.message : "Network error" };
+    }
+    submittingRef.current = false;
     if (error) {
       // Stay on the test with the local backup intact, so the student can submit again.
       toast.error(`Your test was not submitted: ${error.message}. Check your connection and try again.`);
@@ -838,6 +918,8 @@ const TestTakingPage = () => {
       setSubmitFailed(true);
       return;
     }
+    submittedRef.current = true;
+    setSubmittedOnTimeUp(autoReason === "time_up");
     // Subject-wise marks are computed synchronously by the scoring RPC —
     // show them immediately rather than making the student wait for the
     // result page (which may be locked until an admin releases results).
@@ -869,6 +951,7 @@ const TestTakingPage = () => {
     try {
       localStorage.removeItem(`attempt:${attemptId}:answers`);
       localStorage.removeItem(`attempt:${attemptId}:statuses`);
+      localStorage.removeItem(`attempt:${attemptId}:clockOffset`);
     } catch { /* ignore */ }
     successTargetRef.current = isKioskSession()
       ? "/cbt/submitted"
@@ -881,6 +964,18 @@ const TestTakingPage = () => {
   // Keep latest handleSubmit accessible from tab-visibility listener
   submitRef.current = handleSubmit;
   persistProgressRef.current = persistProgress;
+
+  // Time up: submit by itself, once. Declared after the effects that sync the answer
+  // refs, so a resumed, already-expired attempt sends its restored answers. A failed
+  // try is left for the student to retry.
+  useEffect(() => {
+    if (!timeUp || !attemptId || submitting) return;
+    if (autoSubmitTriedRef.current || submittedRef.current || blockedRef.current) return;
+    setShowSubmit(false);
+    // The answers are already locked, so a short wait costs the student nothing.
+    const wait = window.setTimeout(() => void submitRef.current(true), Math.random() * TIME_UP_SPREAD_MS);
+    return () => window.clearTimeout(wait);
+  }, [timeUp, attemptId, submitting]);
 
   const counts = useMemo(() => {
     return questions.reduce((acc, qq) => {
@@ -902,7 +997,7 @@ const TestTakingPage = () => {
     if (!started) return;
     const handler = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (timeUpRef.current || tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowRight") { e.preventDefault(); handleNext(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); handlePrev(); }
       else if (e.key === "m" || e.key === "M") { e.preventDefault(); handleMarkAndNext(); }
@@ -930,13 +1025,17 @@ const TestTakingPage = () => {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="max-w-lg w-full bg-card rounded-2xl border border-border p-6 space-y-5">
           <h2 className="text-xl font-black font-display text-foreground text-center">{test.title}</h2>
-          <p className="text-sm text-muted-foreground text-center">{questions.length} questions · {test.duration_minutes} minutes</p>
+          <p className="text-sm text-muted-foreground text-center">
+            {questions.length === 0 && awaitingQuestions(startsAt)
+              ? `Opens ${new Date(startsAt as string).toLocaleString()}`
+              : `${questions.length} questions`} · {test.duration_minutes} minutes
+          </p>
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2">
             <p className="text-xs font-bold text-amber-700 flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> Important — please read</p>
             <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-4">
               <li>Once started, the timer cannot be paused.</li>
               <li>Tab switching and right-click are logged.</li>
-              <li>Your progress saves automatically every 15 seconds.</li>
+              <li>Your progress saves automatically every 20 seconds.</li>
               <li>The test auto-submits when time is up.</li>
               <li>Use the question palette on the right to navigate.</li>
               <li>Shortcuts: ← → navigate · 1-9 select option · M mark · C clear · Enter Save &amp; Next.</li>
@@ -956,7 +1055,11 @@ const TestTakingPage = () => {
             disabled={questions.length === 0}
             className="w-full rounded-lg bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {questions.length === 0 ? "No questions in this test yet" : "I'm ready · Start Test"}
+            {questions.length > 0
+              ? "I'm ready · Start Test"
+              : awaitingQuestions(startsAt)
+                ? "Waiting for the test to open…"
+                : "No questions in this test yet"}
           </button>
           <Link to="/my-tests" className="block text-center text-xs text-muted-foreground hover:text-foreground">Back to test list</Link>
         </div>
@@ -964,8 +1067,46 @@ const TestTakingPage = () => {
     );
   }
 
+  // Covers the test from time-up until it is submitted. Answers cannot be changed behind it.
+  const timeUpOverlay = timeUp && !showAutoBlocked && !showSuccess && (submitting || !submittedRef.current) ? (
+    <div className="pointer-events-auto fixed inset-0 z-[75] flex items-center justify-center bg-black/80 p-4">
+      <div role="alertdialog" aria-labelledby="time-up-title" className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl border-t-4 border-red-600 text-center">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-red-100">
+          {submitFailed ? <AlertTriangle className="h-12 w-12 text-red-600" /> : <Loader2 className="h-12 w-12 animate-spin text-red-600" />}
+        </div>
+        <h3 id="time-up-title" className="mt-5 font-display text-xl font-black text-neutral-900">
+          {submitFailed ? "Time is up. Your test is not submitted yet" : "Time is up. Submitting your test..."}
+        </h3>
+        <p className="mt-3 text-sm text-neutral-600 leading-relaxed">
+          {submitFailed
+            ? "The test could not be sent. Your answers are kept on this device. Check your connection and try again."
+            : "Please keep this page open."}
+        </p>
+        {submitFailed && (
+          <button
+            autoFocus
+            onClick={() => handleSubmit(true)}
+            className="mt-6 w-full rounded-md bg-red-600 hover:bg-red-700 px-5 py-2.5 text-xs font-black text-white uppercase tracking-wider"
+          >
+            Retry submission
+          </button>
+        )}
+      </div>
+    </div>
+  ) : null;
+
   if (!q) {
-    return <div className="min-h-screen bg-neutral-50 flex items-center justify-center"><p className="text-sm text-muted-foreground">No questions available.</p></div>;
+    return (
+      <div className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center gap-3">
+        <p className="text-sm text-muted-foreground">{showSuccess ? "Your exam has been submitted successfully." : "No questions available."}</p>
+        {showSuccess && (
+          <button onClick={() => navigate(successTargetRef.current, { replace: true })} className="rounded-md bg-primary px-5 py-2 text-xs font-bold text-primary-foreground uppercase">
+            Continue
+          </button>
+        )}
+        {timeUpOverlay}
+      </div>
+    );
   }
 
   const mins = Math.floor(secondsLeft / 60);
@@ -1434,6 +1575,8 @@ const TestTakingPage = () => {
         </div>
       )}
 
+      {timeUpOverlay}
+
       {showSupport && (
         <div className="fixed inset-0 z-[65] flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl border-t-4 border-amber-500">
@@ -1528,7 +1671,7 @@ const TestTakingPage = () => {
               <CheckCircle2 className="h-12 w-12 text-green-600" />
             </div>
             <h3 className="mt-5 font-display text-xl font-black text-neutral-900">
-              Your exam has been submitted successfully
+              {submittedOnTimeUp ? "Time is up. Your exam has been submitted automatically" : "Your exam has been submitted successfully"}
             </h3>
 
             {submittedSubjects && submittedSubjects.length > 0 && (

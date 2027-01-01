@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { LuArrowLeft as ArrowLeft, LuClock as Clock, LuFileText as FileText, LuLoaderCircle as Loader2, LuShieldCheck as ShieldCheck, LuTriangleAlert as AlertTriangle } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerNow } from "@/hooks/useServerNow";
 import { getStudentAttemptGate } from "@/lib/testAttemptGuard";
 import { examPatternLabel } from "@/lib/examPattern";
 import { sortSubjects } from "@/lib/tests/subjectOrder";
@@ -40,7 +41,7 @@ const TestInstructionsPage = () => {
   const [test, setTest] = useState<TestRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [agreed, setAgreed] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
+  const now = useServerNow();
   const [hasInProgressAttempt, setHasInProgressAttempt] = useState(false);
   const [completedAttemptId, setCompletedAttemptId] = useState<string | null>(null);
   const [reattemptAllowed, setReattemptAllowed] = useState(false);
@@ -90,11 +91,6 @@ const TestInstructionsPage = () => {
     return () => { active = false; };
   }, [slug]);
 
-
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
 
   const ACTIVATION_LEAD_MS = 60_000;
   const startsAt = test?.starts_at ? new Date(test.starts_at).getTime() : null;

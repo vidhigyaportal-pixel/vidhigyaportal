@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuImage as ImageIcon, LuLoaderCircle as Loader2, LuX as X } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 
 const sb: any = supabase;
 
@@ -115,23 +116,29 @@ const GalleryImagesPage = () => {
   const [albums, setAlbums] = useState<Album[]>([]);
   const [images, setImages] = useState<Record<string, AlbumImage[]>>({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     (async () => {
-      const { data: a } = await sb
+      setLoading(true);
+      setError(false);
+      const { data: a, error: albumError } = await sb
         .from("gallery_albums")
         .select("*")
         .eq("kind", "image")
         .eq("is_active", true)
         .order("sort_order");
+      if (albumError) setError(true);
       const list = (a ?? []) as Album[];
       setAlbums(list);
       if (list.length) {
-        const { data: imgs } = await sb
+        const { data: imgs, error: imageError } = await sb
           .from("gallery_album_images")
           .select("*")
           .in("album_id", list.map((x) => x.id))
           .order("sort_order");
+        if (imageError) setError(true);
         const grouped: Record<string, AlbumImage[]> = {};
         ((imgs ?? []) as AlbumImage[]).forEach((i) => {
           grouped[i.album_id] = grouped[i.album_id] || [];
@@ -141,7 +148,7 @@ const GalleryImagesPage = () => {
       }
       setLoading(false);
     })();
-  }, []);
+  }, [reloads]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-vidhigya-purple-light/30 to-background">
@@ -165,6 +172,8 @@ const GalleryImagesPage = () => {
           <div className="flex h-40 items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-vidhigya-purple" />
           </div>
+        ) : error ? (
+          <LoadError what="the photo gallery" onRetry={() => setReloads((n) => n + 1)} />
         ) : albums.length === 0 ? (
           <div className="rounded-2xl bg-card border border-dashed border-border p-12 text-center text-muted-foreground">
             No image albums available yet.

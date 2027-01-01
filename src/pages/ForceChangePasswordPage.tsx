@@ -1,10 +1,11 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { LuFlame as Flame, LuLock as Lock, LuLoaderCircle as Loader2, LuEye as Eye, LuEyeOff as EyeOff, LuShieldCheck as ShieldCheck } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { needsPasswordChange } from "@/lib/forcedPassword";
+import { extractEdgeFunctionError } from "@/lib/edgeFunctionError";
 
 const ForceChangePasswordPage = () => {
   const navigate = useNavigate();
@@ -13,7 +14,6 @@ const ForceChangePasswordPage = () => {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const passwordSaved = useRef(false);
   const [show, setShow] = useState(false);
 
   // Signed out goes to sign-in; anyone without the flag goes to their own home.
@@ -38,27 +38,25 @@ const ForceChangePasswordPage = () => {
       return;
     }
     setSubmitting(true);
-    // Once the password is saved, a retry only needs to clear the flag: sending the
-    // same password again would be refused as unchanged.
-    if (!passwordSaved.current) {
-      const { error: updErr } = await supabase.auth.updateUser({ password });
-      if (updErr) {
-        setSubmitting(false);
-        toast.error(updErr.message);
-        return;
-      }
-      passwordSaved.current = true;
-    }
-    const { error: clearErr } = await supabase.functions.invoke("clear-password-flag");
-    if (clearErr) {
+    // The server changes the password and lifts the requirement in one step.
+    const { error: changeErr } = await supabase.functions.invoke("clear-password-flag", { body: { password } });
+    if (changeErr) {
       setSubmitting(false);
-      toast.error("Your password is saved, but we could not finish. Please press the button again.");
+      toast.error(await extractEdgeFunctionError(changeErr, null, "Could not update your password. Please try again."));
+      return;
+    }
+    // A password change ends existing sessions, so sign in again with the new one.
+    const { error: signInErr } = user?.email
+      ? await supabase.auth.signInWithPassword({ email: user.email, password })
+      : { error: new Error("no email") };
+    setSubmitting(false);
+    if (signInErr) {
+      await supabase.auth.signOut({ scope: "local" });
+      toast.success("Password updated. Please log in with your new password.");
+      navigate("/login", { replace: true });
       return;
     }
     toast.success("Password updated. Welcome to Vidhigya!");
-    // Refresh session so the new app_metadata is picked up.
-    await supabase.auth.refreshSession();
-    setSubmitting(false);
     navigate(home, { replace: true });
   };
 

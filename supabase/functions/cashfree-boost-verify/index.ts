@@ -2,7 +2,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { mapCashfreeStatus, recordPayment } from "../_shared/record-payment.ts";
-import { PAYABLE_BOOST_STATUSES } from "../_shared/payment-rules.ts";
+import { paidAmountMatches, PAYABLE_BOOST_STATUSES } from "../_shared/payment-rules.ts";
+import { confirmBoostPayment } from "../_shared/confirm-payment.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -44,12 +45,14 @@ Deno.serve(async (req) => {
     const cfStatus: string = cf?.order_status || "";
 
     // Safety net if the webhook was missed: record each payment attempt in the ledger.
+    let paymentId: string | null = null;
     try {
       const pr = await fetch(`${CF_BASE}/orders/${cfOrderId}/payments`, {
         headers: { "x-api-version": CF_API_VERSION, "x-client-id": APP_ID, "x-client-secret": SECRET },
       });
       const attempts = await pr.json();
       if (Array.isArray(attempts)) {
+        paymentId = attempts.find((p) => p.payment_status === "SUCCESS")?.cf_payment_id?.toString() ?? null;
         const { data: full } = await admin.from("boost_registrations").select("full_name").eq("id", reg.id).maybeSingle();
         for (const p of attempts) {
           await recordPayment(admin, {
@@ -60,7 +63,12 @@ Deno.serve(async (req) => {
             amount: Number(p.payment_amount ?? reg.amount),
             currency: p.payment_currency ?? "INR",
             status: mapCashfreeStatus(p.payment_status),
-            metadata: { source: "verify", order_id: cfOrderId, payment_method: p.payment_group ?? null },
+            metadata: {
+              source: "verify",
+              order_id: cfOrderId,
+              payment_method: p.payment_group ?? null,
+              amount_mismatch: p.payment_status === "SUCCESS" && !paidAmountMatches({ total: reg.amount }, p),
+            },
           });
         }
       }
@@ -69,22 +77,23 @@ Deno.serve(async (req) => {
     }
 
     let newStatus = reg.payment_status;
-    if (cfStatus === "PAID") newStatus = "paid";
-    else if (cfStatus === "EXPIRED" || cfStatus === "TERMINATED") newStatus = "failed";
+    if (cfStatus === "PAID") {
+      // A PAID order is paid in full; check it was created for the amount due.
+      if (paidAmountMatches({ total: reg.amount }, { ...cf, payment_amount: cf.order_amount })) newStatus = "paid";
+      else console.error("Paid amount does not match", cfOrderId);
+    } else if (cfStatus === "EXPIRED" || cfStatus === "TERMINATED") newStatus = "failed";
 
-    if (newStatus !== reg.payment_status && PAYABLE_BOOST_STATUSES.includes(reg.payment_status)) {
-      const patch: any = { payment_status: newStatus };
+    if (PAYABLE_BOOST_STATUSES.includes(reg.payment_status)) {
       if (newStatus === "paid") {
-        patch.paid_at = new Date().toISOString();
-        patch.status = "confirmed";
-      }
-      const { data: moved, error: moveErr } = await admin.from("boost_registrations")
-        .update(patch).eq("id", reg.id).in("payment_status", PAYABLE_BOOST_STATUSES).select("id");
-      if (moveErr) throw moveErr;
-      if (moved?.length && newStatus === "paid") {
-        await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("boost_registration_id", reg.id);
-      } else if (moved?.length && newStatus === "failed") {
-        await admin.from("coupon_redemptions").update({ status: "failed" }).eq("boost_registration_id", reg.id).eq("status", "pending");
+        await confirmBoostPayment(admin, reg.id, paymentId);
+      } else if (newStatus === "failed") {
+        // The order can no longer be paid: drop the coupon hold.
+        const { error: failErr } = await admin.from("boost_registrations")
+          .update({ payment_status: "failed" }).eq("id", reg.id).eq("payment_status", "pending");
+        if (failErr) throw failErr;
+        if (cfStatus === "EXPIRED" || cfStatus === "TERMINATED") {
+          await admin.from("coupon_redemptions").update({ status: "failed" }).eq("boost_registration_id", reg.id).eq("status", "pending");
+        }
       }
     }
 

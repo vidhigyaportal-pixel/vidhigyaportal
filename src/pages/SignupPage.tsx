@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { LuArrowLeft as ArrowLeft, LuFlame as Flame, LuMail as Mail, LuEye as Eye, LuEyeOff as EyeOff, LuPhone as Phone, LuUser as User, LuMapPin as MapPin, LuCheck as Check, LuSparkles as Sparkles, LuLoaderCircle as Loader2, LuBuilding2 as Building2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
+import { clearPhoneProof, phoneProofFor } from "@/lib/phoneProof";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { CLASS_LEVELS, STREAMS, STREAM_LABELS } from "@/lib/constants";
 
@@ -68,7 +69,7 @@ const SignupPage = () => {
     setSubmitting(true);
     const redirectUrl = `${window.location.origin}/auth/callback`;
 
-    const { error } = await supabase.auth.signUp({
+    const { data: signedUp, error } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
       options: {
@@ -76,6 +77,8 @@ const SignupPage = () => {
         data: {
           full_name: form.full_name,
           phone: `${form.countryCode}${form.phone}`,
+          // Present only when this number just passed a one-time code.
+          phone_proof: form.countryCode === "+91" ? phoneProofFor(form.phone) : undefined,
           target_exam: form.target_exam,
           class_level: form.class_level,
           city: form.city,
@@ -97,6 +100,8 @@ const SignupPage = () => {
       return;
     }
 
+    // The new account has used the token. (An existing email returns no identities.)
+    if (signedUp.user?.identities?.length) clearPhoneProof();
     toast.success("Verification email sent! Check your inbox.");
     navigate(`/verify-email?email=${encodeURIComponent(form.email)}`);
   };
@@ -159,6 +164,11 @@ const SignupPage = () => {
                 </select>
                 <input value={form.phone} onChange={(e) => update("phone", e.target.value.replace(/\D/g, ""))} type="tel" inputMode="numeric" maxLength={15} placeholder="Phone number" className="flex-1 rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none" />
               </div>
+              {form.countryCode === "+91" && phoneProofFor(form.phone) && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  This verified number will be linked to your new account for OTP sign-in. Change it if it is not yours.
+                </p>
+              )}
             </div>
             <div>
               <label className="text-sm font-medium text-foreground">Email</label>

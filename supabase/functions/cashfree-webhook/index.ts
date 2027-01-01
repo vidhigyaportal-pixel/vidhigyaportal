@@ -4,11 +4,15 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { describeOrder, mapCashfreeStatus, recordPayment } from "../_shared/record-payment.ts";
 import {
   cashfreeSignature,
-  enrollmentExpiry,
+  isUuid,
+  paidAmountMatches,
+  type PaidDetails,
   PAYABLE_BOOST_STATUSES,
   PAYABLE_ORDER_STATUSES,
   safeEqual,
+  webhookTimestampFresh,
 } from "../_shared/payment-rules.ts";
+import { confirmBoostPayment, confirmOrderPayment } from "../_shared/confirm-payment.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -37,6 +41,12 @@ Deno.serve(async (req) => {
     return new Response("Signature error", { status: 401 });
   }
 
+  // The timestamp is part of the signed string, so it is checked after the signature.
+  if (!webhookTimestampFresh(timestamp)) {
+    console.warn("Webhook timestamp outside the accepted window");
+    return new Response("Stale timestamp", { status: 401 });
+  }
+
   let payload: any;
   try { payload = JSON.parse(rawBody); } catch { return new Response("Bad JSON", { status: 400 }); }
 
@@ -47,27 +57,46 @@ Deno.serve(async (req) => {
   const orderId: string | undefined = cfOrder?.order_id; // we set this to our public.orders.id
   const paymentId: string | undefined = cfPayment?.cf_payment_id?.toString();
   const paymentStatus: string | undefined = cfPayment?.payment_status; // SUCCESS / FAILED / USER_DROPPED / PENDING
+  const isSuccess = type === "PAYMENT_SUCCESS_WEBHOOK" && paymentStatus === "SUCCESS";
+  const paid: PaidDetails = {
+    ...cfPayment,
+    order_amount: cfOrder.order_amount,
+    order_currency: cfOrder.order_currency,
+    payment_offers: data.payment_offers,
+  };
 
   if (!orderId) {
     console.warn("No order_id in webhook");
     return new Response("ok", { status: 200 });
   }
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  // Ids that cannot be ours (such as dashboard test events) are acknowledged, so
+  // that a lookup error below always means "try again".
+  if (!isUuid(orderId.replace(/^boost_/, ""))) {
+    console.warn("Unknown order_id in webhook");
+    return new Response("ok", { status: 200 });
+  }
 
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
   // Branch: BOOST registration payments use order_id prefix "boost_<uuid>"
   if (orderId.startsWith("boost_")) {
     const regId = orderId.slice("boost_".length);
-    const { data: reg } = await admin
+    const { data: reg, error: regErr } = await admin
       .from("boost_registrations")
       .select("id, payment_status, full_name, amount")
       .eq("id", regId)
       .maybeSingle();
+    if (regErr) {
+      console.error("registration lookup failed", regErr);
+      return new Response("lookup failed", { status: 500 });
+    }
     if (!reg) {
       console.warn("BOOST registration not found", regId);
       return new Response("ok", { status: 200 });
     }
+    const amountMismatch = isSuccess && !paidAmountMatches({ total: reg.amount }, paid);
+    if (amountMismatch) console.error("Paid amount does not match", orderId);
     const boostLedgerOk = paymentId
       ? await recordPayment(admin, {
           orderRef: orderId,
@@ -77,39 +106,41 @@ Deno.serve(async (req) => {
           amount: Number(cfPayment.payment_amount ?? reg.amount),
           currency: cfPayment.payment_currency ?? "INR",
           status: mapCashfreeStatus(paymentStatus),
-          metadata: { type, order_id: orderId, payment_method: cfPayment.payment_group ?? null },
+          metadata: { type, order_id: orderId, payment_method: cfPayment.payment_group ?? null, amount_mismatch: amountMismatch },
         })
       : true;
-    if (type === "PAYMENT_SUCCESS_WEBHOOK" && paymentStatus === "SUCCESS" && PAYABLE_BOOST_STATUSES.includes(reg.payment_status)) {
-      const { data: moved, error: moveErr } = await admin.from("boost_registrations").update({
-        payment_status: "paid",
-        status: "confirmed",
-        payment_ref: paymentId ?? null,
-        paid_at: new Date().toISOString(),
-      }).eq("id", reg.id).in("payment_status", PAYABLE_BOOST_STATUSES).select("id");
-      if (moveErr) return new Response("registration update failed", { status: 500 });
-      if (moved?.length) {
-        await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("boost_registration_id", reg.id);
+    if (isSuccess && !amountMismatch && PAYABLE_BOOST_STATUSES.includes(reg.payment_status)) {
+      try {
+        await confirmBoostPayment(admin, reg.id, paymentId);
+      } catch (e) {
+        console.error("boost confirmation failed", e);
+        return new Response("registration update failed", { status: 500 });
       }
     } else if ((type === "PAYMENT_FAILED_WEBHOOK" || type === "PAYMENT_USER_DROPPED_WEBHOOK") && reg.payment_status === "pending") {
+      // One failed attempt does not close the order, so the coupon stays held.
       await admin.from("boost_registrations").update({
         payment_status: "failed",
         payment_ref: paymentId ?? null,
       }).eq("id", reg.id).eq("payment_status", "pending");
-      await admin.from("coupon_redemptions").update({ status: "failed" }).eq("boost_registration_id", reg.id).eq("status", "pending");
     }
     if (!boostLedgerOk) return new Response("ledger write failed", { status: 500 });
     return new Response("ok", { status: 200, headers: corsHeaders });
   }
 
-  // Fetch order + items + user
-  const { data: order } = await admin
-    .from("orders").select("id, user_id, total, currency, status, resolved_centre_id, resolved_offering_id").eq("id", orderId).maybeSingle();
+  const { data: order, error: orderErr } = await admin
+    .from("orders").select("id, user_id, total, currency, status").eq("id", orderId).maybeSingle();
+  if (orderErr) {
+    console.error("order lookup failed", orderErr);
+    return new Response("lookup failed", { status: 500 });
+  }
   if (!order) {
     console.warn("Order not found", orderId);
     return new Response("ok", { status: 200 });
   }
 
+  // A mismatch is recorded and acknowledged, but does not confirm the order.
+  const amountMismatch = isSuccess && !paidAmountMatches(order, paid);
+  if (amountMismatch) console.error("Paid amount does not match", orderId);
 
   // Record in the payments ledger (Super Admin → Payments & Revenue).
   let ledgerOk = true;
@@ -124,87 +155,24 @@ Deno.serve(async (req) => {
       amount: Number(cfPayment.payment_amount ?? order.total),
       currency: cfPayment.payment_currency ?? order.currency,
       status: mapCashfreeStatus(paymentStatus),
-      metadata: { type, order_id: orderId, payment_method: cfPayment.payment_group ?? null },
+      metadata: { type, order_id: orderId, payment_method: cfPayment.payment_group ?? null, amount_mismatch: amountMismatch },
     });
   }
 
-  // Handle success. The update is conditional so a replayed event (or verify-order
-  // running at the same time) cannot repeat it, or reopen a shipped/refunded order.
-  let newlyPaid = false;
-  if (type === "PAYMENT_SUCCESS_WEBHOOK" && paymentStatus === "SUCCESS" && PAYABLE_ORDER_STATUSES.includes(order.status)) {
-    const { data: moved, error: moveErr } = await admin.from("orders")
-      .update({ status: "paid" }).eq("id", order.id).in("status", PAYABLE_ORDER_STATUSES).select("id");
-    if (moveErr) return new Response("order update failed", { status: 500 });
-    newlyPaid = !!moved?.length;
-  }
-  if (newlyPaid) {
-    await admin.from("coupon_redemptions").update({ status: "confirmed" }).eq("order_id", order.id);
-
-    // Reflect on linked course enquiry, if any.
-    await admin.from("course_enquiries").update({
-      payment_status: "paid",
-      payment_id: paymentId ?? null,
-      paid_at: new Date().toISOString(),
-      status: "converted",
-    }).eq("payment_order_id", order.id);
-
-    // For course / test_series items, create enrollments + notification
-    const { data: items } = await admin
-      .from("order_items").select("item_type, item_id, item_title").eq("order_id", order.id);
-
-    for (const it of items || []) {
-      if (it.item_type === "course") {
-        // Course validity: access expires at course.end_date (if set).
-        const { data: course } = await admin
-          .from("courses").select("end_date").eq("id", it.item_id).maybeSingle();
-        await admin.from("enrollments").upsert({
-          user_id: order.user_id,
-          course_id: it.item_id,
-          is_active: true,
-          expires_at: enrollmentExpiry(course?.end_date),
-          last_accessed_at: new Date().toISOString(),
-          centre_id: order.resolved_centre_id ?? null,
-          offering_id: order.resolved_offering_id ?? null,
-        }, { onConflict: "user_id,course_id" });
-      }
-      await admin.from("notifications").insert({
-        user_id: order.user_id,
-        title: "Payment successful",
-        body: `Your payment for ${it.item_title} is confirmed.`,
-        type: it.item_type === "course" ? "course" : "order",
-        link: it.item_type === "course" ? "/my-courses" : "/orders",
-      });
-    }
-
-    // Send PRPSMS payment confirmation SMS (non-fatal)
+  // Shared with the return page: whichever arrives first applies everything once.
+  if (isSuccess && !amountMismatch && PAYABLE_ORDER_STATUSES.includes(order.status)) {
     try {
-      const { data: profile } = await admin
-        .from("profiles").select("full_name, phone_e164, phone").eq("user_id", order.user_id).maybeSingle();
-      const phone = profile?.phone_e164 || profile?.phone;
-      const firstItem = (items || [])[0];
-      if (phone && firstItem) {
-        await admin.functions.invoke("prpsms-send-transactional", {
-          body: {
-            to_phone: phone,
-            template_name: "Payment Confirmation-1",
-            vars: {
-              name: profile?.full_name || "Student",
-              test_date: firstItem.item_title || "your course",
-              time_slot: "as scheduled",
-            },
-            purpose: "enrollment_confirmation",
-          },
-        });
-      }
-    } catch (smsErr) {
-      console.error("PRPSMS SMS failed (non-fatal)", smsErr);
+      await confirmOrderPayment(admin, order.id, paymentId);
+    } catch (e) {
+      console.error("order confirmation failed", e);
+      return new Response("order update failed", { status: 500 });
     }
   } else if (type === "PAYMENT_FAILED_WEBHOOK" || type === "PAYMENT_USER_DROPPED_WEBHOOK") {
     if (order.status === "pending") {
+      // The order stays payable at Cashfree, so its coupon stays held.
       await admin.from("orders").update({
         status: type === "PAYMENT_FAILED_WEBHOOK" ? "failed" : "cancelled",
       }).eq("id", order.id).eq("status", "pending");
-      await admin.from("coupon_redemptions").update({ status: "failed" }).eq("order_id", order.id).eq("status", "pending");
     }
     // Flip enquiry to failed too (only if it isn't already paid).
     await admin.from("course_enquiries").update({

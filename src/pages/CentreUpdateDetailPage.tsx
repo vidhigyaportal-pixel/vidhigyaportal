@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { LuArrowLeft as ArrowLeft, LuCalendar as Calendar, LuMegaphone as Megaphone, LuShare2 as Share2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import { copyToClipboard } from "@/lib/clipboard";
+import Seo from "@/components/Seo";
 
 type Update = {
   id: string;
@@ -90,6 +91,7 @@ const CentreUpdateDetailPage = () => {
     return (
       <main className="min-h-screen bg-vidhigya-cream/30">
         <div className="container mx-auto max-w-3xl px-4 py-16 text-center">
+          <Seo title="Update Not Found" description="This update could not be found." noindex />
           <h1 className="font-display text-2xl font-bold text-vidhigya-ink mb-2">
             Update not found
           </h1>
@@ -109,6 +111,13 @@ const CentreUpdateDetailPage = () => {
 
   return (
     <main className="min-h-screen bg-vidhigya-cream/30">
+      <Seo
+        title={item.title}
+        description={item.body.replace(/\s+/g, " ").trim() || item.title}
+        path={`/centres/${slug}/updates/${item.id}`}
+        image={item.image_url ?? undefined}
+        og="article"
+      />
       <article className="container mx-auto max-w-3xl px-4 py-10">
         <Link
           to={`/centres/${slug}/updates`}

@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { toE164, sha256Hex } from "../_shared/saakshi-sms.ts";
 import { claimOtpAttempt } from "../_shared/otp.ts";
+import { newPhoneProof, phoneTail } from "../_shared/phone-identity.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -69,14 +70,14 @@ Deno.serve(async (req) => {
     }
 
     if (purpose === "login") {
-      const bare = e164.replace(/^\+91/, "");
-
-      // Look up profile by phone (unique per student after sibling de-dup).
-      const { data: profRows } = await supabase
+      // Only a verified number identifies an account (see _shared/phone-identity.ts).
+      const { data: profRows, error: profErr } = await supabase
         .from("profiles")
-        .select("user_id, phone_e164, phone")
-        .or(`phone_e164.eq.${e164},phone.eq.${bare},phone.eq.${e164}`)
+        .select("user_id")
+        .eq("phone_e164", e164)
+        .eq("phone_verified", true)
         .limit(10);
+      if (profErr) throw profErr;
       let userId: string | undefined;
       let userEmail: string | undefined;
 
@@ -91,10 +92,10 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Fallback: search auth users by phone (half-created accounts)
+      // Fallback: an auth user whose phone Supabase itself confirmed.
       if (!userId) {
         const { data: list } = await supabase.auth.admin.listUsers({ page: 1, perPage: 200 });
-        const match = list?.users?.find((u) => u.phone === bare || u.phone === e164);
+        const match = list?.users?.find((u) => u.phone_confirmed_at && phoneTail(u.phone) === phoneTail(e164));
         if (match) {
           userId = match.id;
           userEmail = match.email ?? undefined;
@@ -118,12 +119,14 @@ Deno.serve(async (req) => {
         if (settings && settings.open_registrations === false) {
           return new Response(JSON.stringify({ error: "Registrations are currently closed. Please contact support." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
         }
+        // Lets the account they sign in to, or create, next claim this number.
+        const proof = await newPhoneProof();
+        const { error: proofErr } = await supabase.from("phone_otps").update({ proof_hash: proof.hash }).eq("id", record.id);
+        if (proofErr) console.error("could not store phone proof", proofErr);
         return new Response(JSON.stringify({
           ok: true, purpose, phone: e164, registration_required: true,
+          phone_proof: proofErr ? undefined : proof.token,
         }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      } else {
-        // Backfill phone_e164 for existing accounts so future lookups are O(1)
-        await supabase.from("profiles").update({ phone_e164: e164, phone_verified: true }).eq("user_id", userId);
       }
 
 
@@ -151,10 +154,11 @@ Deno.serve(async (req) => {
     }
 
     if (purpose === "password_reset") {
-      const { data: profile } = await supabase
-        .from("profiles").select("user_id").eq("phone_e164", e164).maybeSingle();
+      const { data: matches } = await supabase
+        .from("profiles").select("user_id").eq("phone_e164", e164).eq("phone_verified", true).limit(1);
+      const profile = matches?.[0];
       if (!profile?.user_id) {
-        return new Response(JSON.stringify({ error: "No account with this phone" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        return new Response(JSON.stringify({ error: "No account is linked to this phone. Reset your password by email instead." }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       const { data: u } = await supabase.auth.admin.getUserById(profile.user_id);
       const email = u?.user?.email;

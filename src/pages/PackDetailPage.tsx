@@ -3,6 +3,7 @@ import { LuArrowLeft as ArrowLeft, LuBoxes as Boxes, LuLoaderCircle as Loader2, 
 import { usePackDetail } from "@/hooks/useModulePacks";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "sonner";
+import Seo from "@/components/Seo";
 
 const PackDetailPage = () => {
   const { slug } = useParams();
@@ -20,6 +21,7 @@ const PackDetailPage = () => {
   if (!pack) {
     return (
       <div className="container mx-auto px-4 py-20 text-center">
+        <Seo title="Module Pack Not Found" description="This module pack could not be found." noindex />
         <h1 className="text-2xl font-bold">Module pack not found</h1>
         <Link to="/e-store" className="mt-4 inline-block text-primary underline">
           Back to E-Store
@@ -35,6 +37,13 @@ const PackDetailPage = () => {
 
   return (
     <div className="bg-background">
+      <Seo
+        title={pack.title}
+        description={pack.description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || `${pack.title} — module pack from the Vidhigya E-Store.`}
+        path={`/e-store/pack/${pack.slug}`}
+        image={pack.cover_url ?? undefined}
+        og="product"
+      />
       <div className="container mx-auto max-w-6xl px-4 py-8">
         <Link to="/e-store" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
           <ArrowLeft className="h-4 w-4" /> Back to E-Store

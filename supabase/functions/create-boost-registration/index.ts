@@ -1,6 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { clientIp, withinLimit } from "../_shared/rate-limit.ts";
+import { reserveCoupon } from "../_shared/coupon-hold.ts";
+import { confirmBoostPayment } from "../_shared/confirm-payment.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -103,6 +105,8 @@ Deno.serve(async (req) => {
 
     const amount = +(baseAmount - discountAmount).toFixed(2);
     const isFree = amount <= 0;
+    // With a coupon, a free registration is confirmed only after the coupon is reserved.
+    const paidNow = isFree && !couponId;
 
     const { data: registration, error: insertError } = await admin
       .from("boost_registrations")
@@ -127,23 +131,35 @@ Deno.serve(async (req) => {
         coupon_id: couponId,
         coupon_code: couponCode,
         discount_amount: discountAmount,
-        payment_status: isFree ? "paid" : "pending",
-        status: isFree ? "confirmed" : "registered",
-        paid_at: isFree ? new Date().toISOString() : null,
+        payment_status: paidNow ? "paid" : "pending",
+        status: paidNow ? "confirmed" : "registered",
+        paid_at: paidNow ? new Date().toISOString() : null,
       })
       .select("id, admit_card_number")
       .single();
     if (insertError) throw insertError;
 
     if (couponId) {
-      const { error: redErr } = await admin.from("coupon_redemptions").insert({
-        coupon_id: couponId,
+      const held = await reserveCoupon(admin, {
+        couponId,
+        discount: discountAmount,
+        boostRegistrationId: registration.id,
         identifier: email,
-        boost_registration_id: registration.id,
-        discount_amount: discountAmount,
-        status: isFree ? "confirmed" : "pending",
       });
-      if (redErr) console.error("coupon redemption insert failed", redErr);
+      // Withdraw the registration just made, so it can be submitted again.
+      const withdraw = () => admin.from("boost_registrations").delete().eq("id", registration.id);
+      if (!held.ok) {
+        await withdraw();
+        return json({ error: held.message || "Could not apply coupon" }, 400);
+      }
+      if (isFree) {
+        try {
+          await confirmBoostPayment(admin, registration.id);
+        } catch (e) {
+          await withdraw();
+          throw e;
+        }
+      }
     }
 
     return json({ registration_id: registration.id, admit_card_number: registration.admit_card_number, amount });

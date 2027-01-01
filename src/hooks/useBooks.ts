@@ -40,7 +40,7 @@ export const useBooks = (filter?: { exam?: string; classLevel?: string }) => {
     },
     staleTime: 5 * 60 * 1000,
   });
-  return { books: query.data ?? [], loading: query.isPending };
+  return { books: query.data ?? [], loading: query.isPending, error: query.isError && !query.data, retry: () => void query.refetch() };
 };
 
 export const useBookDetail = (slug: string | undefined) => {

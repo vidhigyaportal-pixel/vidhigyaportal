@@ -32,6 +32,8 @@ export type PackItemRow = {
 export const useModulePacks = (filter?: { exam?: string; classLevel?: string }) => {
   const [packs, setPacks] = useState<PackRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,8 +46,9 @@ export const useModulePacks = (filter?: { exam?: string; classLevel?: string }) 
         .order("sort_order", { ascending: true });
       if (filter?.exam && filter.exam !== "All") q = q.eq("target_exam", filter.exam);
       if (filter?.classLevel && filter.classLevel !== "All") q = q.eq("class_level", filter.classLevel);
-      const { data } = await q;
+      const { data, error: loadError } = await q;
       if (!cancelled) {
+        setError(!!loadError);
         setPacks((data ?? []) as PackRow[]);
         setLoading(false);
       }
@@ -53,9 +56,9 @@ export const useModulePacks = (filter?: { exam?: string; classLevel?: string }) 
     return () => {
       cancelled = true;
     };
-  }, [filter?.exam, filter?.classLevel]);
+  }, [filter?.exam, filter?.classLevel, reloads]);
 
-  return { packs, loading };
+  return { packs, loading, error, retry: () => setReloads((n) => n + 1) };
 };
 
 export const usePackDetail = (slug: string | undefined) => {

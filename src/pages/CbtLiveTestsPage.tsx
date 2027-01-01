@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { LuLoaderCircle as Loader2, LuClock as Clock, LuFileText as FileText, LuLogOut as LogOut, LuCirclePlay as PlayCircle, LuLayoutDashboard as LayoutDashboard } from "react-icons/lu";
 import { toast } from "sonner";
 import VidhigyaButton from "@/components/vidhigya/VidhigyaButton";
+import LoadError from "@/components/LoadError";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerNow } from "@/hooks/useServerNow";
 import { formatTestDateTime } from "@/lib/utils";
 
 
@@ -32,24 +34,29 @@ const CbtLiveTestsPage = () => {
   const [studentName, setStudentName] = useState("");
   const [roll, setRoll] = useState("");
   const [batchCode, setBatchCode] = useState("");
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useServerNow();
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     (async () => {
+      setLoading(true);
+      setLoadFailed(false);
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/cbt", { replace: true }); return; }
       // Enforce student accounts only (login itself is already gated by roll number + password via cbt-login).
-      const { data: roleRow } = await supabase
+      const { data: roleRow, error: roleError } = await supabase
         .from("user_roles")
         .select("role")
         .eq("user_id", user.id)
         .eq("role", "student")
         .maybeSingle();
+      // A failed check is not "not a student": keep them signed in and offer a retry.
+      if (roleError) {
+        setLoadFailed(true);
+        setLoading(false);
+        return;
+      }
       const isStudent = !!roleRow;
       if (!isStudent) {
         toast.error("This area is for CBT kiosk users only.");
@@ -82,7 +89,7 @@ const CbtLiveTestsPage = () => {
 
       // Live tests across every batch the student belongs to.
       const { data, error } = await supabase.rpc("cbt_live_tests_for_me");
-      if (error) toast.error(error.message);
+      setLoadFailed(!!error);
       const baseTests = (data ?? []) as LiveTest[];
 
       // Enrich with open_window_minutes (entry-window cutoff) and in-progress attempt flag.
@@ -124,7 +131,7 @@ const CbtLiveTestsPage = () => {
       setTests(baseTests);
       setLoading(false);
     })();
-  }, [navigate]);
+  }, [navigate, reloads]);
 
   const startTest = async (testId: string) => {
     const { data: t } = await supabase.from("tests").select("slug").eq("id", testId).maybeSingle();
@@ -170,7 +177,9 @@ const CbtLiveTestsPage = () => {
           <p className="text-xs text-muted-foreground">These tests are active right now. Click Start when your invigilator allows.</p>
         </div>
 
-        {tests.length === 0 ? (
+        {loadFailed ? (
+          <LoadError what="your tests" onRetry={() => setReloads((n) => n + 1)} />
+        ) : tests.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-10 text-center">
             <p className="text-sm font-semibold text-foreground">No tests scheduled for your batch</p>
             <p className="mt-1 text-xs text-muted-foreground">Wait for your invigilator's instructions.</p>

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   centreLoginError,
+  centreMayGrantCourse,
   disallowedCourseIds,
   isStaffAccount,
   type AccountFacts,
@@ -81,6 +82,27 @@ describe("disallowedCourseIds", () => {
   it("keeps courses the student already has or gets through a batch", () => {
     expect(run(["foreign"], { currentCourseIds: ["foreign"] })).toEqual([]);
     expect(run(["foreign"], { batchCourseIds: ["foreign"] })).toEqual([]);
+  });
+});
+
+describe("centreMayGrantCourse", () => {
+  const shared = { id: "s", centre_id: null, is_global: true, price: 5000 };
+
+  it("keeps paid online HQ courses for HQ", () => {
+    for (const mode of [null, "", "Online", "Hybrid"]) {
+      expect(centreMayGrantCourse({ ...shared, mode }, ["c1"])).toBe(false);
+    }
+    expect(centreMayGrantCourse({ id: "h", centre_id: "hq", is_global: true, price: 1, mode: null }, ["c1"])).toBe(false);
+  });
+  it("allows free, offline and residential shared courses", () => {
+    expect(centreMayGrantCourse({ ...shared, price: 0 }, ["c1"])).toBe(true);
+    expect(centreMayGrantCourse({ ...shared, price: null }, ["c1"])).toBe(true);
+    expect(centreMayGrantCourse({ ...shared, mode: "Offline" }, ["c1"])).toBe(true);
+    expect(centreMayGrantCourse({ ...shared, mode: "residential" }, ["c1"])).toBe(true);
+  });
+  it("allows a centre's own course at any price, and no other centre's", () => {
+    expect(centreMayGrantCourse({ id: "o", centre_id: "c1", is_global: false, price: 900 }, ["c1"])).toBe(true);
+    expect(centreMayGrantCourse({ id: "f", centre_id: "c2", is_global: false, price: 0 }, ["c1"])).toBe(false);
   });
 });
 

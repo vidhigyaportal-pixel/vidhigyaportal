@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { claimOtpAttempt, MAX_OTP_ATTEMPTS } from "../_shared/otp.ts";
+import { newPhoneProof, studentOrParentFilter } from "../_shared/phone-identity.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -104,11 +105,11 @@ Deno.serve(async (req) => {
       .in("purpose", ["login", "signup"])
       .is("verified_at", null);
 
-    const bare = e164.replace(/^\+91/, "");
+    // Only verified numbers identify an account (see _shared/phone-identity.ts).
     const { data: profiles, error: profileQueryError } = await admin
       .from("profiles")
       .select("user_id, full_name, roll_number, centre_id, phone, parent_phone")
-      .or(`phone_e164.eq.${e164},phone.eq.${bare},phone.eq.${e164},parent_phone.eq.${bare},parent_phone.eq.${e164},parent_phone_e164.eq.${e164}`)
+      .or(studentOrParentFilter(e164))
       .limit(10);
     if (profileQueryError) throw profileQueryError;
 
@@ -145,7 +146,13 @@ Deno.serve(async (req) => {
       // created a phone-only Auth/profile pair here, which leaked into the
       // Students page as “Unnamed”. The registration flow must collect the
       // required details before it creates an active student.
-      return json(200, { ok: true, purpose: "login", phone: e164, registration_required: true });
+      const proof = await newPhoneProof();
+      const { error: proofError } = await admin.from("phone_otps").update({ proof_hash: proof.hash }).eq("id", matchedRecord.id);
+      if (proofError) console.error("could not store phone proof", proofError);
+      return json(200, {
+        ok: true, purpose: "login", phone: e164, registration_required: true,
+        phone_proof: proofError ? undefined : proof.token,
+      });
     }
 
     if (!userEmail) {
@@ -153,14 +160,6 @@ Deno.serve(async (req) => {
       userEmail = existing.user?.email ?? undefined;
     }
     if (!userEmail) throw new Error("The account has no sign-in email");
-
-    const { error: profileUpdateError } = await admin
-      .from("profiles")
-      .upsert(
-        { user_id: userId, phone_e164: e164, phone_verified: true, phone: bare },
-        { onConflict: "user_id" },
-      );
-    if (profileUpdateError) throw profileUpdateError;
 
     const { data: suspended, error: suspensionError } = await admin.rpc(
       "is_centre_suspended_for_user",

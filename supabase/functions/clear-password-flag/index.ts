@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { finishForcedPasswordChange } from "../_shared/password-change.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -46,16 +47,34 @@ Deno.serve(async (req) => {
       });
     }
 
-    const nextMeta = { ...(userResp.user.app_metadata ?? {}) };
-    delete (nextMeta as Record<string, unknown>).must_change_password;
+    const email = userResp.user.email;
+    if (!email) {
+      return new Response(JSON.stringify({ error: "This account has no email. Please contact support." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-    const { error: updErr } = await admin.auth.admin.updateUserById(userId, {
-      app_metadata: nextMeta,
-    });
-    if (updErr) throw updErr;
+    const body = await req.json().catch(() => ({}));
+    const result = await finishForcedPasswordChange(
+      (body as { password?: unknown }).password,
+      userResp.user.app_metadata ?? {},
+      {
+        signIn: async (password) => {
+          const probe = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+          const { error } = await probe.auth.signInWithPassword({ email, password });
+          if (!error) await probe.auth.signOut({ scope: "local" });
+          return { error };
+        },
+        save: async (password, app_metadata) => {
+          const { error } = await admin.auth.admin.updateUserById(userId, { password, app_metadata });
+          return { error };
+        },
+      },
+    );
 
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
+    return new Response(JSON.stringify(result.body), {
+      status: result.status,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

@@ -5,6 +5,7 @@ import { useTestSeriesList } from "@/hooks/useTestSeries";
 import testSeriesHero from "@/assets/test-series-hero.webp";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 import { STREAMS_WITH_ALL, type Stream } from "@/lib/constants";
 import { matchesStream } from "@/lib/examStream";
 
@@ -12,7 +13,7 @@ import { matchesStream } from "@/lib/examStream";
 
 const TestSeriesCatalogPage = () => {
   const [exam, setExam] = useState<"All" | Stream>("All");
-  const { list: allSeries, loading } = useTestSeriesList("All");
+  const { list: allSeries, loading, error, retry } = useTestSeriesList("All");
   const list = allSeries.filter((t) => matchesStream(t.target_exam, exam));
 
   return (
@@ -66,6 +67,8 @@ const TestSeriesCatalogPage = () => {
           <div className="flex h-60 items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
+        ) : error ? (
+          <LoadError what="the test series" onRetry={retry} />
         ) : list.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
             <ClipboardCheck className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />

@@ -3,6 +3,7 @@ import { LuSearch as Search, LuChevronRight as ChevronRight, LuClock as Clock, L
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
+import LoadError from "@/components/LoadError";
 
 type TestRow = {
   id: string;
@@ -40,6 +41,8 @@ const TestListPage = () => {
   const [retakeAllowedIds, setRetakeAllowedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -68,6 +71,8 @@ const TestListPage = () => {
           .is("consumed_at", null),
       ]);
       if (!active) return;
+      // Any of these failing would silently hide tests from the student.
+      setLoadFailed([enrollRes, testsRes, attemptsRes, batchesRes, assignRes].some((r) => r.error));
       const enrolled = (enrollRes.data ?? [])
         .map((e: any) => e.course)
         .filter(Boolean) as EnrolledCourse[];
@@ -93,7 +98,7 @@ const TestListPage = () => {
       setLoading(false);
     })();
     return () => { active = false; };
-  }, [user]);
+  }, [user, reloads]);
 
   const enrolledCourseIds = useMemo(() => new Set(courses.map((c) => c.id)), [courses]);
 
@@ -139,7 +144,7 @@ const TestListPage = () => {
     <div className="pb-20 lg:pb-0">
       <div className="bg-[hsl(var(--navy))] grid-texture px-4 pt-4 pb-3">
         <h1 className="text-lg font-black font-display text-white">My Live Tests</h1>
-        <p className="text-xs text-white/70">{filteredTests.length} test{filteredTests.length === 1 ? "" : "s"} available</p>
+        <p className="text-xs text-white/70">{loadFailed ? "" : `${filteredTests.length} test${filteredTests.length === 1 ? "" : "s"} available`}</p>
       </div>
 
       <div className="p-4 lg:p-6 space-y-4">
@@ -158,6 +163,8 @@ const TestListPage = () => {
           <div className="flex h-40 items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
+        ) : loadFailed ? (
+          <LoadError what="your tests" onRetry={() => setReloads((n) => n + 1)} />
         ) : filteredTests.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
             <FileText className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />

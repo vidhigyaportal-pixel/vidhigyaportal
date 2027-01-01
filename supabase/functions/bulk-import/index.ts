@@ -6,6 +6,8 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { disallowedCourseIds, isStaffAccount } from "../_shared/account-guard.ts";
+import { staffPhoneFields } from "../_shared/phone-identity.ts";
+import { findImportStudent } from "../_shared/enrollment-student.ts";
 import { hasPermission, isSuspended, loadAccount } from "../_shared/permissions.ts";
 
 const cors = {
@@ -73,7 +75,7 @@ async function findAuthUserIdByEmail(
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey },
   });
-  if (!res.ok) return null;
+  if (!res.ok) throw new Error(`Could not look up the account (${res.status})`);
   const body = await res.json().catch(() => null);
   const users: any[] = Array.isArray(body?.users) ? body.users : [];
   const match = users.find((u: any) => String(u.email ?? "").toLowerCase() === email.toLowerCase());
@@ -116,7 +118,7 @@ async function fetchProfilesByColumn(
     const slice = values.slice(i, i + 100);
     const { data } = await admin
       .from("profiles")
-      .select("id, user_id, centre_id, roll_number, phone")
+      .select("id, user_id, centre_id, roll_number, phone, parent_phone")
       .in(column, slice);
     if (data) out.push(...data);
   }
@@ -586,9 +588,9 @@ Deno.serve(async (req) => {
           const uniqIds = Array.from(new Set(idList));
           if (!isAnyAdmin && uniqIds.length) {
             const [{ data: courses }, { data: enrolled }] = await Promise.all([
-              admin.from("courses").select("id, centre_id, is_global").in("id", uniqIds),
+              admin.from("courses").select("id, centre_id, is_global, price, mode").in("id", uniqIds),
               target
-                ? admin.from("enrollments").select("course_id").eq("user_id", target.user_id)
+                ? admin.from("enrollments").select("course_id").eq("user_id", target.user_id).eq("is_active", true)
                 : Promise.resolve({ data: [] }),
             ]);
             const refused = disallowedCourseIds({
@@ -598,16 +600,8 @@ Deno.serve(async (req) => {
               batchCourseIds: linkedCourseId ? [linkedCourseId] : [],
               currentCourseIds: (enrolled ?? []).map((e: any) => e.course_id as string),
             });
-            if (refused.length) throw new Error("Cannot enrol in a course from another centre");
+            if (refused.length) throw new Error("A centre cannot enrol students in paid online or other centres' courses");
           }
-
-          const toE164In = (p: string | null): string | null => {
-            if (!p) return null;
-            const digits = p.replace(/\D/g, "");
-            if (/^[6-9]\d{9}$/.test(digits)) return `+91${digits}`;
-            if (/^91[6-9]\d{9}$/.test(digits)) return `+${digits}`;
-            return null;
-          };
 
           // Auto-assign a roll number for NEW franchise students without one
           // (format {CITY}{CENTRE}{0001}). HQ keeps manual rolls. Existing
@@ -622,15 +616,13 @@ Deno.serve(async (req) => {
           const payload: Record<string, any> = {};
           if (fullName) payload.full_name = fullName;
           if (trimOrNull(r.father_name ?? r.fathers_name)) payload.father_name = trimOrNull(r.father_name ?? r.fathers_name);
-          if (phone) {
-            payload.phone = phone;
-            const e164 = toE164In(phone);
-            if (e164) {
-              payload.phone_e164 = e164;
-              payload.phone_verified = true;
-            }
-          }
-          if (trimOrNull(r.parent_phone ?? r.parent_no)) payload.parent_phone = trimOrNull(r.parent_phone ?? r.parent_no);
+          // A profile found only by its phone may carry a number its owner typed,
+          // so an unchanged number there keeps its status.
+          const foundByPhone = target && !(roll && profileByRoll.has(roll)) ? target : null;
+          Object.assign(payload, staffPhoneFields({
+            phone: phone ?? undefined,
+            parent_phone: trimOrNull(r.parent_phone ?? r.parent_no) ?? undefined,
+          }, foundByPhone));
           const dob = parseDob(r.dob);
           if (dob) payload.dob = dob;
           if (stream) payload.target_exam = stream;
@@ -827,38 +819,10 @@ Deno.serve(async (req) => {
             resolvedCourseId = (c as any).id;
           }
 
-          // Resolve user via profile
-          let userId: string | null = null;
-          if (roll) {
-            const { data: p } = await admin
-              .from("profiles")
-              .select("id")
-              .eq("roll_number", roll)
-              .maybeSingle();
-            userId = (p as any)?.id ?? null;
-          }
-          if (!userId && phone) {
-            const { data: p } = await admin
-              .from("profiles")
-              .select("id")
-              .eq("phone", phone)
-              .maybeSingle();
-            userId = (p as any)?.id ?? null;
-          }
-          if (!userId && email) {
-            const { data: u } = await admin
-              .from("auth_users_view" as any)
-              .select("id")
-              .eq("email", email)
-              .maybeSingle()
-              .then((res: any) => res, () => ({ data: null }));
-            if (u) userId = (u as any).id;
-            if (!userId) {
-              userId = await findAuthUserIdByEmail(supabaseUrl, serviceKey, email);
-            }
-          }
-          if (!userId)
-            throw new Error("No user matches that email/phone/roll — student must sign up first");
+          const userId = await findImportStudent({ roll, phone, email }, {
+            profiles: (column, value) => admin.from("profiles").select("user_id").eq(column, value).limit(2),
+            userIdByEmail: (address) => findAuthUserIdByEmail(supabaseUrl, serviceKey, address),
+          });
 
           // Course validity: expires_at = course.end_date (if any).
           const { data: endRow } = await admin

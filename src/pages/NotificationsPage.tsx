@@ -7,7 +7,9 @@ import {
   archiveNotification,
   markAllNotificationsRead,
   markNotificationRead,
+  useNotificationsQuery,
 } from "@/hooks/useNotifications";
+import LoadError from "@/components/LoadError";
 import { format, isThisWeek, isToday, isYesterday } from "date-fns";
 
 const TYPE_FILTERS = [
@@ -36,6 +38,8 @@ const NotificationsPage = () => {
   const { notifications, unreadCount } = useAppStore();
   const [filter, setFilter] = useState<(typeof TYPE_FILTERS)[number]["id"]>("all");
   const navigate = useNavigate();
+  const { isError, refetch } = useNotificationsQuery();
+  const loadFailed = isError && notifications.length === 0;
 
   const visible = useMemo(() => {
     if (filter === "all") return notifications;
@@ -60,7 +64,7 @@ const NotificationsPage = () => {
         <div>
           <h1 className="text-xl font-black font-display text-foreground lg:text-2xl">Notifications</h1>
           <p className="text-sm text-muted-foreground">
-            {unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
+            {loadFailed ? "" : unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
           </p>
         </div>
         {unreadCount > 0 && user && (
@@ -89,7 +93,9 @@ const NotificationsPage = () => {
         ))}
       </div>
 
-      {visible.length === 0 ? (
+      {loadFailed ? (
+        <LoadError what="your notifications" onRetry={() => void refetch()} />
+      ) : visible.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card py-16 text-center">
           <Bell className="h-10 w-10 text-muted-foreground/40 mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">No notifications</p>

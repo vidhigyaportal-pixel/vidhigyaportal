@@ -7,6 +7,8 @@ import { useSingleDeviceLogin } from "@/hooks/useSingleDeviceLogin";
 import { SessionKickedModal } from "@/components/SessionKickedModal";
 import { toast } from "sonner";
 import { describeSignInError } from "@/lib/authErrors";
+import { clearPhoneProof } from "@/lib/phoneProof";
+import { LinkPhonePrompt } from "@/components/LinkPhonePrompt";
 
 export type UserRole = "student" | "center_admin" | "admin" | "super_admin";
 
@@ -71,7 +73,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isCbtKioskUser = !!session?.user && isKioskSession();
   const enforceSingleDevice = !(isAdmin || isSuperAdmin || isCbtKioskUser);
   const singleDevice = useSingleDeviceLogin(enforceSingleDevice ? session?.user?.id ?? null : null);
-
 
 
   /**
@@ -175,7 +176,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
-      if (event === "SIGNED_OUT") clearKioskSession();
+      if (event === "SIGNED_OUT") {
+        clearKioskSession();
+        clearPhoneProof();
+      }
       setSession(newSession);
       const newUserId = newSession?.user?.id ?? null;
 
@@ -274,6 +278,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     >
       {children}
       <SessionKickedModal open={singleDevice.kicked} deviceLabel={singleDevice.newDeviceLabel} />
+      <LinkPhonePrompt userId={session?.user?.id ?? null} role={roleReady ? role : null} kiosk={isCbtKioskUser} />
     </AuthContext.Provider>
   );
 };

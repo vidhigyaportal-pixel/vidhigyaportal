@@ -10,6 +10,7 @@ import { trackCtaClick } from "@/lib/metaPixel";
 import coursesHero from "@/assets/courses-hero.webp";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 import { type Stream } from "@/lib/constants";
 import { courseStream } from "@/lib/examStream";
 
@@ -138,7 +139,7 @@ const CoursesPage = ({ centreSlugOverride }: { centreSlugOverride?: string } = {
   // for useCenters() to resolve before filtering courses by it (see useCenters.ts).
   const centreId = centreSlug && !centresIsFallback && centre?.id ? centre.id : undefined;
 
-  const { courses: allCourses, loading } = useCourses(undefined, undefined, centreId);
+  const { courses: allCourses, loading, error, retry } = useCourses(undefined, undefined, centreId);
   const courses = allCourses.filter(
     (c) => matchesGoal(c, goalFilters[activeGoal]) && matchesType(c, courseTypeFilters[activeType]),
   );
@@ -227,7 +228,7 @@ const CoursesPage = ({ centreSlugOverride }: { centreSlugOverride?: string } = {
               {centre ? `Courses at ${centre.city}` : "Popular Courses"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {loading ? "Loading…" : `${courses.length} course${courses.length === 1 ? "" : "s"} available`}
+              {loading ? "Loading…" : error ? "" : `${courses.length} course${courses.length === 1 ? "" : "s"} available`}
             </p>
           </div>
           {user && (
@@ -275,6 +276,8 @@ const CoursesPage = ({ centreSlugOverride }: { centreSlugOverride?: string } = {
           <div className="flex h-60 items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
+        ) : error ? (
+          <LoadError what="the courses" onRetry={retry} className="mt-8" />
         ) : courses.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-border bg-card p-10 text-center">
             <GraduationCap className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />

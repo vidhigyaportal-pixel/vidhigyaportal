@@ -46,7 +46,7 @@ export const useTestSeriesList = (exam?: string) => {
     },
     staleTime: 5 * 60 * 1000,
   });
-  return { list: query.data ?? [], loading: query.isPending };
+  return { list: query.data ?? [], loading: query.isPending, error: query.isError && !query.data, retry: () => void query.refetch() };
 };
 
 export type TestSeriesImageRow = {

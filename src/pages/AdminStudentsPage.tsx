@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCenterAdmin } from "@/hooks/useCenterAdmin";
 import { scopeQueryToCentre } from "@/lib/centreScope";
 import { filterBatchesForCentre, type BatchVisibility } from "@/lib/batchVisibility";
+import { centreMayGrantCourse, type CourseFacts } from "../../supabase/functions/_shared/account-guard";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import BulkCsvDialog, { type BulkServerResult } from "@/components/BulkCsvDialog";
 import TablePagination from "@/components/TablePagination";
@@ -45,7 +46,7 @@ type StudentRow = {
 
 type CentreLite = { id: string; city: string; area: string | null; slug: string };
 type BatchLite = { id: string; name: string; code: string | null; centre_id: string | null; visibility: BatchVisibility };
-type CourseLite = { id: string; name: string };
+type CourseLite = { id: string; name: string; hqOnly?: boolean };
 
 // Stored in profiles.target_exam ("Stream") and profiles.class_level. bulk-import maps a
 // stream + class pair to its PAN-India batch, e.g. "Law UG" + "Class 11" → CLAT-XI.
@@ -144,9 +145,11 @@ function CoursesMultiSelect({
               <input
                 type="checkbox"
                 checked={selectedSet.has(c.id)}
+                disabled={c.hqOnly && !selectedSet.has(c.id)}
                 onChange={() => toggle(c.id)}
               />
               <span className="truncate">{c.name}</span>
+              {c.hqOnly && <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">HQ only</span>}
             </label>
           ))}
         </div>
@@ -513,11 +516,16 @@ const AdminStudentsPage = () => {
         // Visibility (global / centre_specific / disabled) replaces the old
         // centre_id-only OR-filter — see batchVisibility.ts.
         supabase.from("course_batches").select("id, name, code, centre_id, visibility").order("name"),
-        scopeQueryToCentre(supabase.from("courses").select("id, name"), scopeCentreId, { globalFlagColumn: "is_global" }).order("name"),
+        scopeQueryToCentre(supabase.from("courses").select("id, name, price, mode, centre_id, is_global"), scopeCentreId, { globalFlagColumn: "is_global" }).order("name"),
       ]);
       setCentres((cs as CentreLite[]) ?? []);
       setBatches(await filterBatchesForCentre((bs as BatchLite[]) ?? [], scopeCentreId));
-      setCourses((crs as CourseLite[]) ?? []);
+      setCourses(((crs ?? []) as (CourseLite & CourseFacts)[]).map((c) => ({
+        id: c.id,
+        name: c.name,
+        // Paid online HQ courses are shown to centre staff but not grantable.
+        hqOnly: isCenterAdmin && !centreMayGrantCourse(c, scopeCentreId ? [scopeCentreId] : []),
+      })));
     })();
   }, [isCenterAdmin, centerAdminLoading, primaryCenterId]);
 

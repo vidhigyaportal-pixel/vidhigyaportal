@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { LuLoaderCircle as Loader2 } from "react-icons/lu";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 
 type Post = {
   id: string;
@@ -18,19 +19,23 @@ type Post = {
 const BlogsListPage = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
+      setLoading(true);
+      const { data, error: loadError } = await supabase
         .from("blog_posts")
         .select("id,slug,title,excerpt,cover_image_url,author_name,published_at,tags")
         .eq("status", "published")
         .order("sort_order", { ascending: true })
         .order("published_at", { ascending: false });
+      setError(!!loadError);
       setPosts((data as Post[]) ?? []);
       setLoading(false);
     })();
-  }, []);
+  }, [reloads]);
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-6xl">
@@ -44,6 +49,8 @@ const BlogsListPage = () => {
 
       {loading ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+      ) : error ? (
+        <LoadError what="the blog posts" onRetry={() => setReloads((n) => n + 1)} />
       ) : posts.length === 0 ? (
         <div className="rounded-2xl border border-dashed p-12 text-center text-muted-foreground">No posts yet — check back soon.</div>
       ) : (

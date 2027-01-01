@@ -4,6 +4,7 @@ import { useBookDetail } from "@/hooks/useBooks";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "sonner";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
+import Seo from "@/components/Seo";
 
 const BookDetailPage = () => {
   const { slug } = useParams();
@@ -33,6 +34,7 @@ const BookDetailPage = () => {
   if (!book) {
     return (
       <div className="container mx-auto px-4 py-20 text-center">
+        <Seo title="Book Not Found" description="This book could not be found." noindex />
         <h1 className="text-2xl font-bold">Book not found</h1>
         <Link to="/e-store" className="mt-4 inline-block text-primary underline">
           Back to store
@@ -48,6 +50,13 @@ const BookDetailPage = () => {
 
   return (
     <div className="bg-background">
+      <Seo
+        title={book.title}
+        description={book.description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || `${book.title} — study material from the Vidhigya E-Store.`}
+        path={`/e-store/${book.slug}`}
+        image={book.cover_url ?? undefined}
+        og="product"
+      />
       <div className="container mx-auto max-w-6xl px-4 py-8">
         <Link to="/e-store" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
           <ArrowLeft className="h-4 w-4" /> Back to E-Store

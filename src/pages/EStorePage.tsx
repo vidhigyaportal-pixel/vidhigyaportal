@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import estoreHero from "@/assets/estore-hero.webp";
 import { FloatingIcons, DotTexture, GlowBlob } from "@/components/vidhigya/VidhigyaDecor";
 import Seo from "@/components/Seo";
+import LoadError from "@/components/LoadError";
 import { CLASS_LEVELS_WITH_ALL, STREAMS_WITH_ALL } from "@/lib/constants";
 import { matchesStream } from "@/lib/examStream";
 
@@ -23,8 +24,8 @@ const EStorePage = () => {
   const [search, setSearch] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
 
-  const { books: allBooks, loading: booksLoading } = useBooks({ exam: "All", classLevel });
-  const { packs: allPacks, loading: packsLoading } = useModulePacks({ exam: "All", classLevel });
+  const { books: allBooks, loading: booksLoading, error: booksError, retry: retryBooks } = useBooks({ exam: "All", classLevel });
+  const { packs: allPacks, loading: packsLoading, error: packsError, retry: retryPacks } = useModulePacks({ exam: "All", classLevel });
   const books = allBooks.filter((b) => matchesStream(b.target_exam, exam));
   const packs = allPacks.filter((p) => matchesStream(p.target_exam, exam));
   const { cart, addToCart } = useAppStore();
@@ -128,6 +129,8 @@ const EStorePage = () => {
             <div className="flex h-60 items-center justify-center">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>
+          ) : booksError ? (
+            <LoadError what="the books" onRetry={retryBooks} />
           ) : filteredBooks.length === 0 ? (
             <EmptyState icon={BookOpen} label="No books found" />
           ) : (
@@ -217,6 +220,8 @@ const EStorePage = () => {
           <div className="flex h-60 items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
+        ) : packsError ? (
+          <LoadError what="the module packs" onRetry={retryPacks} />
         ) : filteredPacks.length === 0 ? (
           <EmptyState icon={Boxes} label="No module packs yet" />
         ) : (

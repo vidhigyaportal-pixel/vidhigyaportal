@@ -1,6 +1,7 @@
 // Cashfree: create payment session for a BOOST registration (no auth)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { boostHoldRenewable, couponOrderExpiry, reserveCoupon } from "../_shared/coupon-hold.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -19,7 +20,7 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
     const { data: reg, error } = await admin
       .from("boost_registrations")
-      .select("id, full_name, email, phone, amount, payment_status, cf_payment_session_id")
+      .select("id, full_name, email, phone, amount, payment_status, cf_payment_session_id, coupon_id, discount_amount, created_at")
       .eq("id", registration_id)
       .maybeSingle();
     if (error || !reg) return json({ error: "Registration not found" }, 404);
@@ -27,6 +28,20 @@ Deno.serve(async (req) => {
 
     const total = +Number(reg.amount || 0).toFixed(2);
     if (total <= 0) return json({ error: "Invalid amount" }, 400);
+
+    // The hold may have lapsed since registration: renew it before taking payment.
+    if (reg.coupon_id) {
+      if (!boostHoldRenewable(reg.created_at)) {
+        return json({ error: "The coupon period for this registration has ended. Please contact Vidhigya." }, 400);
+      }
+      const held = await reserveCoupon(admin, {
+        couponId: reg.coupon_id,
+        discount: Number(reg.discount_amount),
+        boostRegistrationId: reg.id,
+        identifier: reg.email,
+      });
+      if (!held.ok) return json({ error: held.message || "Could not apply coupon" }, 400);
+    }
 
     // Cashfree rejects non-https return_url values (e.g. http://localhost during
     // local dev), so fall back to the production domain in that case.
@@ -52,6 +67,7 @@ Deno.serve(async (req) => {
         order_amount: total,
         order_currency: "INR",
         order_note: `BOOST 2026 registration ${reg.id}`,
+        ...(reg.coupon_id ? { order_expiry_time: couponOrderExpiry() } : {}),
         customer_details: {
           customer_id: reg.id,
           customer_name: reg.full_name,
